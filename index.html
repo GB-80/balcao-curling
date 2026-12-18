@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v4.3</title>
+  <title>Balcão Curling v4.4</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -527,6 +527,34 @@
     }
 
     /* Overlay Modals */
+    #guide-card {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, calc(100vw - 24px));
+      background: #fffcf5;
+      border: 3px solid var(--ink);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 8px 22px rgba(34, 29, 24, 0.25);
+      z-index: 50;
+    }
+    #guide-card.bottom { top: auto; bottom: 64px; }
+    #guide-card.hidden, #guide-card .hidden { display: none; }
+    #guide-label { font-size: 10px; font-weight: 900; letter-spacing: 0.08em; color: var(--gold); }
+    #guide-title { margin: 2px 0 4px; font-size: 16px; }
+    #guide-body { margin: 0 0 8px; font-size: 13px; line-height: 1.35; }
+    #guide-card .guide-nav { display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+    #guide-card .primary-btn { padding: 7px 16px; }
+    @media (max-height: 520px) {
+      #guide-card { top: 48px; padding: 6px 10px; width: min(400px, calc(100vw - 16px)); }
+      #guide-card.bottom { bottom: 48px; }
+      #guide-title { font-size: 13px; margin: 1px 0 2px; }
+      #guide-body { font-size: 11px; margin: 0 0 5px; }
+      #guide-card .primary-btn { padding: 4px 12px; font-size: 11px; }
+    }
+
     #overlay, #start-screen {
       position: fixed;
       inset: 0;
@@ -787,6 +815,7 @@
         </div>
         <div class="tune-toggles">
           <button id="btn-dev-advance-day" class="on">Advance Day + Unlock All</button>
+          <button id="btn-reset-tutorials">Reset tutorials</button>
         </div>
         <div class="tune-row">
           <label><span>Stain Drag</span><span id="val-stain">380</span></label>
@@ -856,6 +885,17 @@
           <button class="primary-btn" id="btn-tut-next" style="background: var(--ok);">Next</button>
           <button class="primary-btn" id="btn-tut-close" style="background: var(--blue);">Close</button>
         </div>
+      </div>
+    </div>
+
+    <!-- Guided first shift / first-time intro card -->
+    <div id="guide-card" class="hidden">
+      <div id="guide-label"></div>
+      <h3 id="guide-title"></h3>
+      <p id="guide-body"></p>
+      <div class="guide-nav">
+        <button class="hud-btn" id="guide-skip">Skip tutorial</button>
+        <button class="primary-btn" id="guide-next">Next</button>
       </div>
     </div>
 
@@ -1020,6 +1060,74 @@
           shatter2: 'SHATTER x2!',
           fiadoPaid: '{name} PAID FIADO +R${amount}!',
           fiadoSkipped: '{name} SKIPPED TAB...',
+          walkSkip: "Skip tutorial",
+          walkNext: "Next",
+          walkStartDay: "Start Day 1",
+          gotIt: "Got it",
+          walkLabel: "FIRST SHIFT {n}/{total}",
+          introLabel: "NEW",
+          w_order_t: "Your first customer",
+          w_order_b: "Seu Pedro wants a CAFÉ. Every order shows in the bubble above the customer.",
+          w_cup_t: "Grab a cup",
+          w_cup_b: "Drag a clean cup from CUPS into the POUR ZONE.",
+          w_pick_t: "Pick up the café",
+          w_pick_b: "Click the CAFÉ bottle to hold it.",
+          w_pour_t: "Pour",
+          w_pour_b_pc: "Hold the mouse button down on the cup until it is nearly full.",
+          w_pour_b_m: "Touch and hold the CAFÉ bottle until the cup is nearly full.",
+          w_drop_t: "Put the bottle down",
+          w_drop_b: "Press Space or right-click. Now your hand is free to move cups.",
+          w_slide_t: "Slide it",
+          w_slide_b: "Pull the cup back like a slingshot, aim at Seu Pedro's coaster and let go.",
+          w_drink_t: "Enjoy, Seu Pedro",
+          w_drink_b: "He drinks in a few sips, then leaves money on the counter.",
+          w_cash_t: "Get paid",
+          w_cash_b: "Drag the money into the CASHIER.",
+          w_sink_t: "Clear the coaster",
+          w_sink_b: "Drag the dirty cup into the SINK. Nobody sits at a dirty spot.",
+          w_scrub_t: "Wash it",
+          w_scrub_b: "Rub back and forth over the SINK until the cup is clean. Clean cups go back to CUPS.",
+          w_wipe_t: "Wipe the spill",
+          w_wipe_b_pc: "Spills bring flies, and customers hate flies. Hold C and move over the stain, or drag the CLOTH onto it.",
+          w_wipe_b_m: "Spills bring flies, and customers hate flies. Drag the CLOTH over the stain.",
+          w_done_t: "That's the job!",
+          w_done_b: "Pour, slide, get paid, wash, wipe. Serve enough customers before closing time. Anything new gets explained the first time it shows up.",
+          w_retry_t: "Not quite",
+          w_retry_b: "Seu Pedro refused it. Drag the cup back to the POUR ZONE, press D (or tap EMPTY) to dump it, and pour pure café.",
+          i_roach_t: "Barata!",
+          i_roach_b: "Roaches scare the ladies away. Tap a roach to smack it for R$2.",
+          i_flies_t: "Flies",
+          i_flies_b: "Old spills attract flies, and customers lose patience faster. Wipe stains with the CLOTH.",
+          i_fiado_t: "Fiado",
+          i_fiado_b: "This one wants to drink on fiado (pay later). Serve him and decide when he asks, or tap him to slap him out.",
+          i_cop_t: "Polícia",
+          i_cop_b: "The cop pays double and scares off fiado guys for a while, but he has less patience.",
+          i_boss_t: "O patrão",
+          i_boss_b: "Dr. Carlos is picky: the mix must be close to the recipe. He tips extra.",
+          i_drunk_t: "Cachaceiro",
+          i_drunk_b: "He only drinks pinga, round after round. Too many and he passes out.",
+          i_asleep_t: "Passed out!",
+          i_asleep_b: "Tap the sleeping customer to slap him awake. He pays R$10 and frees the seat.",
+          i_food_t: "Food order",
+          i_food_b: "This customer wants food too. Take a plate from PLATES, fill it at the Chapa or Vitrine, and slide it over.",
+          i_cold_t: "Cold café",
+          i_cold_b: "Café cools down while it waits, and nobody drinks it cold. Dump it (D or EMPTY) and pour fresh.",
+          i_wrong_t: "Refused",
+          i_wrong_b: "That's not what they ordered. Check the bubble or the Cardápio. Bring a cup back to the POUR ZONE and press D (or EMPTY) to dump it.",
+          i_cafeLow_t: "Café running low",
+          i_cafeLow_b: "Tap CAFÉ REFILL to brew a new pot. It costs a little cash.",
+          i_leiteLow_t: "Leite running low",
+          i_leiteLow_b: "Tap LEITE REFILL to top it up. It costs a little cash.",
+          i_waiting_t: "Dirty spot",
+          i_waiting_b: "Someone wants this seat, but the coaster is dirty. Move the dirty cup or plate to the SINK.",
+          i_cupsLow_t: "Cups running out",
+          i_cupsLow_b: "Wash dirty cups in the SINK to get them back. If every cup breaks, the day is over.",
+          i_rush_t: "Rush!",
+          i_rush_b: "Every seat fills at once. Serve fast and keep the counter clean.",
+          i_chapa_t: "The Chapa",
+          i_chapa_b: "Tap the Chapa for bread, again for cheese, again for ham. When it dings, drag it onto a plate. Don't let it burn!",
+          i_vitrine_t: "The Vitrine",
+          i_vitrine_b: "Drag a coxinha or quibe from the Vitrine onto an empty plate.",
           dragStationPrompt: 'DRAG ANY STATION BLOCK',
           slapPrompt: 'ZZZ... SLAP!',
           fiadoSlap: 'FIADO! SLAP!',
@@ -1175,6 +1283,74 @@
           shatter2: 'QUEBROU x2!',
           fiadoPaid: '{name} PAGOU O FIADO +R${amount}!',
           fiadoSkipped: '{name} NÃO PAGOU O FIADO...',
+          walkSkip: "Pular tutorial",
+          walkNext: "Próximo",
+          walkStartDay: "Começar o Dia 1",
+          gotIt: "Entendi",
+          walkLabel: "PRIMEIRO TURNO {n}/{total}",
+          introLabel: "NOVO",
+          w_order_t: "Seu primeiro cliente",
+          w_order_b: "Seu Pedro quer um CAFÉ. Todo pedido aparece no balão acima do cliente.",
+          w_cup_t: "Pegue um copo",
+          w_cup_b: "Arraste um copo limpo de COPOS para a ÁREA DE SERVIR.",
+          w_pick_t: "Pegue o café",
+          w_pick_b: "Clique na garrafa de CAFÉ para segurá-la.",
+          w_pour_t: "Sirva",
+          w_pour_b_pc: "Segure o botão do mouse sobre o copo até ficar quase cheio.",
+          w_pour_b_m: "Toque e segure a garrafa de CAFÉ até o copo ficar quase cheio.",
+          w_drop_t: "Solte a garrafa",
+          w_drop_b: "Aperte Espaço ou clique com o botão direito. Assim a mão fica livre para mover copos.",
+          w_slide_t: "Deslize",
+          w_slide_b: "Puxe o copo para trás como um estilingue, mire no porta-copo do Seu Pedro e solte.",
+          w_drink_t: "Bom proveito, Seu Pedro",
+          w_drink_b: "Ele bebe em alguns goles e deixa o dinheiro no balcão.",
+          w_cash_t: "Receba",
+          w_cash_b: "Arraste o dinheiro até o CAIXA.",
+          w_sink_t: "Libere o lugar",
+          w_sink_b: "Arraste o copo sujo para a PIA. Ninguém senta num lugar sujo.",
+          w_scrub_t: "Lave",
+          w_scrub_b: "Esfregue de um lado para o outro na PIA até o copo ficar limpo. Copos limpos voltam para COPOS.",
+          w_wipe_t: "Limpe a sujeira",
+          w_wipe_b_pc: "Sujeira atrai moscas, e cliente odeia mosca. Segure C e passe sobre a mancha, ou arraste o PANO até ela.",
+          w_wipe_b_m: "Sujeira atrai moscas, e cliente odeia mosca. Arraste o PANO sobre a mancha.",
+          w_done_t: "O trabalho é esse!",
+          w_done_b: "Servir, deslizar, receber, lavar, limpar. Atenda clientes suficientes antes de fechar. Cada novidade é explicada na primeira vez que aparece.",
+          w_retry_t: "Quase",
+          w_retry_b: "Seu Pedro recusou. Arraste o copo de volta para a ÁREA DE SERVIR, aperte D (ou ESVAZIAR) e sirva só café.",
+          i_roach_t: "Barata!",
+          i_roach_b: "Barata espanta as clientes. Toque na barata para matá-la e ganhe R$2.",
+          i_flies_t: "Moscas",
+          i_flies_b: "Sujeira velha atrai moscas e os clientes perdem a paciência mais rápido. Limpe as manchas com o PANO.",
+          i_fiado_t: "Fiado",
+          i_fiado_b: "Este quer beber fiado (pagar depois). Sirva e decida quando ele pedir, ou toque nele para expulsá-lo com um tapa.",
+          i_cop_t: "Polícia",
+          i_cop_b: "O policial paga em dobro e espanta os caloteiros por um tempo, mas tem menos paciência.",
+          i_boss_t: "O patrão",
+          i_boss_b: "Dr. Carlos é exigente: a mistura tem que estar perto da receita. Ele dá gorjeta extra.",
+          i_drunk_t: "Cachaceiro",
+          i_drunk_b: "Ele só bebe pinga, uma atrás da outra. Se beber demais, apaga.",
+          i_asleep_t: "Apagou!",
+          i_asleep_b: "Toque no cliente dormindo para acordá-lo com um tapa. Ele paga R$10 e libera o lugar.",
+          i_food_t: "Pedido de comida",
+          i_food_b: "Este cliente também quer comida. Pegue um prato em PRATOS, monte na Chapa ou na Vitrine e deslize até ele.",
+          i_cold_t: "Café frio",
+          i_cold_b: "O café esfria enquanto espera, e ninguém bebe café frio. Jogue fora (D ou ESVAZIAR) e sirva de novo.",
+          i_wrong_t: "Recusado",
+          i_wrong_b: "Não foi isso que pediram. Veja o balão ou o Cardápio. Traga o copo de volta à ÁREA DE SERVIR e aperte D (ou ESVAZIAR) para jogar fora.",
+          i_cafeLow_t: "O café está acabando",
+          i_cafeLow_b: "Toque em REPOR CAFÉ para passar um bule novo. Custa um pouco de dinheiro.",
+          i_leiteLow_t: "O leite está acabando",
+          i_leiteLow_b: "Toque em REPOR LEITE para encher de novo. Custa um pouco de dinheiro.",
+          i_waiting_t: "Lugar sujo",
+          i_waiting_b: "Alguém quer este lugar, mas o porta-copo está sujo. Leve o copo ou prato sujo para a PIA.",
+          i_cupsLow_t: "Acabando os copos",
+          i_cupsLow_b: "Lave os copos sujos na PIA para recuperá-los. Se todos os copos quebrarem, o dia acaba.",
+          i_rush_t: "Movimento!",
+          i_rush_b: "Todos os lugares enchem de uma vez. Sirva rápido e mantenha o balcão limpo.",
+          i_chapa_t: "A Chapa",
+          i_chapa_b: "Toque na Chapa para o pão, de novo para o queijo, de novo para o presunto. Quando apitar, arraste para um prato. Não deixe queimar!",
+          i_vitrine_t: "A Vitrine",
+          i_vitrine_b: "Arraste uma coxinha ou um quibe da Vitrine para um prato vazio.",
           dragStationPrompt: 'ARRASTE QUALQUER ESTAÇÃO',
           slapPrompt: 'ZZZ... TAPA!',
           fiadoSlap: 'FIADO! TAPA!',
@@ -1330,6 +1506,74 @@
           shatter2: '割れた x2!',
           fiadoPaid: '{name}がFiadoを返済 +R${amount}!',
           fiadoSkipped: '{name}はFiadoを踏み倒した…',
+          walkSkip: "チュートリアルを飛ばす",
+          walkNext: "次へ",
+          walkStartDay: "1日目を始める",
+          gotIt: "わかった",
+          walkLabel: "初シフト {n}/{total}",
+          introLabel: "NEW",
+          w_order_t: "最初のお客さん",
+          w_order_b: "Seu PedroはCAFÉが欲しい。注文はお客さんの上の吹き出しに出ます。",
+          w_cup_t: "カップを取る",
+          w_cup_b: "カップ置き場からきれいなカップを注ぎ場へドラッグ。",
+          w_pick_t: "CAFÉを持つ",
+          w_pick_b: "CAFÉのボトルをクリックして持ちます。",
+          w_pour_t: "注ぐ",
+          w_pour_b_pc: "カップの上でマウスボタンを押し続け、ほぼ満杯にします。",
+          w_pour_b_m: "CAFÉのボトルを押し続けて、カップをほぼ満杯にします。",
+          w_drop_t: "ボトルを置く",
+          w_drop_b: "スペースキーか右クリック。これでカップを動かせます。",
+          w_slide_t: "滑らせる",
+          w_slide_b: "スリングショットのようにカップを引き、Seu Pedroのコースターを狙って離します。",
+          w_drink_t: "ごゆっくり",
+          w_drink_b: "何口かで飲み終えて、カウンターにお金を置きます。",
+          w_cash_t: "代金を受け取る",
+          w_cash_b: "お金をレジへドラッグ。",
+          w_sink_t: "コースターを空ける",
+          w_sink_b: "汚れたカップをシンクへドラッグ。汚れた席には誰も座りません。",
+          w_scrub_t: "洗う",
+          w_scrub_b: "シンクの上で左右にこすってきれいに。洗ったカップはカップ置き場に戻ります。",
+          w_wipe_t: "こぼれを拭く",
+          w_wipe_b_pc: "こぼれにはハエが来て、お客さんは嫌がります。Cを押しながらシミの上を動かすか、布巾をドラッグ。",
+          w_wipe_b_m: "こぼれにはハエが来て、お客さんは嫌がります。布巾をシミの上へドラッグ。",
+          w_done_t: "これが仕事！",
+          w_done_b: "注ぐ、滑らせる、受け取る、洗う、拭く。閉店までに十分なお客さんを接客しよう。新しいことは初めて出たときに説明します。",
+          w_retry_t: "おしい",
+          w_retry_b: "Seu Pedroに断られました。カップを注ぎ場に戻し、D（または空にする）で捨てて、CAFÉだけを注ぎ直します。",
+          i_roach_t: "Barata!",
+          i_roach_b: "ゴキブリは女性客を追い払います。タップで叩いてR$2。",
+          i_flies_t: "ハエ",
+          i_flies_b: "古いこぼれにハエが集まり、お客さんの我慢が早く減ります。布巾でシミを拭きましょう。",
+          i_fiado_t: "Fiado",
+          i_fiado_b: "この客はFiado（ツケ）で飲みたい。出して頼まれたときに決めるか、タップしてビンタで追い出します。",
+          i_cop_t: "Polícia",
+          i_cop_b: "警官は2倍払い、しばらくツケ客を遠ざけます。ただし我慢は短め。",
+          i_boss_t: "O patrão",
+          i_boss_b: "Dr. Carlosは細かい：配合をレシピに近づけること。チップを多めにくれます。",
+          i_drunk_t: "Cachaceiro",
+          i_drunk_b: "PINGAばかり何杯も飲みます。飲みすぎると寝てしまいます。",
+          i_asleep_t: "寝ちゃった！",
+          i_asleep_b: "寝ている客をタップしてビンタで起こそう。R$10払って席を空けます。",
+          i_food_t: "食べ物の注文",
+          i_food_b: "この客は食べ物も欲しい。皿置き場から皿を取り、ChapaかVitrineで用意して滑らせます。",
+          i_cold_t: "冷めたCAFÉ",
+          i_cold_b: "CAFÉは待つ間に冷め、冷めたら誰も飲みません。捨てて（Dか空にする）入れ直します。",
+          i_wrong_t: "断られた",
+          i_wrong_b: "注文と違います。吹き出しかCardápioを確認。カップを注ぎ場に戻し、D（または空にする）で捨てます。",
+          i_cafeLow_t: "CAFÉが少ない",
+          i_cafeLow_b: "CAFÉ補充をタップして新しく淹れます。少しお金がかかります。",
+          i_leiteLow_t: "LEITEが少ない",
+          i_leiteLow_b: "LEITE補充をタップして足します。少しお金がかかります。",
+          i_waiting_t: "汚れた席",
+          i_waiting_b: "座りたい客がいますが、コースターが汚れています。汚れたカップや皿をシンクへ。",
+          i_cupsLow_t: "カップが足りない",
+          i_cupsLow_b: "汚れたカップをシンクで洗うと戻ります。全部割れたらその日は終わり。",
+          i_rush_t: "ラッシュ！",
+          i_rush_b: "全席が一度に埋まります。素早く出して、カウンターをきれいに。",
+          i_chapa_t: "Chapa",
+          i_chapa_b: "Chapaをタップでパン、もう一度でチーズ、もう一度でハム。鳴ったら皿へドラッグ。焦がさないで！",
+          i_vitrine_t: "Vitrine",
+          i_vitrine_b: "Vitrineからコシーニャかキビを空の皿へドラッグ。",
           dragStationPrompt: '好きな設備をドラッグ',
           slapPrompt: 'ZZZ... ビンタ!',
           fiadoSlap: 'Fiado! ビンタ!',
@@ -1485,6 +1729,74 @@
           shatter2: '碎了 x2!',
           fiadoPaid: '{name} 还了 Fiado +R${amount}!',
           fiadoSkipped: '{name} 赖掉了 Fiado…',
+          walkSkip: "跳过教程",
+          walkNext: "下一步",
+          walkStartDay: "开始第1天",
+          gotIt: "知道了",
+          walkLabel: "第一班 {n}/{total}",
+          introLabel: "新",
+          w_order_t: "第一位客人",
+          w_order_b: "Seu Pedro 想要一杯 CAFÉ。每个订单都显示在客人头上的气泡里。",
+          w_cup_t: "拿杯子",
+          w_cup_b: "把一个干净杯子从杯子区拖到倒饮区。",
+          w_pick_t: "拿起 CAFÉ",
+          w_pick_b: "点击 CAFÉ 瓶拿起它。",
+          w_pour_t: "倒饮",
+          w_pour_b_pc: "在杯子上按住鼠标，直到快满。",
+          w_pour_b_m: "按住 CAFÉ 瓶，直到杯子快满。",
+          w_drop_t: "放下瓶子",
+          w_drop_b: "按空格或右键。这样手就能移动杯子了。",
+          w_slide_t: "滑过去",
+          w_slide_b: "像弹弓一样把杯子往后拉，瞄准 Seu Pedro 的杯垫，然后松手。",
+          w_drink_t: "请慢用",
+          w_drink_b: "他喝几口，然后把钱留在吧台上。",
+          w_cash_t: "收钱",
+          w_cash_b: "把钱拖到收银。",
+          w_sink_t: "清理杯垫",
+          w_sink_b: "把脏杯子拖进水槽。没人愿意坐脏位子。",
+          w_scrub_t: "洗杯子",
+          w_scrub_b: "在水槽上来回刷，直到杯子干净。干净的杯子会回到杯子区。",
+          w_wipe_t: "擦掉污渍",
+          w_wipe_b_pc: "污渍会招苍蝇，客人讨厌苍蝇。按住 C 在污渍上移动，或把抹布拖过去。",
+          w_wipe_b_m: "污渍会招苍蝇，客人讨厌苍蝇。把抹布拖过污渍。",
+          w_done_t: "这就是工作！",
+          w_done_b: "倒饮、滑杯、收钱、洗杯、擦台。打烊前服务够多的客人。新东西第一次出现时会有说明。",
+          w_retry_t: "差一点",
+          w_retry_b: "Seu Pedro 拒绝了。把杯子拖回倒饮区，按 D（或倒掉）倒空，再只倒 CAFÉ。",
+          i_roach_t: "Barata!",
+          i_roach_b: "蟑螂会吓跑女客人。点击蟑螂拍死它，得 R$2。",
+          i_flies_t: "苍蝇",
+          i_flies_b: "旧污渍会招苍蝇，客人更快失去耐心。用抹布擦掉污渍。",
+          i_fiado_t: "Fiado",
+          i_fiado_b: "这位想赊账（以后再付）。先服务，他开口时再决定；或者点他一巴掌赶走。",
+          i_cop_t: "Polícia",
+          i_cop_b: "警察付双倍，还能暂时吓走赊账的人，但他耐心较少。",
+          i_boss_t: "O patrão",
+          i_boss_b: "Dr. Carlos 很挑剔：配比要接近配方。他会多给小费。",
+          i_drunk_t: "Cachaceiro",
+          i_drunk_b: "他只喝 PINGA，一杯接一杯。喝太多会醉倒。",
+          i_asleep_t: "醉倒了！",
+          i_asleep_b: "点击睡着的客人，一巴掌拍醒他。他付 R$10 并让出座位。",
+          i_food_t: "点餐",
+          i_food_b: "这位客人还要吃的。从盘子区拿盘子，在 Chapa 或 Vitrine 装好，再滑过去。",
+          i_cold_t: "CAFÉ 凉了",
+          i_cold_b: "CAFÉ 放久会凉，凉了没人喝。倒掉（D 或倒掉）重新倒。",
+          i_wrong_t: "被拒绝",
+          i_wrong_b: "这不是他点的。看看气泡或 Cardápio。把杯子拖回倒饮区，按 D（或倒掉）倒空。",
+          i_cafeLow_t: "CAFÉ 快没了",
+          i_cafeLow_b: "点击补 CAFÉ 煮一壶新的。要花一点钱。",
+          i_leiteLow_t: "LEITE 快没了",
+          i_leiteLow_b: "点击补 LEITE 加满。要花一点钱。",
+          i_waiting_t: "位子脏了",
+          i_waiting_b: "有人想坐这里，但杯垫是脏的。把脏杯子或盘子移到水槽。",
+          i_cupsLow_t: "杯子快用完了",
+          i_cupsLow_b: "在水槽洗脏杯子就能拿回来。杯子全碎了，这一天就结束了。",
+          i_rush_t: "高峰！",
+          i_rush_b: "所有座位一下子坐满。快点服务，保持吧台干净。",
+          i_chapa_t: "Chapa",
+          i_chapa_b: "点 Chapa 放面包，再点加奶酪，再点加火腿。响了就拖到盘子上。别烤焦！",
+          i_vitrine_t: "Vitrine",
+          i_vitrine_b: "从 Vitrine 把 coxinha 或 quibe 拖到空盘子上。",
           dragStationPrompt: '拖动任意设备',
           slapPrompt: 'ZZZ... 拍醒!',
           fiadoSlap: 'Fiado! 拍走!',
@@ -1928,6 +2240,10 @@
         activePointers: new Set(),
         multiTouchActive: false,
         mainPointerId: null,
+        walk: null,
+        intro: null,
+        introCooldown: 0,
+        rushStarted: false,
         layoutPrevPhase: 'playing',
         layoutDragStart: null,
         puddles: [],
@@ -2536,6 +2852,10 @@
         }
         state.layoutMode = false;
         state.draggingStationKey = null;
+        state.walk = null;
+        state.intro = null;
+        state.introCooldown = 2;
+        state.rushStarted = false;
         state.cashierTimer = 0;
         state.serverTimer = 0;
         const layoutBtn = document.getElementById('btn-layout-toggle');
@@ -2614,6 +2934,7 @@
         pauseBtn.classList.remove('active');
         document.getElementById('overlay').classList.add('hidden');
         updateHUD();
+        renderGuide();
       }
 
       function getCanvasPos(e) {
@@ -3443,6 +3764,7 @@
         });
         updateBottleUI();
         renderTutorialStep();
+        renderGuide();
       }
 
       const tutorialModal = document.getElementById('tutorial-modal');
@@ -3462,9 +3784,10 @@
         btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
       });
       document.getElementById('btn-tutorial').addEventListener('click', () => {
-        state.tutStep = 0;
-        renderTutorialStep();
-        tutorialModal.classList.remove('hidden');
+        sound.ensure();
+        sound.startBgm();
+        document.getElementById('start-screen').classList.add('hidden');
+        startWalkthrough();
       });
       document.getElementById('btn-tut-prev').addEventListener('click', () => {
         if (state.tutStep > 0) { state.tutStep -= 1; renderTutorialStep(); }
@@ -3535,7 +3858,7 @@
 
       document.getElementById('btn-layout-toggle').addEventListener('click', (e) => {
         if (state.phase === 'menu' || state.phase === 'won' || state.phase === 'lost') return;
-        if (state.pendingFiado) return;
+        if (state.pendingFiado || state.intro) return;
         state.layoutMode = !state.layoutMode;
         state.draggingStationKey = null;
         const pauseBtn = document.getElementById('btn-pause');
@@ -3565,7 +3888,7 @@
       });
 
       document.getElementById('btn-pause').addEventListener('click', (e) => {
-        if (state.layoutMode) return;
+        if (state.layoutMode || state.intro) return;
         if (state.phase === 'playing') { state.phase = 'paused'; e.target.textContent = tr('resumeBtn'); e.target.classList.add('active'); }
         else if (state.phase === 'paused') { state.phase = 'playing'; e.target.textContent = tr('pauseBtn'); e.target.classList.remove('active'); }
       });
@@ -3660,7 +3983,9 @@
 
       function update(dt) {
         if (state.phase !== 'playing') return;
-        if (state.timerEnabled) state.elapsed += dt;
+        if (state.walk) updateWalkthrough();
+        else if (checkIntros(dt)) return;
+        if (state.timerEnabled && !state.walk) state.elapsed += dt;
         if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
         if (state.glugCooldown > 0) state.glugCooldown -= dt;
         if (state.wipeCooldown > 0) state.wipeCooldown -= dt;
@@ -3836,7 +4161,7 @@
             const dayFilthScale = 1 + Math.max(0, state.day - 1) * 0.15;
             const filthPenalty = isDrunkard ? 0 : ((isNormalLady ? 2.6 : 1.15) * dayFilthScale);
             const grossPenalty = (state.pest || hasFlies || roachClose) ? filthPenalty : 0;
-            seat.patience -= (1 + grossPenalty) * dt;
+            if (!state.walk) seat.patience -= (1 + grossPenalty) * dt;
             if (seat.patience <= 0) {
               state.seats[i] = null;
               state.walkouts += 1;
@@ -3858,6 +4183,7 @@
         const coolRate = tune.mode === 'leisure' ? (state.day === 1 ? 0.5 : 0.65) : 1.0;
         for (const g of state.glasses) {
           if (g.dirty) { g.dirtyAge += dt; continue; }
+          if (state.walk) continue;
           if (g.kind === 'cup' && g.cafe > 0.05 && !g.cold) {
             g.heat -= dt * coolRate;
             if (g.heat <= 0) { g.heat = 0; g.cold = true; addFloatingText(g.x, g.y - 24, tr('cold'), COLORS.blue); }
@@ -3873,7 +4199,7 @@
           if (p.age > 7) p.hasFlies = true;
         }
 
-        if (tune.pestsEnabled && state.pests.length < getMaxPests()) {
+        if (tune.pestsEnabled && !state.walk && state.pests.length < getMaxPests()) {
           state.pestTimer -= dt;
           if (state.pestTimer <= 0) {
             state.pests.push({
@@ -3906,11 +4232,14 @@
         const closingTime = state.timerEnabled && state.elapsed >= getShiftDuration();
         if (!closingTime && tune.rushEverySec > 0 && state.elapsed >= state.nextRushAt) {
           state.nextRushAt = state.elapsed + tune.rushEverySec;
+          state.rushStarted = true;
           addFloatingText(layout.cx + layout.counterW * 0.5, layout.cy - 40, tr('rush'), COLORS.danger);
           sound.playRadio();
           for (let i = 0; i < state.numSeats; i++) spawnOrder(i);
         }
-        if (!closingTime) {
+        if (state.walk) {
+          // Guided first shift: only Seu Pedro, no new customers.
+        } else if (!closingTime) {
           state.nextOrderTimer -= dt;
           if (state.nextOrderTimer <= 0) {
             const freeDirty = [];
@@ -4693,6 +5022,7 @@
         drawEffects();
         drawHeldTool();
         drawLayoutOverlay();
+        drawGuide();
         ctx.restore();
       }
 
@@ -4705,6 +5035,239 @@
         requestAnimationFrame(loop);
       }
 
+      // ---------- Guided first shift + first-time intros ----------
+      // The first shift walks through the core loop one action at a time; each step advances when the game state shows it was done.
+      // After that, every system is explained once, the first time it shows up (saved in localStorage).
+      const WALK_DONE_KEY = 'balcao-walkthrough-v1';
+      const INTROS_SEEN_KEY = 'balcao-intros-v1';
+      function storeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
+      function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
+      let introsSeen = {};
+      try { introsSeen = JSON.parse(storeGet(INTROS_SEEN_KEY) || '{}') || {}; } catch (_) { introsSeen = {}; }
+
+      const guideCard = document.getElementById('guide-card');
+      const guideNext = document.getElementById('guide-next');
+      const guideSkip = document.getElementById('guide-skip');
+
+      const cleanCups = () => state.glasses.filter((g) => g.kind === 'cup' && !g.dirty);
+      const pourCup = () => state.glasses.find((g) => g.kind === 'cup' && !g.dirty && isInsidePourRect(g.x, g.y));
+      const seatFace = (i) => ({ x: layout.seatXs[i], y: layout.cy - 40, r: 34, below: true });
+      const ring = (x, y, r) => ({ x, y, r });
+
+      const WALK_STEPS = [
+        { id: 'order', info: true, target: () => ring(layout.seatXs[0], layout.cy - 40 - (layout.bubbleDY || 42), 62) },
+        { id: 'cup', done: () => !!pourCup(), target: () => { const g = cleanCups()[0]; return g ? ring(g.x, g.y, 30) : ring(layout.stackX, layout.stackY, 34); }, to: () => ring(layout.spawnX, layout.spawnY, 40) },
+        { id: 'pick', pc: true, done: () => state.heldBottle === 'cafe', target: () => ring(layout.bottleCafeX, layout.bottleCafeY, 32) },
+        { id: 'pour', done: () => { const g = pourCup(); return !!g && g.cafe >= 0.75; },
+          target: () => (state.deviceMode === 'pc' ? (pourCup() ? ring(pourCup().x, pourCup().y, 30) : null) : ring(layout.bottleCafeX, layout.bottleCafeY, 32)) },
+        { id: 'drop', pc: true, done: () => !state.heldBottle, target: () => null },
+        { id: 'slide', done: () => !!state.seats[0] && state.seats[0].drinkDone,
+          target: () => { const g = cleanCups()[0]; return g ? ring(g.x, g.y, 30) : null; }, to: () => ring(layout.seatXs[0], layout.coasterY, getCoasterRadius()) },
+        { id: 'drink', auto: true, done: () => state.moneyDrops.length > 0, target: () => seatFace(0) },
+        { id: 'cash', done: () => state.moneyDrops.length === 0, target: () => (state.moneyDrops[0] ? ring(state.moneyDrops[0].x, state.moneyDrops[0].y, 28) : null), to: () => ring(layout.cashierX, layout.cashierY, 36) },
+        { id: 'sink', done: () => state.sinkQueue.length > 0, target: () => { const g = state.glasses.find((x) => x.dirty); return g ? ring(g.x, g.y, 30) : null; }, to: () => ring(layout.sinkX, layout.sinkY, 44) },
+        { id: 'scrub', done: () => state.sinkQueue.length === 0, target: () => ring(layout.sinkX, layout.sinkY, 46) },
+        { id: 'wipe', enter: () => { state.puddles = []; spawnStain(layout.cx + layout.counterW * 0.62, layout.cy + layout.counterH * 0.45, 'rgba(59,35,20,0.5)', 18); },
+          done: () => state.puddles.length === 0, target: () => (state.puddles[0] ? ring(state.puddles[0].x, state.puddles[0].y, 30) : null), to: () => ring(layout.clothX, layout.clothY, 30) },
+        { id: 'done', info: true, last: true, target: () => null }
+      ];
+      const walkSteps = () => WALK_STEPS.filter((s) => !s.pc || state.deviceMode === 'pc');
+      const walkStep = () => (state.walk ? walkSteps().find((s) => s.id === state.walk.id) || null : null);
+
+      function walkText(step) {
+        const m = state.deviceMode === 'pc' ? '_pc' : '_m';
+        const rejected = step && ['pour', 'drop', 'slide'].includes(step.id) && cleanCups().some((g) => g.rejectedBy);
+        if (rejected) return { t: tr('w_retry_t'), b: tr('w_retry_b') };
+        const bKey = I18N.en['w_' + step.id + '_b' + m] ? 'w_' + step.id + '_b' + m : 'w_' + step.id + '_b';
+        return { t: tr('w_' + step.id + '_t'), b: tr(bKey) };
+      }
+
+      function renderGuide() {
+        const step = walkStep();
+        if (!step && !state.intro) { guideCard.classList.add('hidden'); return; }
+        guideCard.classList.remove('hidden');
+        let label, title, body;
+        if (state.intro) {
+          label = tr('introLabel');
+          title = tr('i_' + state.intro.id + '_t');
+          body = tr('i_' + state.intro.id + '_b');
+          guideNext.textContent = tr('gotIt');
+          guideNext.classList.remove('hidden');
+          guideSkip.classList.add('hidden');
+        } else {
+          const list = walkSteps();
+          label = tr('walkLabel', { n: list.indexOf(step) + 1, total: list.length });
+          const txt = walkText(step);
+          title = txt.t; body = txt.b;
+          guideNext.textContent = step.last ? tr('walkStartDay') : tr('walkNext');
+          guideNext.classList.toggle('hidden', !step.info);
+          guideSkip.textContent = tr('walkSkip');
+          guideSkip.classList.toggle('hidden', !!step.last);
+        }
+        document.getElementById('guide-label').textContent = label;
+        document.getElementById('guide-title').textContent = title;
+        document.getElementById('guide-body').textContent = body;
+        const tgt = guideTarget();
+        guideCard.classList.toggle('bottom', !!tgt && tgt.y < H * 0.45);
+      }
+
+      function guideTarget() {
+        if (state.intro) return state.intro.target ? state.intro.target() : null;
+        const step = walkStep();
+        return step ? step.target() : null;
+      }
+
+      function startWalkthrough() {
+        resetGame(false);
+        state.seats = Array(state.numSeats).fill(null);
+        state.waitingAtSeat = Array(state.numSeats).fill(null);
+        spawnOrder(0, CHARACTERS[0]);
+        const seat = state.seats[0];
+        if (seat) {
+          seat.recipe = RECIPES[0];
+          seat.food = null; seat.foodDone = true; seat.pingasLeft = 1;
+        }
+        state.walk = { id: walkSteps()[0].id };
+        renderGuide();
+      }
+
+      function goWalkStep(id) {
+        state.walk.id = id;
+        const step = walkStep();
+        if (step && step.enter) step.enter();
+        renderGuide();
+      }
+
+      function finishWalkthrough() {
+        storeSet(WALK_DONE_KEY, '1');
+        state.walk = null;
+        resetGame(false);
+        renderGuide();
+      }
+
+      function updateWalkthrough() {
+        const step = walkStep();
+        if (!step) { state.walk.id = walkSteps()[0].id; return; }
+        // Lost the cup (broken or stacked back) mid-pour or slide: go back to grabbing one.
+        if (['pick', 'pour', 'drop', 'slide'].includes(step.id) && cleanCups().length === 0 && !(state.seats[0] && state.seats[0].drinkDone)) {
+          goWalkStep('cup');
+          return;
+        }
+        if (step.done && step.done()) {
+          const list = walkSteps();
+          goWalkStep(list[list.indexOf(step) + 1].id);
+          return;
+        }
+        // Keep the text live (wrong-mix hint can appear or clear).
+        const rejected = ['pour', 'drop', 'slide'].includes(step.id) && cleanCups().some((g) => g.rejectedBy);
+        if (rejected !== !!state.walk.rejectedShown) { state.walk.rejectedShown = rejected; renderGuide(); }
+      }
+
+      // First-time intros: id, when it applies, and what to point at.
+      const INTROS = [
+        { id: 'roach', when: () => state.pests.length > 0, target: () => (state.pests[0] ? ring(state.pests[0].x, state.pests[0].y, 26) : null) },
+        { id: 'asleep', when: () => state.seats.some((s) => s && s.asleep), target: () => seatFace(state.seats.findIndex((s) => s && s.asleep)) },
+        { id: 'fiado', when: () => state.seats.some((s) => s && s.char.arch === 'deadbeat'), target: () => seatFace(state.seats.findIndex((s) => s && s.char.arch === 'deadbeat')) },
+        { id: 'cop', when: () => state.seats.some((s) => s && s.char.arch === 'cop'), target: () => seatFace(state.seats.findIndex((s) => s && s.char.arch === 'cop')) },
+        { id: 'boss', when: () => state.seats.some((s) => s && s.char.arch === 'boss'), target: () => seatFace(state.seats.findIndex((s) => s && s.char.arch === 'boss')) },
+        { id: 'drunk', when: () => state.seats.some((s) => s && s.char.arch === 'cachaceiro'), target: () => seatFace(state.seats.findIndex((s) => s && s.char.arch === 'cachaceiro')) },
+        { id: 'food', when: () => state.seats.some((s) => s && s.food && !s.foodDone), target: () => seatFace(state.seats.findIndex((s) => s && s.food && !s.foodDone)) },
+        { id: 'chapa', when: () => state.unlockedChapa, target: () => ring(layout.chapaX, layout.chapaY, 50) },
+        { id: 'vitrine', when: () => state.unlockedVitrine, target: () => ring(layout.vitrineX, layout.vitrineY, 50) },
+        { id: 'wrong', when: () => state.glasses.some((g) => g.rejectedBy), target: () => { const g = state.glasses.find((x) => x.rejectedBy); return g ? ring(g.x, g.y, 30) : null; } },
+        { id: 'cold', when: () => state.glasses.some((g) => g.cold && !g.dirty), target: () => { const g = state.glasses.find((x) => x.cold && !x.dirty); return g ? ring(g.x, g.y, 30) : null; } },
+        { id: 'flies', when: () => state.puddles.some((p) => p.hasFlies), target: () => { const p = state.puddles.find((x) => x.hasFlies); return p ? ring(p.x, p.y, 30) : null; } },
+        { id: 'waiting', when: () => state.waitingAtSeat.some(Boolean), target: () => ring(layout.seatXs[state.waitingAtSeat.findIndex(Boolean)], layout.coasterY, getCoasterRadius()) },
+        { id: 'cafeLow', when: () => state.supplies.cafe < 0.3 && state.cafeBrewTimer <= 0, target: () => ring(layout.refillCafeX, layout.refillCafeY, 32) },
+        { id: 'leiteLow', when: () => state.supplies.leite < 0.3, target: () => ring(layout.refillLeiteX, layout.refillLeiteY, 32) },
+        { id: 'cupsLow', when: () => getFreeCups() <= 2 && state.glassesLeft > 2, target: () => ring(layout.sinkX, layout.sinkY, 46) },
+        { id: 'rush', when: () => state.rushStarted, target: () => null }
+      ];
+
+      // Returns true while an intro holds the game paused.
+      function checkIntros(dt) {
+        if (state.walk || state.intro || state.layoutMode || state.pendingFiado) return !!state.intro;
+        state.introCooldown = Math.max(0, (state.introCooldown || 0) - dt);
+        if (state.introCooldown > 0) return false;
+        for (const it of INTROS) {
+          if (introsSeen[it.id]) continue;
+          if (!it.when()) continue;
+          introsSeen[it.id] = true;
+          storeSet(INTROS_SEEN_KEY, JSON.stringify(introsSeen));
+          state.intro = it;
+          state.phase = 'paused';
+          state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.pouringLiquid = null;
+          renderGuide();
+          return true;
+        }
+        return false;
+      }
+
+      function closeIntro() {
+        state.intro = null;
+        state.introCooldown = 4;
+        if (state.phase === 'paused' && !state.layoutMode && !state.pendingFiado) state.phase = 'playing';
+        renderGuide();
+      }
+
+      guideNext.addEventListener('click', () => {
+        if (state.intro) { closeIntro(); return; }
+        const step = walkStep();
+        if (!step) return;
+        if (step.last) { finishWalkthrough(); return; }
+        const list = walkSteps();
+        goWalkStep(list[list.indexOf(step) + 1].id);
+      });
+      guideSkip.addEventListener('click', () => { if (state.walk) finishWalkthrough(); });
+
+      function drawGuide() {
+        const tgt = guideTarget();
+        if (!tgt) return;
+        const step = state.intro ? null : walkStep();
+        const t = performance.now() / 1000;
+        const pulse = 1 + Math.sin(t * 5) * 0.08;
+        ctx.save();
+        ctx.strokeStyle = COLORS.gold;
+        ctx.lineWidth = 4;
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.arc(tgt.x, tgt.y, tgt.r * pulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = 'rgba(232, 168, 56, 0.35)';
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.arc(tgt.x, tgt.y, tgt.r * pulse + 6, 0, Math.PI * 2); ctx.stroke();
+        // Bouncing arrow above the target (below it when the target is near the top).
+        const up = tgt.below || tgt.y - tgt.r < 70;
+        const bob = Math.sin(t * 6) * 5;
+        const ay = up ? tgt.y + tgt.r + 14 + bob : tgt.y - tgt.r - 14 - bob;
+        const dir = up ? -1 : 1;
+        ctx.fillStyle = COLORS.gold; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(tgt.x, ay);
+        ctx.lineTo(tgt.x - 12, ay - 16 * dir);
+        ctx.lineTo(tgt.x - 5, ay - 16 * dir);
+        ctx.lineTo(tgt.x - 5, ay - 30 * dir);
+        ctx.lineTo(tgt.x + 5, ay - 30 * dir);
+        ctx.lineTo(tgt.x + 5, ay - 16 * dir);
+        ctx.lineTo(tgt.x + 12, ay - 16 * dir);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Where it should go: dashed ring and a dotted path.
+        const dest = step && step.to ? step.to() : null;
+        if (dest) {
+          ctx.setLineDash([6, 6]);
+          ctx.lineDashOffset = -t * 30;
+          ctx.strokeStyle = COLORS.gold; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(dest.x, dest.y, dest.r, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(tgt.x, tgt.y); ctx.lineTo(dest.x, dest.y); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      document.getElementById('btn-reset-tutorials')?.addEventListener('click', () => {
+        introsSeen = {};
+        storeSet(INTROS_SEEN_KEY, '{}');
+        storeSet(WALK_DONE_KEY, '');
+        addFloatingText(W * 0.5, 92, 'TUTORIALS RESET', COLORS.blue);
+      });
+
       resetGame(false);
       applyLanguage('en');
       state.phase = 'menu';
@@ -4713,6 +5276,7 @@
         sound.startBgm();
         document.getElementById('start-screen').classList.add('hidden');
         state.phase = 'playing';
+        if (!storeGet(WALK_DONE_KEY)) startWalkthrough();
       });
       requestAnimationFrame(loop);
     })();
