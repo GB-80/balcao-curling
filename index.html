@@ -42,9 +42,11 @@
     }
 
     #app {
-      position: relative;
-      width: 100vw;
+      position: fixed;
+      inset: 0;
+      width: 100%;
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
     }
 
@@ -2160,8 +2162,12 @@
 
       function resize() {
         dpr = Math.min(window.devicePixelRatio || 1, 2);
-        W = window.innerWidth;
-        H = window.innerHeight;
+        // Size from the visible app box (not the large mobile viewport) so the bitmap is never stretched.
+        const app = document.getElementById('app');
+        W = Math.max(1, Math.round(app.clientWidth || window.innerWidth));
+        H = Math.max(1, Math.round(app.clientHeight || window.innerHeight));
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
         canvas.width = Math.floor(W * dpr);
         canvas.height = Math.floor(H * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2169,6 +2175,8 @@
       }
 
       window.addEventListener('resize', resize);
+      window.addEventListener('orientationchange', () => setTimeout(resize, 200));
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
       loadLayoutOffsets();
       resize();
 
@@ -2562,7 +2570,9 @@
 
       function getCanvasPos(e) {
         const rect = canvas.getBoundingClientRect();
-        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        const sx = rect.width > 0 ? W / rect.width : 1;
+        const sy = rect.height > 0 ? H / rect.height : 1;
+        return { x: (e.clientX - rect.left) * sx, y: (e.clientY - rect.top) * sy };
       }
 
       function isInsideSink(x, y) {
