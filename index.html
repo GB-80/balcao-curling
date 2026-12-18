@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v4.1</title>
+  <title>Balcão Curling v4.2</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -2123,12 +2123,14 @@
           return;
         }
 
-        const counterH = isShort
+        let counterH = isShort
           ? Math.max(132, Math.min(180, H * 0.44))
           : Math.max(190, Math.min(270, H * 0.36));
+        // Short landscape (phones): keep order bubbles below the top HUD, then fit the counter above the station row and bottom HUD.
         const cy = isShort
-          ? Math.max(66, (H - counterH) * 0.44)
+          ? Math.max(136, (H - counterH) * 0.44)
           : (H - counterH) * 0.5 - 12;
+        if (isShort) counterH = Math.max(112, Math.min(counterH, H - cy - 118));
 
         const seatXs = [];
         for (let i = 0; i < n; i++) {
@@ -2162,6 +2164,7 @@
         layout = {
           cx, cy, counterW, counterH,
           seatXs, coasterY,
+          bubbleDY: isShort ? 36 : 42,
           stackX: cx + 44 * sScale,
           stackY: cy + counterH - (isShort ? 34 : 42),
           plateStackX: cx + 100 * sScale,
@@ -4218,7 +4221,7 @@
               ctx.font = '900 9.5px Inter, sans-serif'; ctx.fillStyle = COLORS.danger; ctx.textAlign = 'center';
               ctx.fillText(tr('fiadoSlap'), sx, fy - 30);
             } else {
-              const by = fy - 42;
+              const by = fy - (layout.bubbleDY || 42);
               const txt = `${seat.drinkDone ? '✓' : seat.recipe.name}${seat.food ? ` + ${seat.foodDone ? '✓' : seat.food}` : ''}`;
               ctx.fillStyle = '#fff'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
               roundRect(ctx, sx - 58, by - 14, 116, 22, 9); ctx.fill(); ctx.stroke();
