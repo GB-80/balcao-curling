@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v4</title>
+  <title>Balcão Curling v4.1</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -353,6 +353,7 @@
     .hud-btn:hover { background: #f4ecdd; }
     .hud-btn:active { transform: scale(0.95); }
     .hud-btn.active { background: var(--gold); color: #fff; }
+    .hud-btn.hidden { display: none; }
 
     /* Bottom-Right Controls */
     #pour-controls {
@@ -734,6 +735,7 @@
       <div class="hud-divider"></div>
       <button class="hud-btn" id="btn-menu-toggle" title="Open Cardápio (Recipes & Sandwiches)">Cardápio</button>
       <button class="hud-btn" id="btn-layout-toggle" title="Rearrange your counter stations">Layout</button>
+      <button class="hud-btn hidden" id="btn-layout-reset">Reset layout</button>
       <button class="hud-btn" id="btn-pause">Pause</button>
       <button class="hud-btn" id="btn-restart">Restart</button>
     </div>
@@ -1006,6 +1008,16 @@
           layoutBusy: 'TOO CLOSE!',
           serverFloat: 'SERVER!',
           cashierFloat: 'CASHIER +R${n}',
+          resetLayoutBtn: 'Reset layout',
+          layoutResetDone: 'LAYOUT RESET',
+          scrubFloat: 'SCRUB!',
+          cleanPlus: 'CLEAN +1!',
+          perfectCash: 'PERFECT +R${amount}',
+          plainCash: '+R${amount}',
+          noItem: 'NO {item}',
+          shatter2: 'SHATTER x2!',
+          fiadoPaid: '{name} PAID FIADO +R${amount}!',
+          fiadoSkipped: '{name} SKIPPED TAB...',
           dragStationPrompt: 'DRAG ANY STATION BLOCK',
           slapPrompt: 'ZZZ... SLAP!',
           fiadoSlap: 'FIADO! SLAP!',
@@ -1151,6 +1163,16 @@
           layoutBusy: 'PERTO DEMAIS!',
           serverFloat: 'GARÇOM!',
           cashierFloat: 'CAIXA +R${n}',
+          resetLayoutBtn: 'Resetar layout',
+          layoutResetDone: 'LAYOUT RESETADO',
+          scrubFloat: 'ESFREGA!',
+          cleanPlus: 'LIMPO +1!',
+          perfectCash: 'PERFEITO +R${amount}',
+          plainCash: '+R${amount}',
+          noItem: 'SEM {item}',
+          shatter2: 'QUEBROU x2!',
+          fiadoPaid: '{name} PAGOU O FIADO +R${amount}!',
+          fiadoSkipped: '{name} NÃO PAGOU O FIADO...',
           dragStationPrompt: 'ARRASTE QUALQUER ESTAÇÃO',
           slapPrompt: 'ZZZ... TAPA!',
           fiadoSlap: 'FIADO! TAPA!',
@@ -1296,6 +1318,16 @@
           layoutBusy: '近すぎます！',
           serverFloat: '給仕！',
           cashierFloat: 'レジ +R${n}',
+          resetLayoutBtn: '配置リセット',
+          layoutResetDone: '配置をリセット',
+          scrubFloat: 'こすって!',
+          cleanPlus: 'きれい +1!',
+          perfectCash: 'パーフェクト +R${amount}',
+          plainCash: '+R${amount}',
+          noItem: '{item}なし',
+          shatter2: '割れた x2!',
+          fiadoPaid: '{name}がFiadoを返済 +R${amount}!',
+          fiadoSkipped: '{name}はFiadoを踏み倒した…',
           dragStationPrompt: '好きな設備をドラッグ',
           slapPrompt: 'ZZZ... ビンタ!',
           fiadoSlap: 'Fiado! ビンタ!',
@@ -1441,6 +1473,16 @@
           layoutBusy: '太近了！',
           serverFloat: '服务员！',
           cashierFloat: '收银 +R${n}',
+          resetLayoutBtn: '重置布局',
+          layoutResetDone: '布局已重置',
+          scrubFloat: '刷!',
+          cleanPlus: '洗净 +1!',
+          perfectCash: '完美 +R${amount}',
+          plainCash: '+R${amount}',
+          noItem: '没有 {item}',
+          shatter2: '碎了 x2!',
+          fiadoPaid: '{name} 还了 Fiado +R${amount}!',
+          fiadoSkipped: '{name} 赖掉了 Fiado…',
           dragStationPrompt: '拖动任意设备',
           slapPrompt: 'ZZZ... 拍醒!',
           fiadoSlap: 'Fiado! 拍走!',
@@ -1982,7 +2024,7 @@
         return n;
       }
 
-      const LAYOUT_STORE_KEY = 'balcao-curling-layout';
+      const LAYOUT_STORE_KEY = 'balcao-curling-layout-v1';
       function saveLayoutOffsets() {
         try { localStorage.setItem(LAYOUT_STORE_KEY, JSON.stringify(state.customOffsets)); } catch (_) {}
       }
@@ -2330,7 +2372,7 @@
         g.cold = false;
         g.spilled = false;
         sound.playClink();
-        addFloatingText(g.x, g.y - 26, 'EMPTIED', COLORS.blue);
+        addFloatingText(g.x, g.y - 26, tr('emptied'), COLORS.blue);
       }
 
       function matchQuality(g, seat) {
@@ -2484,7 +2526,8 @@
         state.cashierTimer = 0;
         state.serverTimer = 0;
         const layoutBtn = document.getElementById('btn-layout-toggle');
-        if (layoutBtn) { layoutBtn.textContent = 'Layout'; layoutBtn.classList.remove('active'); }
+        if (layoutBtn) { layoutBtn.textContent = tr('layoutBtn'); layoutBtn.classList.remove('active'); }
+        document.getElementById('btn-layout-reset')?.classList.add('hidden');
         state.pendingFiado = null;
         document.getElementById('fiado-modal')?.classList.add('hidden');
         if (nextDay && state.fiadoTabs.length > 0) {
@@ -2493,10 +2536,10 @@
             if (state.day >= tab.payDay) {
               if (tab.willPay) {
                 state.score += tab.amount;
-                addFloatingText(W * 0.5, H * 0.22, `${tab.name} PAID FIADO +R$${tab.amount}!`, COLORS.ok);
+                addFloatingText(W * 0.5, H * 0.22, tr('fiadoPaid', { name: tab.name, amount: tab.amount }), COLORS.ok);
                 sound.playCoin(true);
               } else {
-                addFloatingText(W * 0.5, H * 0.22, `${tab.name} SKIPPED TAB...`, COLORS.danger);
+                addFloatingText(W * 0.5, H * 0.22, tr('fiadoSkipped', { name: tab.name }), COLORS.danger);
               }
             } else {
               remaining.push(tab);
@@ -2554,7 +2597,7 @@
         spawnOrder(0, CHARACTERS[0]);
         if (state.numSeats > 1 && state.day === 1) spawnOrder(1, CHARACTERS[CHARACTERS.length - 1]);
         const pauseBtn = document.getElementById('btn-pause');
-        pauseBtn.textContent = 'Pause';
+        pauseBtn.textContent = tr('pauseBtn');
         pauseBtn.classList.remove('active');
         document.getElementById('overlay').classList.add('hidden');
         updateHUD();
@@ -2611,7 +2654,7 @@
           return;
         } else if (willPassOut) {
           sound.playQuack();
-          addFloatingText(layout.seatXs[s], layout.coasterY - 26, 'PASSED OUT! (R$0)', COLORS.danger);
+          addFloatingText(layout.seatXs[s], layout.coasterY - 26, tr('passedOut'), COLORS.danger);
         } else {
           const dayBonus = Math.max(0, state.day - 1) * 2;
           earn = 8 + dayBonus + (seat.food ? FOODS[seat.food].pay : 0);
@@ -2625,7 +2668,7 @@
             perfect: !!seat.perfect
           });
           sound.playClink();
-          addFloatingText(layout.seatXs[s], layout.coasterY - 26, `LEFT R$${earn}`, COLORS.ok);
+          addFloatingText(layout.seatXs[s], layout.coasterY - 26, tr('leftCash', { amount: earn }), COLORS.ok);
         }
         state.served += 1;
 
@@ -2644,7 +2687,7 @@
           if (seat.pingasLeft <= 0) {
             if (willPassOut) {
               seat.asleep = true;
-              addFloatingText(layout.seatXs[s], layout.cy - 30, 'ZZZ... SLAP!', COLORS.danger);
+              addFloatingText(layout.seatXs[s], layout.cy - 30, tr('slapPrompt'), COLORS.danger);
               for (let k = 0; k < 4; k++) {
                 spawnStain(
                   layout.seatXs[s] + (Math.random() - 0.5) * 90,
@@ -2676,11 +2719,11 @@
 
         if (item.kind === 'plate') {
           if (!item.foodType || seat.foodDone || seat.food !== item.foodType) {
-            addFloatingText(item.x, item.y - 24, seat.food ? `WANTS ${seat.food}!` : 'NO FOOD!', COLORS.danger);
+            addFloatingText(item.x, item.y - 24, seat.food ? tr('wantsFood', { food: seat.food }) : tr('noFood'), COLORS.danger);
             return false;
           }
           if (item.cold && FOODS[item.foodType].station === 'chapa') {
-            addFloatingText(item.x, item.y - 24, 'COLD FOOD!', COLORS.blue);
+            addFloatingText(item.x, item.y - 24, tr('coldFood'), COLORS.blue);
             return false;
           }
           seat.foodDone = true;
@@ -2701,7 +2744,7 @@
           item.vx = 0; item.vy = 0;
           sound.playClink();
           addParticles(item.x, item.y, COLORS.ok, 10, 110);
-          addFloatingText(item.x, item.y - 24, 'EATING...', COLORS.gold);
+          addFloatingText(item.x, item.y - 24, tr('eating'), COLORS.gold);
           if (!seat.drinkDone) {
             seat.patience = Math.min(seat.maxPatience, seat.patience + seat.maxPatience * 0.35);
             addFloatingText(layout.seatXs[seatIdx], layout.cy - 54, '+PATIENCE', COLORS.ok);
@@ -2742,7 +2785,7 @@
         item.vx = 0; item.vy = 0;
         sound.playClink();
         addParticles(item.x, item.y, COLORS.ok, 10, 110);
-        addFloatingText(item.x, item.y - 24, 'SIPPING...', COLORS.gold);
+        addFloatingText(item.x, item.y - 24, tr('sipping'), COLORS.gold);
         return true;
       }
 
@@ -2774,7 +2817,7 @@
             sound.playCoin(m.amount >= 16);
             popCashBadge();
             addParticles(layout.cashierX, layout.cashierY, COLORS.gold, 10, 100);
-            addFloatingText(layout.cashierX, layout.cashierY - 36, `${m.perfect ? 'PERFECT ' : ''}+R$${m.amount}`, COLORS.gold);
+            addFloatingText(layout.cashierX, layout.cashierY - 36, tr(m.perfect ? 'perfectCash' : 'plainCash', { amount: m.amount }), COLORS.gold);
           } else {
             m.x = Math.max(layout.cx + 20, Math.min(layout.cx + layout.counterW - 20, pos.x));
             m.y = Math.max(layout.cy + 20, Math.min(layout.cy + layout.counterH - 20, pos.y));
@@ -2859,14 +2902,14 @@
               const idx = state.glasses.indexOf(g);
               if (idx >= 0) state.glasses.splice(idx, 1);
               sound.playClink();
-              addFloatingText(layout.stackX, layout.stackY - 26, 'STACKED!', COLORS.ok);
+              addFloatingText(layout.stackX, layout.stackY - 26, tr('stacked'), COLORS.ok);
               return;
             }
             if (hasFoodUnlocked() && g.kind === 'plate' && !g.dirty && !g.foodType && Math.hypot(pos.x - layout.plateStackX, pos.y - layout.plateStackY) <= 38) {
               const idx = state.glasses.indexOf(g);
               if (idx >= 0) state.glasses.splice(idx, 1);
               sound.playClink();
-              addFloatingText(layout.plateStackX, layout.plateStackY - 26, 'STACKED!', COLORS.ok);
+              addFloatingText(layout.plateStackX, layout.plateStackY - 26, tr('stacked'), COLORS.ok);
               return;
             }
             if (isInsideSink(pos.x, pos.y)) {
@@ -2874,9 +2917,9 @@
               if (idx >= 0) state.glasses.splice(idx, 1);
               if (g.dirty || g.kind === 'cup') {
                 state.sinkQueue.push(g.kind);
-                addFloatingText(layout.sinkX, layout.sinkY - 38, 'SCRUB!', COLORS.blue);
+                addFloatingText(layout.sinkX, layout.sinkY - 38, tr('scrubFloat'), COLORS.blue);
               } else {
-                addFloatingText(layout.sinkX, layout.sinkY - 38, 'STORED!', COLORS.ok);
+                addFloatingText(layout.sinkX, layout.sinkY - 38, tr('stored'), COLORS.ok);
               }
               sound.playClink();
               for (let s = 0; s < state.numSeats; s++) {
@@ -2983,7 +3026,7 @@
             popCashBadge();
             sound.playSmack();
             sound.playCoin(false);
-            addFloatingText(pos.x, pos.y - 16, 'SMACK! +R$2', COLORS.ok);
+            addFloatingText(pos.x, pos.y - 16, tr('smack'), COLORS.ok);
             return;
           }
         }
@@ -3002,14 +3045,14 @@
               popCashBadge();
               sound.playSlap();
               sound.playCoin(true);
-              addFloatingText(sx, fy - 20, 'SLAP! +R$10', COLORS.ok);
+              addFloatingText(sx, fy - 20, tr('slapPaid'), COLORS.ok);
               return;
             }
             if (seat.char.arch === 'deadbeat') {
               state.seats[i] = null;
               sound.playSlap();
               sound.playGrunt();
-              addFloatingText(sx, fy - 20, 'SLAP! NO FIADO!', COLORS.gold);
+              addFloatingText(sx, fy - 20, tr('slapNoFiado'), COLORS.gold);
               return;
             }
             const isDrunk = seat.char.arch === 'joker' || seat.drunkLevel > 0;
@@ -3017,10 +3060,10 @@
             sound.playSlap();
             sound.playGrunt();
             if (isDrunk) {
-              addFloatingText(sx, fy - 20, 'SLAP! OUT!', COLORS.gold);
+              addFloatingText(sx, fy - 20, tr('slapOut'), COLORS.gold);
             } else {
               state.walkouts += 1;
-              addFloatingText(sx, fy - 20, 'SLAP! OOPS!', COLORS.danger);
+              addFloatingText(sx, fy - 20, tr('slapOops'), COLORS.danger);
               if (state.walkouts >= getMaxWalkouts()) { endGame(false, 'Too many regulars walked out!'); return; }
             }
             return;
@@ -3030,19 +3073,19 @@
         if (Math.hypot(pos.x - layout.refillCafeX, pos.y - layout.refillCafeY) <= 30 + touchPad) {
           if (state.cafeBrewTimer > 0) return;
           if (state.score < CAFE_REFILL_COST) {
-            addFloatingText(layout.refillCafeX, layout.refillCafeY - 28, `NEED R$${CAFE_REFILL_COST}`, COLORS.danger);
+            addFloatingText(layout.refillCafeX, layout.refillCafeY - 28, tr('needCash', { amount: CAFE_REFILL_COST }), COLORS.danger);
             return;
           }
           state.score -= CAFE_REFILL_COST;
           state.cafeBrewTimer = BREW_DURATION;
           sound.playClink();
-          addFloatingText(layout.refillCafeX, layout.refillCafeY - 28, 'BREWING...', COLORS.gold);
+          addFloatingText(layout.refillCafeX, layout.refillCafeY - 28, tr('brewing'), COLORS.gold);
           return;
         }
 
         if (Math.hypot(pos.x - layout.refillLeiteX, pos.y - layout.refillLeiteY) <= 30 + touchPad) {
           if (state.score < LEITE_REFILL_COST) {
-            addFloatingText(layout.refillLeiteX, layout.refillLeiteY - 28, `NEED R$${LEITE_REFILL_COST}`, COLORS.danger);
+            addFloatingText(layout.refillLeiteX, layout.refillLeiteY - 28, tr('needCash', { amount: LEITE_REFILL_COST }), COLORS.danger);
             return;
           }
           state.score -= LEITE_REFILL_COST;
@@ -3055,7 +3098,7 @@
         if (isInsideVitrine(pos.x, pos.y)) {
           const food = vitrineFoodAt(pos.x);
           if (state.vitrine[food] <= 0) {
-            addFloatingText(layout.vitrineX, layout.vitrineY - 44, `NO ${food}`, COLORS.danger);
+            addFloatingText(layout.vitrineX, layout.vitrineY - 44, tr('noItem', { item: food }), COLORS.danger);
           } else {
             state.draggingVitrineFood = food;
           }
@@ -3071,7 +3114,7 @@
           if (state.chapa.burned) {
             state.chapa = freshChapa();
             sound.playSmack();
-            addFloatingText(layout.chapaX, layout.chapaY - 30, 'TRASHED!', COLORS.danger);
+            addFloatingText(layout.chapaX, layout.chapaY - 30, tr('trashed'), COLORS.danger);
             return;
           }
           if (state.chapa.done) {
@@ -3145,7 +3188,7 @@
               const owner = state.seats[ownerIdx];
               owner.complainTimer = 0.55;
               sound.playGrunt();
-              addFloatingText(layout.seatXs[ownerIdx], layout.cy - 68, 'HEY! NOT DONE!', COLORS.danger);
+              addFloatingText(layout.seatXs[ownerIdx], layout.cy - 68, tr('heyNotDone'), COLORS.danger);
               return;
             }
             state.draggingGlass = g;
@@ -3211,7 +3254,7 @@
               state.scrubProgress = 0;
               state.sinkQueue.shift();
               sound.playClink();
-              addFloatingText(layout.sinkX, layout.sinkY - 36, 'CLEAN +1!', COLORS.ok);
+              addFloatingText(layout.sinkX, layout.sinkY - 36, tr('cleanPlus'), COLORS.ok);
             }
           }
           return;
@@ -3356,6 +3399,7 @@
         if (hudLabels[3]) hudLabels[3].textContent = t.walkoutLabel;
         document.getElementById('btn-menu-toggle').textContent = t.menuBtn;
         document.getElementById('btn-layout-toggle').textContent = state.layoutMode ? t.doneBtn : t.layoutBtn;
+        document.getElementById('btn-layout-reset').textContent = tr('resetLayoutBtn');
         document.getElementById('btn-pause').textContent = state.phase === 'paused' ? t.resumeBtn : t.pauseBtn;
         document.getElementById('btn-restart').textContent = t.restartBtn;
         document.getElementById('btn-menu-close').textContent = t.closeBtn;
@@ -3430,7 +3474,7 @@
             payDay: state.day + 1 + Math.floor(Math.random() * 2),
             willPay: Math.random() < 0.65
           });
-          addFloatingText(layout.seatXs[pf.seatIdx] || W * 0.5, layout.coasterY - 26, `FIADO R$${pf.amount}`, COLORS.gold);
+          addFloatingText(layout.seatXs[pf.seatIdx] || W * 0.5, layout.coasterY - 26, tr('fiadoTab', { amount: pf.amount }), COLORS.gold);
         }
         state.pendingFiado = null;
         fiadoModal.classList.add('hidden');
@@ -3443,7 +3487,7 @@
         const pf = state.pendingFiado;
         if (pf) {
           sound.playGrunt();
-          addFloatingText(layout.seatXs[pf.seatIdx] || W * 0.5, layout.coasterY - 26, 'NO FIADO!', COLORS.danger);
+          addFloatingText(layout.seatXs[pf.seatIdx] || W * 0.5, layout.coasterY - 26, tr('noFiado'), COLORS.danger);
         }
         state.pendingFiado = null;
         fiadoModal.classList.add('hidden');
@@ -3485,15 +3529,25 @@
           e.target.classList.remove('active');
         }
         e.target.textContent = state.layoutMode ? tr('doneBtn') : tr('layoutBtn');
+        document.getElementById('btn-layout-reset').classList.toggle('hidden', !state.layoutMode);
         const manualPause = state.phase === 'paused';
         pauseBtn.textContent = manualPause ? tr('resumeBtn') : tr('pauseBtn');
         pauseBtn.classList.toggle('active', manualPause);
       });
 
+      document.getElementById('btn-layout-reset').addEventListener('click', () => {
+        if (!state.layoutMode) return;
+        state.customOffsets = {};
+        state.draggingStationKey = null;
+        computeLayout();
+        saveLayoutOffsets();
+        addFloatingText(W * 0.5, 92, tr('layoutResetDone'), COLORS.blue);
+      });
+
       document.getElementById('btn-pause').addEventListener('click', (e) => {
         if (state.layoutMode) return;
-        if (state.phase === 'playing') { state.phase = 'paused'; e.target.textContent = 'Resume'; e.target.classList.add('active'); }
-        else if (state.phase === 'paused') { state.phase = 'playing'; e.target.textContent = 'Pause'; e.target.classList.remove('active'); }
+        if (state.phase === 'playing') { state.phase = 'paused'; e.target.textContent = tr('resumeBtn'); e.target.classList.add('active'); }
+        else if (state.phase === 'paused') { state.phase = 'playing'; e.target.textContent = tr('pauseBtn'); e.target.classList.remove('active'); }
       });
 
       document.getElementById('btn-restart').addEventListener('click', () => resetGame(false));
@@ -3579,7 +3633,7 @@
         state.hasCashier = true;
         state.hasServer = true;
         resetGame(true, false);
-        addFloatingText(W * 0.5, H * 0.25, `DAY ${state.day}: ALL UNLOCKED!`, COLORS.gold);
+        addFloatingText(W * 0.5, H * 0.25, tr('allUnlocked', { day: state.day }), COLORS.gold);
       }
 
       document.getElementById('btn-dev-advance-day').addEventListener('click', advanceDayAndUnlockAll);
@@ -3648,7 +3702,7 @@
           if (state.cafeBrewTimer === 0) {
             state.supplies.cafe = 1.0;
             sound.playCoin(true);
-            addFloatingText(layout.refillCafeX, layout.refillCafeY - 28, 'FRESH CAFÉ!', COLORS.ok);
+            addFloatingText(layout.refillCafeX, layout.refillCafeY - 28, tr('freshCafe'), COLORS.ok);
           }
         }
 
@@ -3659,12 +3713,12 @@
             if (!state.chapa.readyDinged) {
               state.chapa.readyDinged = true;
               sound.playChapaReady();
-              addFloatingText(layout.chapaX, layout.chapaY - 34, 'READY! PLATE IT', COLORS.ok);
+              addFloatingText(layout.chapaX, layout.chapaY - 34, tr('readyPlate'), COLORS.ok);
             }
           }
           if (state.chapa.cookTimer >= COOK_BURN_SEC) {
             state.chapa.burned = true;
-            addFloatingText(layout.chapaX, layout.chapaY - 34, 'BURNED!', COLORS.danger);
+            addFloatingText(layout.chapaX, layout.chapaY - 34, tr('burned'), COLORS.danger);
           }
         }
 
@@ -3750,11 +3804,11 @@
               seat.complainTimer = 0.65;
               seat.patience -= seat.maxPatience * 0.22;
               sound.playGrunt();
-              addFloatingText(sx, layout.cy - 68, 'EWW! ROACH!', COLORS.danger);
+              addFloatingText(sx, layout.cy - 68, tr('ewwRoach'), COLORS.danger);
               if (Math.random() < 0.22) {
                 state.seats[i] = null;
                 state.walkouts += 1;
-                addFloatingText(sx, layout.cy - 20, 'FREAKED OUT!', COLORS.danger);
+                addFloatingText(sx, layout.cy - 20, tr('freakedOut'), COLORS.danger);
                 if (state.walkouts >= getMaxWalkouts()) { endGame(false, 'Too many regulars walked out!'); return; }
                 continue;
               }
@@ -3766,7 +3820,7 @@
             if (seat.patience <= 0) {
               state.seats[i] = null;
               state.walkouts += 1;
-              addFloatingText(layout.seatXs[i], layout.cy - 20, 'WALKOUT!', COLORS.danger);
+              addFloatingText(layout.seatXs[i], layout.cy - 20, tr('walkout'), COLORS.danger);
               if (state.walkouts >= getMaxWalkouts()) { endGame(false, 'Too many regulars walked out!'); return; }
             }
           }
@@ -3786,11 +3840,11 @@
           if (g.dirty) { g.dirtyAge += dt; continue; }
           if (g.kind === 'cup' && g.cafe > 0.05 && !g.cold) {
             g.heat -= dt * coolRate;
-            if (g.heat <= 0) { g.heat = 0; g.cold = true; addFloatingText(g.x, g.y - 24, 'COLD!', COLORS.blue); }
+            if (g.heat <= 0) { g.heat = 0; g.cold = true; addFloatingText(g.x, g.y - 24, tr('cold'), COLORS.blue); }
           }
           if (g.kind === 'plate' && g.foodType && FOODS[g.foodType].station === 'chapa' && !g.cold) {
             g.heat -= dt * coolRate;
-            if (g.heat <= 0) { g.heat = 0; g.cold = true; addFloatingText(g.x, g.y - 24, 'COLD!', COLORS.blue); }
+            if (g.heat <= 0) { g.heat = 0; g.cold = true; addFloatingText(g.x, g.y - 24, tr('cold'), COLORS.blue); }
           }
         }
 
@@ -3821,7 +3875,7 @@
           if (state.hasPoison && state.poisonPos && Math.hypot(p.x - state.poisonPos.x, p.y - state.poisonPos.y) <= 44) {
             spawnStain(p.x, p.y, 'rgba(72, 130, 58, 0.48)', 11);
             addParticles(p.x, p.y, '#68d391', 8, 80);
-            addFloatingText(p.x, p.y - 16, 'POISONED! +R$1', COLORS.ok);
+            addFloatingText(p.x, p.y - 16, tr('poisoned'), COLORS.ok);
             state.score += 1;
             popCashBadge();
             state.pests.splice(i, 1);
@@ -3832,7 +3886,7 @@
         const closingTime = state.timerEnabled && state.elapsed >= getShiftDuration();
         if (!closingTime && tune.rushEverySec > 0 && state.elapsed >= state.nextRushAt) {
           state.nextRushAt = state.elapsed + tune.rushEverySec;
-          addFloatingText(layout.cx + layout.counterW * 0.5, layout.cy - 40, 'RUSH!', COLORS.danger);
+          addFloatingText(layout.cx + layout.counterW * 0.5, layout.cy - 40, tr('rush'), COLORS.danger);
           sound.playRadio();
           for (let i = 0; i < state.numSeats; i++) spawnOrder(i);
         }
@@ -3912,7 +3966,7 @@
             else state.platesLeft = Math.max(0, state.platesLeft - 1);
             state.shakeTime = 0.22; state.shakeMag = 6;
             sound.playShatter();
-            addFloatingText(Math.max(layout.cx + 30, Math.min(layout.cx + layout.counterW - 30, g.x)), Math.max(layout.cy + 20, g.y), 'SHATTER!', COLORS.danger);
+            addFloatingText(Math.max(layout.cx + 30, Math.min(layout.cx + layout.counterW - 30, g.x)), Math.max(layout.cy + 20, g.y), tr('shatter'), COLORS.danger);
             if (state.glassesLeft <= 0) { endGame(false, 'All 8 cups are broken!'); return; }
           }
         }
@@ -3936,7 +3990,7 @@
                 if (b.kind === 'cup') state.glassesLeft = Math.max(0, state.glassesLeft - 1); else state.platesLeft = Math.max(0, state.platesLeft - 1);
                 sound.playShatter();
                 state.shakeTime = 0.28; state.shakeMag = 8;
-                addFloatingText((a.x + b.x) / 2, (a.y + b.y) / 2, 'SHATTER x2!', COLORS.danger);
+                addFloatingText((a.x + b.x) / 2, (a.y + b.y) / 2, tr('shatter2'), COLORS.danger);
                 break;
               }
               const nx = dx / dist, ny = dy / dist;
