@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v4.6-roster</title>
+  <title>Balcão Curling v4.6-social</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -817,6 +817,12 @@
           <button id="btn-dev-advance-day" class="on">Advance Day + Unlock All</button>
           <button id="btn-reset-tutorials">Reset tutorials</button>
         </div>
+        <div class="tune-toggles">
+          <button id="btn-scn-a">Scenario A: Polícia</button>
+          <button id="btn-scn-b">Scenario B: Manhã</button>
+          <button id="btn-scn-c">Scenario C: Triângulo</button>
+          <button id="btn-social-debug">Pair debug: OFF</button>
+        </div>
         <div class="tune-row">
           <label><span>Stain Drag</span><span id="val-stain">380</span></label>
           <input type="range" id="rng-stain" min="0" max="900" step="20" value="380" />
@@ -1145,6 +1151,8 @@
           passedOut: 'PASSED OUT! (R$0)',
           leftCash: 'LEFT R${amount}',
           walkout: 'WALKOUT!',
+          shiftMorning: 'Morning: padaria',
+          shiftNight: 'Night: boteco',
           freakedOut: 'FREAKED OUT!',
           shatter: 'SHATTER!',
           shatter2: 'SHATTER x2!',
@@ -1368,6 +1376,8 @@
           passedOut: 'APAGOU! (R$0)',
           leftCash: 'DEIXOU R${amount}',
           walkout: 'FOI EMBORA!',
+          shiftMorning: 'Manhã: padaria',
+          shiftNight: 'Noite: boteco',
           freakedOut: 'ASSUSTOU!',
           shatter: 'QUEBROU!',
           shatter2: 'QUEBROU x2!',
@@ -1591,6 +1601,8 @@
           passedOut: 'ダウン! (R$0)',
           leftCash: 'R${amount} 支払い',
           walkout: '離席!',
+          shiftMorning: '朝：padaria',
+          shiftNight: '夜：boteco',
           freakedOut: '逃げた!',
           shatter: '割れた!',
           shatter2: '2個割れた!',
@@ -1814,6 +1826,8 @@
           passedOut: '晕倒了! (R$0)',
           leftCash: '留下 R${amount}',
           walkout: '离开!',
+          shiftMorning: '早上：padaria',
+          shiftNight: '晚上：boteco',
           freakedOut: '吓跑了!',
           shatter: '碎了!',
           shatter2: '碎了 x2!',
@@ -1896,7 +1910,7 @@
         { key: 'sgt_ribeiro', name: 'Sgt. Ribeiro', arch: 'cop', sex: 'm', tags: ['roachPhobic'], shirt: '#213a5c', hat: '#172942' },
         { key: 'sgt_silva', name: 'Sgt. Silva', arch: 'cop', sex: 'f', tags: ['fearsLawyer'], hair: '#2b1b12', shirt: '#2c4a73', hat: '#1e334f' },
         { key: 'ze_do_fiado', name: 'Zé do Fiado', arch: 'deadbeat', sex: 'm', tags: [], shirt: '#6b6d49', hat: '#8c3b32' },
-        { key: 'dr_carlos', name: 'Dr. Carlos', arch: 'boss', sex: 'm', tags: [], shirt: '#f0ece4', hat: null },
+        { key: 'dr_carlos', name: 'Dr. Carlos', arch: 'boss', sex: 'm', tags: ['lawyer'], shirt: '#f0ece4', hat: null },
         { key: 'dra_helena', name: 'Dra. Helena', arch: 'boss', sex: 'f', tags: [], hair: '#1f140d', shirt: '#e6e1d8', hat: null },
         { key: 'beto', name: 'Beto', arch: 'cachaceiro', sex: 'm', tags: [], shirt: '#7d4a38', hat: '#4a2e23' },
         { key: 'bete', name: 'Bete', arch: 'cachaceiro', sex: 'f', tags: [], hair: '#3b2416', shirt: '#a0522d', hat: null },
@@ -1927,6 +1941,293 @@
       };
       ARCHETYPES.joker = ARCHETYPES.cachaceiro; // legacy key, no character uses it
       const archOf = (c) => ARCHETYPES[c.arch] || ARCHETYPES.regular;
+
+      // ---------- Shifts: each day is a morning padaria then a night boteco ----------
+      // shift: spawn weight multiplier per shift for each class (merged into ARCHETYPES below).
+      const SHIFT_WEIGHTS = {
+        regular:    { morning: 1.2, night: 0.8 },
+        cop:        { morning: 1.0, night: 1.0 },
+        deadbeat:   { morning: 0.5, night: 1.5 },
+        boss:       { morning: 1.5, night: 0.5 },
+        cachaceiro: { morning: 0.6, night: 1.6 },
+        clt:        { morning: 1.6, night: 0.6 },
+        bonita:     { morning: 1.0, night: 1.0 },
+        patricinha: { morning: 0.5, night: 1.5 },
+        maraja:     { morning: 0.5, night: 1.5 }
+      };
+      // Recipe weights for classes that may order anything: pinga is rare at breakfast, common at night.
+      const SHIFT_PINGA_WEIGHT = { morning: 0.5, night: 2.0 };
+      function getShift() {
+        if (state.scenario) return state.scenario.shift;
+        if (state.walk) return 'morning';
+        return state.elapsed < getShiftDuration() / 2 ? 'morning' : 'night';
+      }
+
+      // ---------- Client pairing (MECHANICS pair table, Social Ecology page) ----------
+      // One row per pair-table line. Edit the numbers freely; the engine below reads only these fields.
+      // src / tgt: tag match. '+' = all of, '|' = any of, '*' = anyone. Tags: class key, 'm'/'f', traits.
+      // range: 0 = whole counter, 1 = next seat. shift: 'any' | 'morning' | 'night'.
+      // trigger: 'arrive' (rolled once per pair per visit, fires after delay s) or 'near' (while both seated).
+      // effect: 'flee' (tgt bolts; penalty = counts as half a walkout), 'pinga' (tgt switches to / adds pinga),
+      //   'tip' (tgt pays extra), 'payAll' (everyone else pays extra mag, src tips extra tip),
+      //   'patience' (tgt patience drains mag times as fast), 'speed' (tgt eats/drinks mag times as fast),
+      //   'priority' (serving tgt before src costs src mag of his patience).
+      // orElse: what happens instead when the chance roll fails. bark: short Portuguese line, never translated.
+      const SOCIAL_RULES = [
+        { id: 'rodada',        src: 'cachaceiro', tgt: 'cachaceiro', range: 1, shift: 'any', trigger: 'arrive', effect: 'pinga', chance: 1, delay: 1.5, rodada: true, bark: 'Bora, mais uma!' },
+        { id: 'cachPushes',    src: 'cachaceiro', tgt: 'regular|deadbeat|bonita|maraja|patricinha', range: 1, shift: 'any', trigger: 'arrive', effect: 'pinga', chance: 0.35, delay: 2, bark: 'Bora, mais uma!' },
+        { id: 'cachClt',       src: 'cachaceiro', tgt: 'clt', range: 1, shift: 'any', trigger: 'arrive', effect: 'pinga', chance: 0.6, delay: 2, lightweight: true, bark: 'Bora, mais uma!' },
+        { id: 'pensCachDrag',  src: 'regular', tgt: 'cachaceiro', range: 1, shift: 'any', trigger: 'near', effect: 'speed', mag: 0.6 },
+        { id: 'cachPensDrag',  src: 'cachaceiro', tgt: 'regular', range: 1, shift: 'any', trigger: 'near', effect: 'speed', mag: 0.6 },
+        { id: 'cachPaysZe',    src: 'cachaceiro', tgt: 'deadbeat', range: 1, shift: 'night', trigger: 'arrive', effect: 'tip', tip: 0, noFiado: true, chance: 1, delay: 2, bark: 'Deixa comigo!' },
+        { id: 'cachLoud',      src: 'cachaceiro', tgt: 'boss', range: 1, shift: 'any', trigger: 'near', effect: 'patience', mag: 1.4 },
+        { id: 'pensScoldsZe',  src: 'regular', tgt: 'deadbeat', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: false, chance: 0.7, delay: 1.8, bark: 'Vai trabalhar, vagabundo!' },
+        { id: 'pensCalms',     src: 'regular', tgt: 'boss|clt', range: 1, shift: 'any', trigger: 'near', effect: 'patience', mag: 0.7 },
+        { id: 'pensCalmsTip',  src: 'regular', tgt: 'boss|clt', range: 1, shift: 'any', trigger: 'arrive', effect: 'tip', tip: 3, chance: 1, delay: 1 },
+        { id: 'pensCalmsPm',   src: 'regular+m', tgt: 'cop', range: 1, shift: 'any', trigger: 'near', effect: 'patience', mag: 0.7 },
+        { id: 'pensCalmsPmF',  src: 'regular+f', tgt: 'cop+f', range: 1, shift: 'any', trigger: 'near', effect: 'patience', mag: 0.7 },
+        { id: 'pensChatter',   src: 'regular+f', tgt: 'cop+m', range: 1, shift: 'any', trigger: 'near', effect: 'patience', mag: 2.2 },
+        { id: 'pensPaysBonita', src: 'regular+m', tgt: 'bonita', range: 1, shift: 'any', trigger: 'arrive', effect: 'tip', tip: 8, chance: 0.5, delay: 2, bark: 'Deixa comigo!' },
+        { id: 'pensPaysPatri', src: 'regular+m', tgt: 'patricinha', range: 1, shift: 'night', trigger: 'arrive', effect: 'tip', tip: 8, chance: 0.5, delay: 2, bark: 'Deixa comigo!' },
+        { id: 'pmScaresZe',    src: 'cop', tgt: 'deadbeat', range: 0, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: false, chance: 0.8, delay: 1.5, bark: 'Xi, sujou!' },
+        { id: 'pmScaresCach',  src: 'cop', tgt: 'cachaceiro', range: 0, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 0.6, delay: 1.5, bark: 'Xi, sujou!' },
+        { id: 'lawyerScaresPm', src: 'lawyer', tgt: 'fearsLawyer', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 1, delay: 1.5, bark: 'Advogado? Tô fora.' },
+        { id: 'pmNervesDoutor', src: 'cop', tgt: 'boss', range: 0, shift: 'any', trigger: 'near', effect: 'patience', mag: 1.4 },
+        { id: 'pmRushesClt',   src: 'cop', tgt: 'clt', range: 0, shift: 'any', trigger: 'near', effect: 'speed', mag: 1.5 },
+        { id: 'carteirada',    src: 'boss', tgt: 'clt', range: 1, shift: 'morning', trigger: 'near', effect: 'priority', mag: 0.3, bark: 'Eu pedi primeiro...' },
+        { id: 'doutorPaysClt', src: 'boss', tgt: 'clt', range: 1, shift: 'night', trigger: 'arrive', effect: 'tip', tip: 6, chance: 1, delay: 2, bark: 'Deixa comigo!' },
+        { id: 'zeBegs',        src: 'deadbeat', tgt: 'clt|boss', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 0.6, delay: 2, bark: 'Me arruma um trocado?' },
+        { id: 'zeScaresPatri', src: 'deadbeat', tgt: 'patricinha', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 0.8, delay: 1.8, bark: 'Credo!' },
+        { id: 'bonitaSlows',   src: 'bonita', tgt: '*', range: 0, shift: 'any', trigger: 'near', effect: 'speed', mag: 0.7 },
+        { id: 'bonitaUpstages', src: 'bonita', tgt: 'patricinha', range: 0, shift: 'any', trigger: 'near', effect: 'patience', mag: 1.6 },
+        { id: 'marajaBonita',  src: 'maraja', tgt: 'bonita', range: 0, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 0.25, delay: 1.8, bark: 'Sai pra lá!',
+          orElse: { effect: 'payAll', mag: 4, tip: 15, delay: 2, bark: 'A rodada é minha!' } },
+        { id: 'marajaPatri',   src: 'maraja', tgt: 'patricinha', range: 0, shift: 'night', trigger: 'arrive', effect: 'payAll', mag: 4, tip: 15, chance: 1, delay: 2, bark: 'A rodada é minha!' },
+        { id: 'marajaFZe',     src: 'maraja+f', tgt: 'deadbeat|cop+m', range: 1, shift: 'night', trigger: 'arrive', effect: 'flee', penalty: false, chance: 0.5, delay: 1.8, bark: 'Xô!',
+          orElse: { effect: 'tip', tip: 8, delay: 2, bark: 'Deixa comigo!' } }
+      ];
+      const SOCIAL_COLORS = { flee: '#c0392b', pinga: '#d4a017', tip: '#2e8b57', payAll: '#2e8b57', patience: '#c0392b', speed: '#2f6f9f', priority: '#8e44ad' };
+
+      function tagMatch(char, expr) {
+        if (expr === '*') return true;
+        return expr.split('|').some((alt) => alt.split('+').every((t) => char.tags.includes(t)));
+      }
+      function socialActive(seat) { return seat && !seat.asleep && !(seat.drinkDone && seat.foodDone && !seat.drinking && !seat.eating); }
+      function ruleFits(r, a, b, ia, ib) {
+        return (r.shift === 'any' || r.shift === getShift()) && (r.range === 0 || Math.abs(ia - ib) <= r.range)
+          && tagMatch(a.char, r.src) && tagMatch(b.char, r.tgt);
+      }
+      function seatIndexByUid(uid) { return state.seats.findIndex((s) => s && s.uid === uid); }
+      function socialCue(i, cause, kind, bark) {
+        const s = state.seats[i]; if (!s) return;
+        s.cue = { kind, bark: bark || null, t: 1.6, dir: cause === i || cause < 0 ? 0 : Math.sign(cause - i) };
+      }
+      function socialLink(a, b, kind) { state.socialLinks.push({ a, b, kind, t: 1.4 }); }
+
+      // A client who leaves because of a neighbour: pays half of what was served; a penalty bolt is half a walkout.
+      function boltSeat(i, penalty) {
+        const seat = state.seats[i]; if (!seat) return;
+        let earn = 0;
+        if (seat.drinkDone) earn += 8 + Math.max(0, state.day - 1) * 2;
+        if (seat.food && seat.foodDone) earn += FOODS[seat.food].pay;
+        earn = Math.round(earn * 0.5);
+        if (seat.char.arch === 'deadbeat') earn = 0;
+        for (const g of [seat.drinkGlass, seat.foodGlass]) {
+          if (g) { g.dirty = true; g.dirtyAge = 0; g.cafe = 0; g.leite = 0; g.pinga = 0; g.foodType = null; }
+        }
+        state.seats[i] = null;
+        sound.playGrunt();
+        if (earn > 0) {
+          state.moneyDrops.push({ x: layout.seatXs[i] - 22, y: layout.coasterY + 14, amount: earn, perfect: false });
+          addFloatingText(layout.seatXs[i], layout.coasterY - 26, tr('leftCash', { amount: earn }), COLORS.gold);
+        }
+        if (penalty) {
+          state.walkouts += 0.5;
+          state.bolts += 1;
+          if (state.walkouts >= getMaxWalkouts()) endGame(false, 'Too many regulars walked out!');
+        }
+      }
+
+      function applySocialEffect(r, si, ti) {
+        const src = state.seats[si], tgt = state.seats[ti];
+        if (!src || !tgt) return;
+        const kind = r.effect;
+        state.socialLog.push(`${Math.round(state.elapsed)}s ${r.id}: ${src.char.key} > ${tgt.char.key} ${kind}`);
+        if (state.socialLog.length > 40) state.socialLog.shift();
+        socialLink(si, ti, kind);
+        if (kind === 'flee') {
+          if (!socialActive(tgt)) return;
+          boltSeat(ti, !!r.penalty);
+          return;
+        }
+        socialCue(r.barkBy === 'tgt' ? ti : si, r.barkBy === 'tgt' ? si : ti, kind, r.bark);
+        socialCue(ti, si, kind, null);
+        if (kind === 'pinga') {
+          for (const s of r.rodada ? [src, tgt] : [tgt]) {
+            if (s.char.arch === 'cop') continue;
+            if (!s.drinkDone && s.recipe.name !== 'PINGA') { s.recipe = RECIPES.find((x) => x.name === 'PINGA'); s.pingasLeft = r.lightweight ? 2 : 1; }
+            else if (s.recipe.name === 'PINGA') s.pingasLeft += 1;
+            if (r.rodada) s.rodada = true;
+            if (r.lightweight) s.lightweight = true;
+          }
+          sound.playClink();
+        } else if (kind === 'tip') {
+          tgt.socialTip = (tgt.socialTip || 0) + (r.tip || 0);
+          if (r.noFiado) tgt.noFiado = true;
+          sound.playCoin(true);
+        } else if (kind === 'payAll') {
+          state.seats.forEach((s, k) => { if (s && k !== si) s.socialTip = (s.socialTip || 0) + (r.mag || 0); });
+          src.socialTip = (src.socialTip || 0) + (r.tip || 0);
+          state.seats.forEach((s, k) => { if (s && k !== si) socialLink(si, k, 'payAll'); });
+          sound.playCoin(true);
+        }
+      }
+
+      function updateSocial(dt) {
+        for (const l of state.socialLinks) l.t -= dt;
+        state.socialLinks = state.socialLinks.filter((l) => l.t > 0);
+        for (const s of state.seats) if (s && s.cue) { s.cue.t -= dt; if (s.cue.t <= 0) s.cue = null; }
+        // Fire delayed effects whose source and target are both still seated.
+        for (const q of state.socialQueue) q.wait -= dt;
+        const due = state.socialQueue.filter((q) => q.wait <= 0);
+        state.socialQueue = state.socialQueue.filter((q) => q.wait > 0);
+        for (const q of due) {
+          const si = seatIndexByUid(q.src), ti = seatIndexByUid(q.tgt);
+          if (si >= 0 && ti >= 0) applySocialEffect(q.rule, si, ti);
+          if (state.phase !== 'playing') return;
+        }
+        state.socialTick -= dt;
+        if (state.socialTick > 0) return;
+        state.socialTick = 0.25;
+        // Recompute continuous effects from scratch (never accumulate).
+        for (const s of state.seats) if (s) { s.socialPat = 1; s.socialSpeed = 1; s.socialRules = []; s.look = 0; }
+        for (let i = 0; i < state.numSeats; i++) {
+          for (let j = 0; j < state.numSeats; j++) {
+            if (i === j) continue;
+            const a = state.seats[i], b = state.seats[j];
+            if (!socialActive(a) || !socialActive(b)) continue;
+            for (const r of SOCIAL_RULES) {
+              if (!ruleFits(r, a, b, i, j)) continue;
+              if (r.trigger === 'near') {
+                if (r.effect === 'patience') b.socialPat *= r.mag;
+                else if (r.effect === 'speed') b.socialSpeed *= r.mag;
+                if (r.effect !== 'priority') { b.socialRules.push(r.id); if (!b.look) b.look = Math.sign(i - j); }
+              } else {
+                const key = `${a.uid}>${b.uid}>${r.id}`;
+                if (state.socialRolled.has(key)) continue;
+                state.socialRolled.add(key);
+                b.socialRules.push(r.id);
+                const pick = Math.random() < r.chance ? r : (r.orElse ? Object.assign({}, r, r.orElse, { orElse: null }) : null);
+                if (!pick) continue;
+                // Tell before the effect: the target snaps toward the cause (flee) so the player can react.
+                if (pick.effect === 'flee') socialCue(j, i, 'tell', pick.bark);
+                state.socialQueue.push({ rule: pick, src: a.uid, tgt: b.uid, wait: pick.delay || 0 });
+              }
+            }
+          }
+        }
+      }
+
+      // Carteirada: serving the tgt (CLT) while a neighbouring src (Doutor) still waits costs the Doutor patience.
+      function socialOnServed(ti) {
+        const tgt = state.seats[ti]; if (!tgt) return;
+        for (let si = 0; si < state.numSeats; si++) {
+          const src = state.seats[si];
+          if (si === ti || !socialActive(src) || src.drinkDone) continue;
+          for (const r of SOCIAL_RULES) {
+            if (r.effect !== 'priority' || !ruleFits(r, src, tgt, si, ti)) continue;
+            src.patience -= src.maxPatience * r.mag;
+            src.complainTimer = 0.65;
+            socialCue(si, ti, 'priority', r.bark);
+            socialLink(si, ti, 'priority');
+            sound.playGrunt();
+          }
+        }
+      }
+
+      function drawSocialLinks() {
+        for (const l of state.socialLinks) {
+          if (!state.seats[l.a] && !state.seats[l.b] && l.kind !== 'flee') continue;
+          const ax = layout.seatXs[l.a], bx = layout.seatXs[l.b];
+          if (ax === undefined || bx === undefined) continue;
+          const y = layout.cy - 40, lift = 26 + Math.abs(l.a - l.b) * 8;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, l.t / 0.5);
+          ctx.strokeStyle = SOCIAL_COLORS[l.kind] || COLORS.ink; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]);
+          ctx.beginPath(); ctx.moveTo(ax, y - 22); ctx.quadraticCurveTo((ax + bx) / 2, y - 22 - lift, bx, y - 22); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(bx, y - 22, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Small language-free badge for continuous effects, plus the bark bubble.
+      function drawSocialCues(sx, fy, seat) {
+        const badges = [];
+        if (seat.socialPat > 1.01) badges.push(['!', SOCIAL_COLORS.patience]);
+        if (seat.socialPat < 0.99) badges.push(['~', '#2f6f9f']);
+        if (seat.socialSpeed > 1.01) badges.push(['»', '#d4a017']);
+        if (seat.socialSpeed < 0.99) badges.push(['…', '#2f6f9f']);
+        if (seat.socialTip > 0 || seat.noFiado) badges.push(['$', SOCIAL_COLORS.tip]);
+        badges.forEach(([sym, col], k) => {
+          const bx = sx + 26, by = fy - 18 + k * 15;
+          ctx.fillStyle = col; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.font = '900 10px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(sym, bx, by + 3.5);
+        });
+        if (seat.cue && seat.cue.bark) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, seat.cue.t / 0.4);
+          ctx.font = 'italic 800 9px Inter, sans-serif';
+          const w = ctx.measureText(seat.cue.bark).width + 12;
+          const bx = sx - w / 2, by = fy + 40;
+          ctx.fillStyle = '#fffdf6'; ctx.strokeStyle = SOCIAL_COLORS[seat.cue.kind] || COLORS.danger; ctx.lineWidth = 1.8;
+          roundRect(ctx, bx, by, w, 16, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = COLORS.ink; ctx.textAlign = 'center';
+          ctx.fillText(seat.cue.bark, sx, by + 11.5);
+          ctx.restore();
+        }
+        if (state.socialDebug && seat.socialRules && seat.socialRules.length) {
+          ctx.fillStyle = '#8e44ad'; ctx.font = '700 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
+          seat.socialRules.slice(0, 3).forEach((id, k) => ctx.fillText(id, sx, fy + 64 + k * 9));
+        }
+      }
+
+      // ---------- Dev Menu playtest scenarios (Social Ecology page, section 4) ----------
+      const SCENARIOS = {
+        A: { seats: 3, shift: 'night', events: [[0, 'beto'], [10, 'ze_do_fiado'], [25, 'seu_pedro'], [50, '-seu_pedro'], [50.5, 'sgt_ribeiro'], [80, 'dona_maria'], [110, 'beto'], [115, 'ze_do_fiado']] },
+        B: { seats: 4, shift: 'morning', events: [[0, 'beto'], [10, 'clt_m'], [30, 'dr_carlos'], [50, 'seu_pedro']] },
+        C: { seats: 5, shift: 'night', events: [[0, 'patricinha'], [30, 'bonita'], [60, 'roberto'], [100, 'ze_do_fiado'], [140, 'seu_pedro']] }
+      };
+      function startScenario(id) {
+        const sc = SCENARIOS[id];
+        if (state.phase !== 'playing' && state.phase !== 'paused') return;
+        state.scenario = { id, shift: sc.shift, t: 0, events: sc.events.slice() };
+        state.numSeats = sc.seats;
+        computeLayout();
+        state.seats = Array(state.numSeats).fill(null);
+        state.waitingAtSeat = Array(state.numSeats).fill(null);
+        state.glasses = state.glasses.filter((g) => !g.dirty);
+        state.socialQueue = []; state.socialLinks = []; state.socialRolled = new Set();
+        state.phase = 'playing';
+        addFloatingText(W * 0.5, H * 0.25, `Scenario ${id} (${sc.shift})`, COLORS.gold);
+      }
+      function updateScenario(dt) {
+        const sc = state.scenario; if (!sc) return;
+        sc.t += dt;
+        while (sc.events.length && sc.events[0][0] <= sc.t) {
+          const [, key] = sc.events.shift();
+          if (key[0] === '-') { const i = state.seats.findIndex((s) => s && s.char.key === key.slice(1)); if (i >= 0) state.seats[i] = null; }
+          else spawnOrder(-1, charByKey(key));
+        }
+        if (!sc.events.length && !state.seats.some(Boolean)) {
+          state.scenario = null;
+          state.numSeats = getNumSeats(); computeLayout();
+          state.seats = Array(state.numSeats).fill(null); state.waitingAtSeat = Array(state.numSeats).fill(null);
+          addFloatingText(W * 0.5, H * 0.25, 'Scenario over', COLORS.gold);
+        }
+      }
 
       const UPGRADE_COSTS = [0, 100, 150, 220];
       const ALLOWANCE_COSTS = [0, 70, 120, 180];
@@ -2283,6 +2584,7 @@
         shakeMag: 0,
         tallyInterval: null,
         copFearTimer: 0,
+        uidCounter: 0, bolts: 0, socialTick: 0, socialQueue: [], socialLinks: [], socialRolled: new Set(), scenario: null, socialDebug: false, socialLog: [], lastShift: 'morning', nightBlend: 0,
         vitrine: { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX },
         vitrineTimer: 0,
         nextRushAt: 0,
@@ -2640,9 +2942,11 @@
         // Pick a class by weight among the unlocked ones, then one of its characters.
         const classes = Object.keys(ARCHETYPES).filter((k) => k !== 'joker' && state.day >= ARCHETYPES[k].fromDay
           && !(state.copFearTimer > 0 && k === 'deadbeat') && CHARACTERS.some((c) => c.arch === k));
-        let roll = Math.random() * classes.reduce((sum, k) => sum + ARCHETYPES[k].weight, 0);
+        const shift = getShift();
+        const wOf = (k) => ARCHETYPES[k].weight * ((SHIFT_WEIGHTS[k] || {})[shift] || 1);
+        let roll = Math.random() * classes.reduce((sum, k) => sum + wOf(k), 0);
         let cls = classes[classes.length - 1];
-        for (const k of classes) { roll -= ARCHETYPES[k].weight; if (roll < 0) { cls = k; break; } }
+        for (const k of classes) { roll -= wOf(k); if (roll < 0) { cls = k; break; } }
         const pool = CHARACTERS.filter((c) => c.arch === cls);
         return pool[Math.floor(Math.random() * pool.length)];
       }
@@ -2655,12 +2959,15 @@
         if (openSeats.length === 0) return;
         const idx = preferredSeat >= 0 && openSeats.includes(preferredSeat)
           ? preferredSeat
-          : openSeats[Math.floor(Math.random() * openSeats.length)];
+          : openSeats[0]; // clients take the first free seat (MECHANICS: pairing)
 
         const char = forceChar || pickCharacter();
         const A = archOf(char);
         const menu = A.drinks ? RECIPES.filter((r) => A.drinks.includes(r.name)) : RECIPES;
-        const recipe = menu[Math.floor(Math.random() * menu.length)];
+        const rw = (r) => (r.name === 'PINGA' && !A.drinks ? SHIFT_PINGA_WEIGHT[getShift()] : 1);
+        let rroll = Math.random() * menu.reduce((sum, r) => sum + rw(r), 0);
+        let recipe = menu[menu.length - 1];
+        for (const r of menu) { rroll -= rw(r); if (rroll < 0) { recipe = r; break; } }
 
         const availFoods = getAvailableFoods();
         const comboChance = state.day === 1 ? 0.25 : 0.5;
@@ -2689,7 +2996,9 @@
           drunkLevel: 0,
           asleep: false,
           disgusted: false,
-          freakCooldown: 0
+          freakCooldown: 0,
+          uid: ++state.uidCounter,
+          socialPat: 1, socialSpeed: 1, socialTip: 0, socialRules: [], cue: null, look: 0
         };
         if (char.arch === 'cop') sound.playRadio();
       }
@@ -2780,7 +3089,7 @@
       }
 
       function updateHUD() {
-        document.getElementById('hud-day').textContent = `${state.day}`;
+        document.getElementById('hud-day').textContent = `${state.day} ${getShift() === 'night' ? '☾' : '☀'}`;
         const shiftDur = getShiftDuration();
         document.getElementById('hud-time').textContent = !state.timerEnabled
           ? 'FREE'
@@ -2951,6 +3260,7 @@
         state.nextOrderTimer = state.day === 1 ? 8.5 : 6.0;
         state.shakeTime = 0;
         state.copFearTimer = 0;
+        state.bolts = 0; state.socialTick = 0; state.socialQueue = []; state.socialLinks = []; state.socialRolled = new Set(); state.scenario = null; state.lastShift = 'morning'; state.nightBlend = 0;
         state.vitrine = { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX };
         state.vitrineTimer = 0;
         state.nextRushAt = tune.rushEverySec * 0.8;
@@ -2999,12 +3309,12 @@
       }
 
       function finishClientOrder(s, seat) {
-        const isFiado = seat.char.arch === 'deadbeat';
+        const isFiado = seat.char.arch === 'deadbeat' && !seat.noFiado;
         const isCachaceiro = seat.char.arch === 'cachaceiro';
         const isJoker = seat.char.arch === 'joker';
         const isRedFaceFinish = seat.recipe.name === 'PINGA' && seat.pingasLeft <= 1;
-        const passOutChance = isCachaceiro ? 0.2 : 0.45;
-        const willPassOut = isRedFaceFinish && (isJoker || isCachaceiro || seat.drunkLevel >= 2) && Math.random() < passOutChance;
+        const passOutChance = seat.lightweight ? 0.85 : (isCachaceiro ? (seat.rodada ? 0.4 : 0.2) : 0.45);
+        const willPassOut = isRedFaceFinish && (isJoker || isCachaceiro || seat.lightweight || seat.drunkLevel >= 2) && Math.random() < passOutChance;
         let earn = 0;
 
         if (isFiado) {
@@ -3024,7 +3334,8 @@
           const dayBonus = Math.max(0, state.day - 1) * 2;
           earn = 8 + dayBonus + (seat.food ? FOODS[seat.food].pay : 0);
           if (seat.perfect) earn += tune.perfectTip;
-          earn = earn * archOf(seat.char).payMul + archOf(seat.char).payBonus;
+          earn = earn * archOf(seat.char).payMul + archOf(seat.char).payBonus + (seat.socialTip || 0);
+          seat.socialTip = 0;
           if (seat.char.arch === 'cop') state.copFearTimer = 10;
           state.moneyDrops.push({
             x: layout.seatXs[s] - 22,
@@ -3124,6 +3435,7 @@
 
         seat.drinkDone = true;
         seat.perfect = !!q.perfect;
+        socialOnServed(seatIdx);
         if (seat.food && !seat.foodDone) {
           seat.patience = Math.min(seat.maxPatience, seat.patience + seat.maxPatience * 0.35);
           addFloatingText(layout.seatXs[seatIdx], layout.cy - 54, '+PATIENCE', COLORS.ok);
@@ -3992,6 +4304,12 @@
       }
 
       document.getElementById('btn-dev-advance-day').addEventListener('click', advanceDayAndUnlockAll);
+      ['A', 'B', 'C'].forEach((id) => document.getElementById(`btn-scn-${id.toLowerCase()}`).addEventListener('click', () => startScenario(id)));
+      document.getElementById('btn-social-debug').addEventListener('click', (e) => {
+        state.socialDebug = !state.socialDebug;
+        e.target.textContent = `Pair debug: ${state.socialDebug ? 'ON' : 'OFF'}`;
+        e.target.classList.toggle('on', state.socialDebug);
+      });
 
       function update(dt) {
         if (state.phase !== 'playing') return;
@@ -4116,7 +4434,7 @@
           if (seat && seat.freakCooldown > 0) seat.freakCooldown = Math.max(0, seat.freakCooldown - dt);
           if (seat && (seat.drinking || seat.eating)) {
             if (seat.drinking) {
-              seat.drinkTimer -= dt;
+              seat.drinkTimer -= dt * (seat.socialSpeed || 1);
               if (seat.drinkTimer <= 0) {
                 seat.sipsLeft -= 1;
                 const dg = seat.drinkGlass;
@@ -4132,7 +4450,7 @@
               }
             }
             if (seat.eating) {
-              seat.eatTimer -= dt;
+              seat.eatTimer -= dt * (seat.socialSpeed || 1);
               if (seat.eatTimer <= 0) {
                 seat.bitesLeft -= 1;
                 const fg = seat.foodGlass;
@@ -4173,7 +4491,19 @@
             const dayFilthScale = 1 + Math.max(0, state.day - 1) * 0.15;
             const filthPenalty = isDrunkard ? 0 : ((isNormalLady ? 2.6 : 1.15) * dayFilthScale);
             const grossPenalty = (state.pest || hasFlies || roachClose) ? filthPenalty : 0;
-            if (!state.walk) seat.patience -= (1 + grossPenalty) * dt;
+            if (!state.walk) seat.patience -= (1 + grossPenalty) * (seat.socialPat || 1) * dt;
+            if (seat.char.tags.includes('roachPhobic') && state.pests.some((p) => Math.hypot(p.x - sx, p.y - sy) <= 82)) {
+              socialCue(i, -1, 'flee', 'Eita, barata!');
+              boltSeat(i, true);
+              if (state.phase !== 'playing') return;
+              continue;
+            }
+            if (seat.patience <= 0 && (seat.socialPat || 1) > 1.01) {
+              // Drained faster by a neighbour: a bolt (pays less, half a walkout), the player's pairing mistake.
+              boltSeat(i, true);
+              if (state.phase !== 'playing') return;
+              continue;
+            }
             if (seat.patience <= 0) {
               state.seats[i] = null;
               state.walkouts += 1;
@@ -4241,16 +4571,27 @@
         }
         state.pest = state.pests[0] || null;
 
-        const closingTime = state.timerEnabled && state.elapsed >= getShiftDuration();
-        if (!closingTime && tune.rushEverySec > 0 && state.elapsed >= state.nextRushAt) {
+        const shiftNow = getShift();
+        if (shiftNow !== state.lastShift) {
+          state.lastShift = shiftNow;
+          addFloatingText(W * 0.5, H * 0.22, tr(shiftNow === 'night' ? 'shiftNight' : 'shiftMorning'), COLORS.gold);
+          sound.playRadio();
+        }
+        state.nightBlend += ((shiftNow === 'night' ? 1 : 0) - state.nightBlend) * Math.min(1, dt * 0.8);
+        updateScenario(dt);
+        if (!state.walk) updateSocial(dt);
+        if (state.phase !== 'playing') return;
+
+        const closingTime = !state.scenario && state.timerEnabled && state.elapsed >= getShiftDuration();
+        if (!closingTime && !state.scenario && tune.rushEverySec > 0 && state.elapsed >= state.nextRushAt) {
           state.nextRushAt = state.elapsed + tune.rushEverySec;
           state.rushStarted = true;
           addFloatingText(layout.cx + layout.counterW * 0.5, layout.cy - 40, tr('rush'), COLORS.danger);
           sound.playRadio();
           for (let i = 0; i < state.numSeats; i++) spawnOrder(i);
         }
-        if (state.walk) {
-          // Guided first shift: only Seu Pedro, no new customers.
+        if (state.walk || state.scenario) {
+          // Guided first shift: only Seu Pedro, no new customers. Scenarios spawn their own clients.
         } else if (!closingTime) {
           state.nextOrderTimer -= dt;
           if (state.nextOrderTimer <= 0) {
@@ -4403,6 +4744,10 @@
         for (let x = 0; x < W; x += 44) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
         for (let y = 0; y < H; y += 44) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
         ctx.stroke();
+        if (state.nightBlend > 0.01) {
+          ctx.fillStyle = `rgba(18, 22, 52, ${0.42 * state.nightBlend})`;
+          ctx.fillRect(0, 0, W, H);
+        }
       }
 
       function drawCounter() {
@@ -4487,6 +4832,10 @@
         let ox = 0, oy = 0, rot = 0;
         if (c.arch === 'cop' && !seat.asleep) oy = Math.sin(t * 3.2) * 2.5;
         if (c.arch === 'deadbeat') { ox = Math.sin(t * 1.3) * 4; rot = 0.16; }
+        // Social cue: head turns toward the cause; a fleeing client leans away first.
+        const lookDir = seat.cue ? seat.cue.dir : (seat.look || 0);
+        if (lookDir) rot += lookDir * 0.22;
+        if (seat.cue && (seat.cue.kind === 'tell' || seat.cue.kind === 'flee')) ox -= (seat.cue.dir || 0) * 7;
         if (seat.complainTimer > 0) {
           ox += Math.sin(performance.now() * 0.055) * 6;
           rot += Math.sin(performance.now() * 0.055) * 0.14;
@@ -4529,7 +4878,7 @@
 
         ctx.fillStyle = COLORS.ink;
         if (seat.asleep) { ctx.fillRect(-8, -6, 5, 2); ctx.fillRect(3, -6, 5, 2); }
-        else { ctx.beginPath(); ctx.arc(-5, -5, 2, 0, Math.PI * 2); ctx.arc(5, -5, 2, 0, Math.PI * 2); ctx.fill(); }
+        else { const ex = lookDir * 3; ctx.beginPath(); ctx.arc(-5 + ex, -5, 2, 0, Math.PI * 2); ctx.arc(5 + ex, -5, 2, 0, Math.PI * 2); ctx.fill(); }
         ctx.restore();
 
         ctx.fillStyle = '#5c4f41';
@@ -4566,6 +4915,7 @@
             const fy = layout.cy - 40;
             const ratio = Math.max(0, seat.patience / seat.maxPatience);
             drawCharacter(sx, fy, seat, ratio);
+            drawSocialCues(sx, fy, seat);
             if (seat.asleep) {
               ctx.font = '900 10px Inter, sans-serif'; ctx.fillStyle = COLORS.danger; ctx.textAlign = 'center';
               ctx.fillText(tr('slapPrompt'), sx, fy - 30);
@@ -5026,6 +5376,7 @@
         drawBackground();
         drawCounter();
         drawSeatsAndCoasters();
+        drawSocialLinks();
         drawStacks();
         drawBelowCounterStations();
         drawGlassesAndAim();
