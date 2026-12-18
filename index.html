@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v4.5</title>
+  <title>Balcão Curling v4.6-roster</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -1888,22 +1888,45 @@
         { name: 'PINGADO', cafe: 0.8, leite: 0.2, pinga: 0.0 }
       ];
 
+      // Roster: one character per sex per class (Notion MECHANICS roster plan). key = face strip name in art/faces.
+      // Tags drive future pair rules (SOCIAL_RULES); classes and traits are plain strings.
       const CHARACTERS = [
-        { name: 'Seu Pedro', arch: 'regular', shirt: '#d4a359', hat: null },
-        { name: 'João', arch: 'regular', shirt: '#c99742', hat: '#6b4f35' },
-        { name: 'Dona Marlene', arch: 'regular', lady: true, hair: '#4a2c1d', shirt: '#d98a6c', hat: null },
-        { name: 'Dona Lúcia', arch: 'regular', lady: true, hair: '#7a6f66', shirt: '#c96f8c', hat: null },
-        { name: 'Cláudia', arch: 'regular', lady: true, hair: '#2b1b12', shirt: '#8b6bb1', hat: null },
-        { name: 'Tereza', arch: 'regular', lady: true, hair: '#6b3a1e', shirt: '#4f9a83', hat: null },
-        { name: 'Sgt. Ribeiro', arch: 'cop', shirt: '#213a5c', hat: '#172942' },
-        { name: 'Cabo Mendes', arch: 'cop', shirt: '#2c4a73', hat: '#1e334f' },
-        { name: 'Zé do Fiado', arch: 'deadbeat', shirt: '#6b6d49', hat: '#8c3b32' },
-        { name: 'Tião', arch: 'deadbeat', shirt: '#5c5e3f', hat: '#733129' },
-        { name: 'Dr. Carlos', arch: 'boss', shirt: '#f0ece4', hat: null },
-        { name: 'Beto', arch: 'cachaceiro', shirt: '#7d4a38', hat: '#4a2e23' },
-        { name: 'Dona Cida', arch: 'cachaceiro', lady: true, hair: '#3b2416', shirt: '#a0522d', hat: null },
-        { name: 'Seu Tonho', arch: 'cachaceiro', shirt: '#5f4b3b', hat: '#3d2f24' }
+        { key: 'seu_pedro', name: 'Seu Pedro', arch: 'regular', sex: 'm', tags: [], shirt: '#d4a359', hat: null },
+        { key: 'dona_maria', name: 'Dona Maria', arch: 'regular', sex: 'f', tags: [], hair: '#7a6f66', shirt: '#c96f8c', hat: null },
+        { key: 'sgt_ribeiro', name: 'Sgt. Ribeiro', arch: 'cop', sex: 'm', tags: ['roachPhobic'], shirt: '#213a5c', hat: '#172942' },
+        { key: 'sgt_silva', name: 'Sgt. Silva', arch: 'cop', sex: 'f', tags: ['fearsLawyer'], hair: '#2b1b12', shirt: '#2c4a73', hat: '#1e334f' },
+        { key: 'ze_do_fiado', name: 'Zé do Fiado', arch: 'deadbeat', sex: 'm', tags: [], shirt: '#6b6d49', hat: '#8c3b32' },
+        { key: 'dr_carlos', name: 'Dr. Carlos', arch: 'boss', sex: 'm', tags: [], shirt: '#f0ece4', hat: null },
+        { key: 'dra_helena', name: 'Dra. Helena', arch: 'boss', sex: 'f', tags: [], hair: '#1f140d', shirt: '#e6e1d8', hat: null },
+        { key: 'beto', name: 'Beto', arch: 'cachaceiro', sex: 'm', tags: [], shirt: '#7d4a38', hat: '#4a2e23' },
+        { key: 'bete', name: 'Bete', arch: 'cachaceiro', sex: 'f', tags: [], hair: '#3b2416', shirt: '#a0522d', hat: null },
+        { key: 'clt_m', name: 'Edson', arch: 'clt', sex: 'm', tags: [], shirt: '#5b7fa6', hat: null },
+        { key: 'clt_f', name: 'Rose', arch: 'clt', sex: 'f', tags: [], hair: '#4a2c1d', shirt: '#6f8fb3', hat: null },
+        { key: 'bonita', name: 'Bonita', arch: 'bonita', sex: 'f', tags: [], hair: '#1a0f0a', shirt: '#c0392b', hat: null },
+        { key: 'patricinha', name: 'Patricinha', arch: 'patricinha', sex: 'f', tags: [], hair: '#e8c872', shirt: '#f2a1c0', hat: null },
+        { key: 'roberto', name: 'Roberto', arch: 'maraja', sex: 'm', tags: [], shirt: '#2a2a2a', hat: null },
+        { key: 'renata', name: 'Renata', arch: 'maraja', sex: 'f', tags: [], hair: '#5a2d0c', shirt: '#7a1f4a', hat: null }
       ];
+      // Drawing and the roach/fly "lady" rule read c.lady; it now comes from the sex tag.
+      CHARACTERS.forEach((c) => { c.lady = c.sex === 'f'; c.tags = [c.arch, c.sex].concat(c.tags); });
+      const charByKey = (k) => CHARACTERS.find((c) => c.key === k);
+
+      // One row per class. Old classes keep their v4 numbers exactly; new classes are plain until their pair rules exist.
+      // weight: spawn weight of the class (v4 mix: 6 regulars, 2 cops, 2 deadbeats, 1 boss, 3 cachaceiros).
+      // fromDay: first day the class can appear. drinks: allowed recipes (null = any). pingas: fixed pinga count.
+      const ARCHETYPES = {
+        regular:    { weight: 6, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 2.5 }, eat: { bites: 3, sec: 2.8 } },
+        cop:        { weight: 2, fromDay: 1, patience: 0.82, payMul: 2, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 2.0 }, eat: { bites: 2, sec: 2.6 } },
+        deadbeat:   { weight: 2, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 3, sec: 2.7 }, eat: { bites: 4, sec: 2.8 } },
+        boss:       { weight: 1, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 6,  maxErr: 0.24, sip: { sips: 3, sec: 2.4 }, eat: { bites: 3, sec: 3.1 } },
+        cachaceiro: { weight: 3, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 3, sec: 2.4 }, eat: { bites: 3, sec: 2.8 }, drinks: ['PINGA'], pingas: 3, noFood: true },
+        clt:        { weight: 2, fromDay: 2, patience: 0.8,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 1.8 }, eat: { bites: 2, sec: 2.2 }, drinks: ['CAFÉ', 'PINGADO', 'CAFÉ C/ LEITE'] },
+        bonita:     { weight: 1, fromDay: 3, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 2.6 }, eat: { bites: 3, sec: 2.9 } },
+        patricinha: { weight: 1, fromDay: 5, patience: 0.8,  payMul: 1, payBonus: 4,  maxErr: 0.24, sip: { sips: 2, sec: 2.4 }, eat: { bites: 3, sec: 2.9 }, drinks: ['CAFÉ C/ LEITE', 'PINGADO'] },
+        maraja:     { weight: 1, fromDay: 5, patience: 1.0,  payMul: 1, payBonus: 10, maxErr: 0.36, sip: { sips: 2, sec: 2.4 }, eat: { bites: 3, sec: 2.8 } }
+      };
+      ARCHETYPES.joker = ARCHETYPES.cachaceiro; // legacy key, no character uses it
+      const archOf = (c) => ARCHETYPES[c.arch] || ARCHETYPES.regular;
 
       const UPGRADE_COSTS = [0, 100, 150, 220];
       const ALLOWANCE_COSTS = [0, 70, 120, 180];
@@ -2614,8 +2637,13 @@
       }
 
       function pickCharacter() {
-        let pool = CHARACTERS;
-        if (state.copFearTimer > 0) pool = CHARACTERS.filter((c) => c.arch !== 'deadbeat');
+        // Pick a class by weight among the unlocked ones, then one of its characters.
+        const classes = Object.keys(ARCHETYPES).filter((k) => k !== 'joker' && state.day >= ARCHETYPES[k].fromDay
+          && !(state.copFearTimer > 0 && k === 'deadbeat') && CHARACTERS.some((c) => c.arch === k));
+        let roll = Math.random() * classes.reduce((sum, k) => sum + ARCHETYPES[k].weight, 0);
+        let cls = classes[classes.length - 1];
+        for (const k of classes) { roll -= ARCHETYPES[k].weight; if (roll < 0) { cls = k; break; } }
+        const pool = CHARACTERS.filter((c) => c.arch === cls);
         return pool[Math.floor(Math.random() * pool.length)];
       }
 
@@ -2630,19 +2658,20 @@
           : openSeats[Math.floor(Math.random() * openSeats.length)];
 
         const char = forceChar || pickCharacter();
-        let recipe = RECIPES[Math.floor(Math.random() * RECIPES.length)];
-        if (char.arch === 'joker' || char.arch === 'cachaceiro') recipe = RECIPES.find((r) => r.name === 'PINGA');
+        const A = archOf(char);
+        const menu = A.drinks ? RECIPES.filter((r) => A.drinks.includes(r.name)) : RECIPES;
+        const recipe = menu[Math.floor(Math.random() * menu.length)];
 
         const availFoods = getAvailableFoods();
         const comboChance = state.day === 1 ? 0.25 : 0.5;
         let food = null;
-        if (char.arch !== 'joker' && char.arch !== 'cachaceiro' && availFoods.length > 0 && Math.random() < comboChance) {
+        if (!A.noFood && availFoods.length > 0 && Math.random() < comboChance) {
           food = availFoods[Math.floor(Math.random() * availFoods.length)];
         }
 
         const patMult = tune.mode === 'hardcore' ? 0.8 : (state.day === 1 ? 1.55 : 1.4);
         const dayPatScale = Math.max(0.65, 1.45 - (state.day - 1) * 0.12);
-        const basePat = char.arch === 'cop' ? tune.patienceSec * 0.82 : tune.patienceSec;
+        const basePat = tune.patienceSec * A.patience;
         const maxPat = basePat * patMult * dayPatScale;
 
         state.seats[idx] = {
@@ -2656,7 +2685,7 @@
           foodDone: !food,
           patience: maxPat,
           maxPatience: maxPat,
-          pingasLeft: (char.arch === 'joker' || char.arch === 'cachaceiro') ? 3 : (recipe.name === 'PINGA' ? 1 + Math.floor(Math.random() * 2) : 1),
+          pingasLeft: A.pingas ? A.pingas : (recipe.name === 'PINGA' ? 1 + Math.floor(Math.random() * 2) : 1),
           drunkLevel: 0,
           asleep: false,
           disgusted: false,
@@ -2711,7 +2740,7 @@
         const err = Math.abs(g.cafe / tot - seat.recipe.cafe)
           + Math.abs(g.leite / tot - seat.recipe.leite)
           + Math.abs(g.pinga / tot - seat.recipe.pinga);
-        const maxErr = seat.char.arch === 'boss' ? 0.24 : 0.36;
+        const maxErr = archOf(seat.char).maxErr;
         if (err > maxErr) return { ok: false, reason: 'wrongMix' };
         return { ok: true, perfect: err < 0.16 && !g.spilled };
       }
@@ -2928,7 +2957,7 @@
         state.flickTrail = [];
         updateBottleUI();
         spawnOrder(0, CHARACTERS[0]);
-        if (state.numSeats > 1 && state.day === 1) spawnOrder(1, CHARACTERS[CHARACTERS.length - 1]);
+        if (state.numSeats > 1 && state.day === 1) spawnOrder(1, charByKey('beto'));
         const pauseBtn = document.getElementById('btn-pause');
         pauseBtn.textContent = tr('pauseBtn');
         pauseBtn.classList.remove('active');
@@ -2995,8 +3024,8 @@
           const dayBonus = Math.max(0, state.day - 1) * 2;
           earn = 8 + dayBonus + (seat.food ? FOODS[seat.food].pay : 0);
           if (seat.perfect) earn += tune.perfectTip;
-          if (seat.char.arch === 'cop') { earn *= 2; state.copFearTimer = 10; }
-          if (seat.char.arch === 'boss') earn += 6;
+          earn = earn * archOf(seat.char).payMul + archOf(seat.char).payBonus;
+          if (seat.char.arch === 'cop') state.copFearTimer = 10;
           state.moneyDrops.push({
             x: layout.seatXs[s] - 22,
             y: layout.coasterY + 14,
@@ -3067,15 +3096,7 @@
             return false;
           }
           seat.foodDone = true;
-          const arch = seat.char.arch;
-          const eatMap = {
-            cop:      { bites: 2, sec: 2.6 },
-            regular:  { bites: 3, sec: 2.8 },
-            boss:     { bites: 3, sec: 3.1 },
-            joker:    { bites: 3, sec: 2.9 },
-            deadbeat: { bites: 4, sec: 2.8 }
-          };
-          const ecfg = eatMap[arch] || eatMap.regular;
+          const ecfg = archOf(seat.char).eat;
           seat.eating = true;
           seat.bitesLeft = ecfg.bites;
           seat.eatTimer = ecfg.sec;
@@ -3107,16 +3128,7 @@
           seat.patience = Math.min(seat.maxPatience, seat.patience + seat.maxPatience * 0.35);
           addFloatingText(layout.seatXs[seatIdx], layout.cy - 54, '+PATIENCE', COLORS.ok);
         }
-        const arch = seat.char.arch;
-        const sipMap = {
-          cop:        { sips: 2, sec: 2.0 },
-          regular:    { sips: 2, sec: 2.5 },
-          boss:       { sips: 3, sec: 2.4 },
-          joker:      { sips: 2, sec: 2.6 },
-          cachaceiro: { sips: 3, sec: 2.4 },
-          deadbeat:   { sips: 3, sec: 2.7 }
-        };
-        const cfg = sipMap[arch] || sipMap.regular;
+        const cfg = archOf(seat.char).sip;
         const pingaExtra = seat.recipe.name === 'PINGA' ? 1.1 : 0;
         seat.drinking = true;
         seat.sipsLeft = cfg.sips;
@@ -4139,7 +4151,7 @@
           }
           if (seat && !seat.asleep) {
             const isDrunkard = seat.char.arch === 'deadbeat' || seat.char.arch === 'joker' || seat.char.arch === 'cachaceiro';
-            const isNormalLady = !!seat.char.lady && seat.char.arch !== 'cachaceiro';
+            const isNormalLady = !!seat.char.lady && seat.char.arch !== 'cachaceiro' && seat.char.arch !== 'cop'; // female PM is not afraid of roaches
             const sx = layout.seatXs[i];
             const sy = layout.cy + 10;
             const roachClose = isNormalLady && state.pests.some((p) => Math.hypot(p.x - sx, p.y - sy) <= 82);
