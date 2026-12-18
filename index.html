@@ -1,0 +1,4466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Balcão Curling v4</title>
+  <style>
+    :root {
+      --bg-tile: #f2ece1;
+      --bg-grout: #dfd6c7;
+      --wood: #b07d4f;
+      --wood-dark: #855a34;
+      --formica: #e9e0cf;
+      --ink: #221d18;
+      --cafe: #3b2314;
+      --leite: #fffdf7;
+      --pinga: #e8c96b;
+      --ok: #2e8b57;
+      --gold: #d49b1a;
+      --danger: #c0392b;
+      --blue: #2f6f9f;
+      --panel: rgba(255, 252, 245, 0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      background: var(--bg-tile);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      color: var(--ink);
+    }
+
+    #app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: auto;
+      touch-action: none;
+    }
+
+    /* Prominent Top-Left Cash Earned Badge */
+    #cash-badge {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      flex-direction: column;
+      padding: 8px 16px;
+      background: var(--panel);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 5px 14px rgba(34, 29, 24, 0.16);
+      z-index: 25;
+      pointer-events: none;
+      transition: transform 0.12s ease;
+    }
+
+    #cash-badge.pop {
+      transform: scale(1.1);
+    }
+
+    .cash-label {
+      font-size: 9px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b5d4d;
+    }
+
+    .cash-value {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--ok);
+      line-height: 1.1;
+    }
+
+    /* Top-Left Cash + Menu Button Row */
+    #top-left-hud {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 25;
+    }
+
+    #top-left-hud #cash-badge {
+      position: static;
+    }
+
+    #top-left-datetime {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      background: var(--panel);
+      border: 2.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 5px 14px rgba(34, 29, 24, 0.16);
+      pointer-events: none;
+    }
+
+    #top-left-datetime .dt-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 38px;
+    }
+
+    #top-left-datetime .dt-val {
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.1;
+      white-space: nowrap;
+    }
+
+    /* Recipes & Fiado Pop-up Modals */
+    #menu-modal,
+    #fiado-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 29, 24, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 70;
+      padding: 16px;
+    }
+
+    #menu-modal.hidden,
+    #fiado-modal.hidden {
+      display: none;
+    }
+
+    .fiado-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    /* Language Selector & Tutorial Modal */
+    .lang-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin: 0 0 14px;
+      flex-wrap: wrap;
+    }
+
+    .lang-btn {
+      padding: 5px 10px;
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .lang-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .start-btns {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    #tutorial-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 29, 24, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 80;
+      padding: 16px;
+    }
+
+    #tutorial-modal.hidden {
+      display: none;
+    }
+
+    .tut-step-badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 99px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      margin-bottom: 8px;
+    }
+
+    .tut-nav {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    #btn-menu-toggle:hover { background: #fff4d6; }
+    #btn-menu-toggle:active { transform: scale(0.95); }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+      text-align: left;
+    }
+
+    .menu-card-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 10px;
+      border: 1.5px solid #cbbda7;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .menu-section-title {
+      font-size: 10px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6b5d4d;
+      text-align: left;
+      margin: 10px 0 4px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+    }
+
+    .menu-sub {
+      font-size: 9px;
+      color: #6b5d4d;
+      font-weight: 700;
+    }
+
+    .menu-bar {
+      width: 44px;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      display: flex;
+      border: 1px solid rgba(34, 29, 24, 0.25);
+      background: #c9d3dc;
+      flex-shrink: 0;
+    }
+
+    .seg-cafe { background: var(--cafe); height: 100%; }
+    .seg-leite { background: var(--leite); height: 100%; }
+    .seg-pinga { background: var(--pinga); height: 100%; }
+
+    /* Compact Bottom-Left HUD */
+    #hud {
+      position: fixed;
+      left: 10px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--panel);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(34, 29, 24, 0.14);
+      z-index: 20;
+      max-width: calc(100vw - 320px);
+      flex-wrap: nowrap;
+      overflow-x: auto;
+    }
+
+    .hud-stat {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 34px;
+    }
+
+    .hud-stat.hidden {
+      display: none;
+    }
+
+    .hud-label {
+      font-size: 8px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #6b5d4d;
+    }
+
+    .hud-val {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 22px;
+      background: #d3c6b2;
+    }
+
+    .hud-btn {
+      padding: 5px 8px;
+      border: 1.5px solid var(--ink);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    .hud-btn:hover { background: #f4ecdd; }
+    .hud-btn:active { transform: scale(0.95); }
+    .hud-btn.active { background: var(--gold); color: #fff; }
+
+    /* Bottom-Right Controls */
+    #pour-controls {
+      position: fixed;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      gap: 8px;
+      z-index: 20;
+    }
+
+    .pour-btn {
+      width: 66px;
+      height: 54px;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      background: var(--panel);
+      box-shadow: 0 4px 12px rgba(34, 29, 24, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .pour-btn:active, .pour-btn.pressed {
+      transform: translateY(2px);
+      background: #ffe8a3;
+    }
+
+    .btn-key {
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      font-size: 7px;
+      font-weight: 900;
+      color: #6b5d4d;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 12px;
+    }
+
+    .btn-name {
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+    }
+
+    /* Top-Right Controls: PC/Mobile Toggle + Collapsible Tune Feel Drawer */
+    #tune-drawer {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+
+    #top-right-btns {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    #btn-device-toggle,
+    #btn-tune-toggle {
+      padding: 6px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: var(--panel);
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 10px rgba(34, 29, 24, 0.12);
+      color: var(--ink);
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    #btn-device-toggle:active,
+    #btn-tune-toggle:active {
+      transform: scale(0.95);
+    }
+
+    #btn-device-toggle.pc {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    #btn-device-toggle.mobile {
+      background: var(--gold);
+      color: #fff;
+    }
+
+    #tune-panel {
+      margin-top: 6px;
+      width: 220px;
+      max-height: 75vh;
+      overflow-y: auto;
+      padding: 10px 12px;
+      background: var(--panel);
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      box-shadow: 0 6px 18px rgba(34, 29, 24, 0.16);
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    #tune-panel.open {
+      display: flex;
+    }
+
+    .tune-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tune-row label {
+      display: flex;
+      justify-content: space-between;
+      color: #4b4034;
+    }
+
+    .tune-row input[type="range"] {
+      width: 100%;
+      accent-color: var(--wood-dark);
+    }
+
+    .tune-toggles {
+      display: flex;
+      gap: 5px;
+    }
+
+    .tune-toggles button {
+      flex: 1;
+      padding: 5px 4px;
+      border: 1.5px solid var(--ink);
+      border-radius: 7px;
+      background: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .tune-toggles button.on {
+      background: var(--ok);
+      color: #fff;
+    }
+
+    .tune-toggles button.hardcore {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* Overlay Modals */
+    #overlay, #start-screen {
+      position: fixed;
+      inset: 0;
+      background: rgba(34, 29, 24, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+
+    #overlay.hidden, #start-screen.hidden {
+      display: none;
+    }
+
+    .modal {
+      background: #fffcf5;
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      padding: 20px 24px;
+      max-width: 420px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 30px rgba(34, 29, 24, 0.28);
+      max-height: 85vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+
+    .modal *,
+    #shop-items,
+    #shop-items *,
+    #tune-panel,
+    #tune-panel * {
+      touch-action: pan-y;
+    }
+
+    .modal h2 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .modal p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: #4b4034;
+      line-height: 1.45;
+    }
+
+    #shop-items {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0 0 14px;
+      text-align: left;
+    }
+
+    .shop-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: 1.5px solid #cbbda7;
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .shop-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .shop-title {
+      font-size: 12px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+
+    .shop-desc {
+      font-size: 10px;
+      color: #6b5d4d;
+    }
+
+    .shop-buy {
+      padding: 6px 10px;
+      border: 2px solid var(--ink);
+      border-radius: 8px;
+      background: var(--ok);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 900;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .shop-buy:disabled {
+      background: #cbd5e1;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    .primary-btn {
+      padding: 10px 18px;
+      border: 2px solid var(--ink);
+      border-radius: 10px;
+      background: var(--gold);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 var(--ink);
+      transition: transform 0.08s ease;
+    }
+
+    .primary-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--ink);
+    }
+
+    /* Landscape Mobile Compact Mode */
+    @media (max-height: 520px) {
+      #top-left-hud { top: 6px; left: 8px; gap: 6px; }
+      #cash-badge { padding: 4px 10px; border-radius: 10px; }
+      #top-left-datetime { padding: 4px 10px; border-radius: 10px; gap: 6px; }
+      #top-left-datetime .dt-val { font-size: 13px; }
+      .cash-label { font-size: 7.5px; }
+      .cash-value { font-size: 16px; }
+      #hud { left: 8px; bottom: 6px; padding: 4px 8px; gap: 6px; max-width: calc(100vw - 240px); }
+      .hud-label { font-size: 7px; }
+      .hud-val { font-size: 10px; }
+      .hud-btn { padding: 3px 6px; font-size: 8.5px; }
+      #pour-controls { right: 8px; bottom: 6px; gap: 5px; }
+      .pour-btn { width: 52px; height: 42px; border-radius: 9px; }
+      .btn-key { font-size: 6px; }
+      .btn-name { font-size: 7px; }
+      .swatch { width: 18px; height: 14px; font-size: 10px; }
+      #tune-drawer { top: 6px; right: 8px; }
+      #btn-device-toggle, #btn-tune-toggle { padding: 4px 8px; font-size: 9px; }
+    }
+
+    /* Portrait Mobile Layout */
+    @media (max-width: 600px) and (orientation: portrait) {
+      #top-left-hud { top: 8px; left: 8px; gap: 6px; }
+      #cash-badge { padding: 5px 10px; border-radius: 10px; }
+      #top-left-datetime { padding: 5px 9px; border-radius: 10px; gap: 6px; }
+      #top-left-datetime .dt-val { font-size: 13px; }
+      .cash-label { font-size: 7.5px; }
+      .cash-value { font-size: 16px; }
+      #tune-drawer { top: 8px; right: 8px; }
+      #btn-device-toggle, #btn-tune-toggle { padding: 5px 8px; font-size: 9px; }
+      #pour-controls { right: 8px; left: 8px; bottom: 8px; justify-content: space-between; gap: 6px; }
+      .pour-btn { flex: 1; width: auto; height: 46px; border-radius: 10px; }
+      .btn-key { font-size: 6px; top: 2px; left: 4px; }
+      .btn-name { font-size: 7.5px; }
+      .swatch { width: 18px; height: 14px; font-size: 10px; }
+      #hud { left: 8px; right: 8px; bottom: 62px; max-width: none; justify-content: space-between; padding: 5px 8px; gap: 4px; }
+      .hud-stat { min-width: 28px; }
+      .hud-label { font-size: 7px; }
+      .hud-val { font-size: 10.5px; }
+      .hud-btn { padding: 4px 6px; font-size: 8.5px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- Top-Left Cash Earned Badge + Prominent Day & Clock -->
+    <div id="top-left-hud">
+      <div id="cash-badge">
+        <span class="cash-label">Cash Earned</span>
+        <span class="cash-value" id="hud-score">R$ 0</span>
+      </div>
+      <div id="top-left-datetime">
+        <div class="dt-item">
+          <span class="cash-label">Day</span>
+          <span class="dt-val" id="hud-day">1</span>
+        </div>
+        <div class="dt-item">
+          <span class="cash-label">Clock</span>
+          <span class="dt-val" id="hud-time">2:30</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom-left compact HUD -->
+    <div id="hud">
+      <div class="hud-stat">
+        <span class="hud-label">Served</span>
+        <span class="hud-val" id="hud-clients">0/7</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-label">Cups</span>
+        <span class="hud-val" id="hud-cups">8/8</span>
+      </div>
+      <div class="hud-stat hidden" id="hud-plates-stat">
+        <span class="hud-label">Plates</span>
+        <span class="hud-val" id="hud-plates">8/8</span>
+      </div>
+      <div class="hud-stat">
+        <span class="hud-label">Walkout</span>
+        <span class="hud-val" id="hud-walkouts">0/3</span>
+      </div>
+      <div class="hud-divider"></div>
+      <button class="hud-btn" id="btn-menu-toggle" title="Open Cardápio (Recipes & Sandwiches)">Cardápio</button>
+      <button class="hud-btn" id="btn-layout-toggle" title="Rearrange your counter stations">Layout</button>
+      <button class="hud-btn" id="btn-pause">Pause</button>
+      <button class="hud-btn" id="btn-restart">Restart</button>
+    </div>
+
+    <!-- Right-side Controls -->
+    <div id="pour-controls">
+      <button class="pour-btn" id="btn-upgrade" title="Expand POUR & SLIDE rectangle">
+        <span class="btn-key">+1</span>
+        <span class="swatch" style="background:#e9f7ef; color:#2e8b57;">⬌</span>
+        <span class="btn-name" id="upgrade-label">R$100</span>
+      </button>
+      <button class="pour-btn" id="btn-cloth" title="Hold C or button to wipe spills & stains">
+        <span class="btn-key">HOLD C</span>
+        <span class="swatch" style="background:repeating-linear-gradient(45deg,#f5efe4,#f5efe4 3px,#d9e6f2 3px,#d9e6f2 6px); color:#2f6f9f;"></span>
+        <span class="btn-name">CLOTH</span>
+      </button>
+      <button class="pour-btn" id="btn-pour-action" title="Hold to pour selected bottle (or Space to drop in PC mode)" style="background:#fff4d6;">
+        <span class="btn-key">SPACE</span>
+        <span class="swatch" id="pour-action-swatch" style="background:#d9d3c7; color:#221d18;">↓</span>
+        <span class="btn-name" id="pour-action-label">PICK</span>
+      </button>
+      <button class="pour-btn" id="btn-dump" title="Empty the active cup (D)">
+        <span class="btn-key">D</span>
+        <span class="swatch" style="background:#ebe4d6; color:#c0392b;">↺</span>
+        <span class="btn-name">EMPTY</span>
+      </button>
+    </div>
+
+    <!-- Top-Right Toggle + Collapsible Tune Feel Drawer -->
+    <div id="tune-drawer">
+      <div id="top-right-btns">
+        <button id="btn-device-toggle" class="pc" title="Switch between PC and Mobile controls">PC Mode</button>
+        <button id="btn-tune-toggle">Dev Menu</button>
+      </div>
+      <div id="tune-panel">
+        <div class="tune-toggles">
+          <button id="btn-toggle-mode" class="hardcore">Mode: HARDCORE</button>
+        </div>
+        <div class="tune-toggles">
+          <button id="btn-toggle-timer" class="on">Timer: ON</button>
+          <button id="btn-toggle-sound" class="on">Sound: ON</button>
+          <button id="btn-toggle-bgm" class="on">BGM: ON</button>
+          <button id="btn-toggle-pests" class="on">Pests: ON</button>
+        </div>
+        <div class="tune-toggles">
+          <button id="btn-toggle-launch">Launch: PULL</button>
+        </div>
+        <div class="tune-toggles">
+          <button id="btn-dev-advance-day" class="on">Advance Day + Unlock All</button>
+        </div>
+        <div class="tune-row">
+          <label><span>Stain Drag</span><span id="val-stain">380</span></label>
+          <input type="range" id="rng-stain" min="0" max="900" step="20" value="380" />
+        </div>
+        <div class="tune-row">
+          <label><span>Rush Every (s, 0=off)</span><span id="val-rush">50</span></label>
+          <input type="range" id="rng-rush" min="0" max="120" step="5" value="50" />
+        </div>
+        <div class="tune-row">
+          <label><span>Perfect Tip (R$)</span><span id="val-tip">3</span></label>
+          <input type="range" id="rng-tip" min="0" max="10" step="1" value="3" />
+        </div>
+        <div class="tune-row">
+          <label><span>Seat Assist</span><span id="val-assist">0.15</span></label>
+          <input type="range" id="rng-assist" min="0" max="1" step="0.05" value="0.15" />
+        </div>
+        <div class="tune-row">
+          <label><span>Friction</span><span id="val-friction">460</span></label>
+          <input type="range" id="rng-friction" min="220" max="820" step="10" value="460" />
+        </div>
+        <div class="tune-row">
+          <label><span>Launch Power</span><span id="val-launch">4.2</span></label>
+          <input type="range" id="rng-launch" min="2.4" max="6.5" step="0.1" value="4.2" />
+        </div>
+        <div class="tune-row">
+          <label><span>Coaster Radius</span><span id="val-radius">48</span></label>
+          <input type="range" id="rng-radius" min="30" max="64" step="2" value="48" />
+        </div>
+        <div class="tune-row">
+          <label><span>Pour Speed</span><span id="val-pour">0.55</span></label>
+          <input type="range" id="rng-pour" min="0.25" max="1.1" step="0.05" value="0.55" />
+        </div>
+        <div class="tune-row">
+          <label><span>Patience (s)</span><span id="val-patience">56</span></label>
+          <input type="range" id="rng-patience" min="18" max="90" step="2" value="56" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Start Screen -->
+    <div id="start-screen">
+      <div class="modal">
+        <h2>Balcão Curling</h2>
+        <p id="start-desc">Pour the drink, press Space (on PC) to drop the bottle, slide it to the right seat, grab the cash to the cashier, and keep the counter clean.</p>
+        <div class="lang-row" id="lang-row">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="pt">PT</button>
+          <button class="lang-btn" data-lang="ja">日本語</button>
+          <button class="lang-btn" data-lang="zh">中文</button>
+        </div>
+        <div class="start-btns">
+          <button class="primary-btn" id="btn-start">Start</button>
+          <button class="primary-btn" id="btn-tutorial" style="background: var(--blue);">Tutorial</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tutorial Modal -->
+    <div id="tutorial-modal" class="hidden">
+      <div class="modal">
+        <span class="tut-step-badge" id="tut-badge">1 / 5</span>
+        <h2 id="tut-title">Pour the Drink</h2>
+        <p id="tut-body">Drag a clean cup from CUPS into the Pour Zone, pick a bottle (Café, Leite, or Pinga), and hold click to fill to the customer's recipe.</p>
+        <div class="tut-nav">
+          <button class="primary-btn" id="btn-tut-prev" style="background: #8b7e6d;">Back</button>
+          <button class="primary-btn" id="btn-tut-next" style="background: var(--ok);">Next</button>
+          <button class="primary-btn" id="btn-tut-close" style="background: var(--blue);">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recipes & Sandwiches Pop-up Modal -->
+    <div id="menu-modal" class="hidden">
+      <div class="modal">
+        <h2>Cardápio</h2>
+        <div class="menu-section-title">Drinks</div>
+        <div class="menu-grid">
+          <div class="menu-card-row">
+            <div class="menu-item"><span>CAFÉ</span><div class="menu-bar"><div class="seg-cafe" style="width:100%"></div></div></div>
+            <span class="menu-sub">100% Café</span>
+          </div>
+          <div class="menu-card-row">
+            <div class="menu-item"><span>PINGA</span><div class="menu-bar"><div class="seg-pinga" style="width:100%"></div></div></div>
+            <span class="menu-sub">100% Pinga</span>
+          </div>
+          <div class="menu-card-row">
+            <div class="menu-item"><span>C/ LEITE</span><div class="menu-bar"><div class="seg-cafe" style="width:50%"></div><div class="seg-leite" style="width:50%"></div></div></div>
+            <span class="menu-sub">50% Café / 50% Leite</span>
+          </div>
+          <div class="menu-card-row">
+            <div class="menu-item"><span>PINGADO</span><div class="menu-bar"><div class="seg-cafe" style="width:80%"></div><div class="seg-leite" style="width:20%"></div></div></div>
+            <span class="menu-sub">80% Café / 20% Leite</span>
+          </div>
+        </div>
+        <div id="menu-food-section"></div>
+        <button class="primary-btn" id="btn-menu-close">Close</button>
+      </div>
+    </div>
+
+    <!-- End / Win / Upgrade Shop Overlay -->
+    <div id="overlay" class="hidden">
+      <div class="modal">
+        <h2 id="overlay-title">Day 1 Complete!</h2>
+        <p id="overlay-msg">You served all clients.</p>
+        <div id="shop-items"></div>
+        <button class="primary-btn" id="btn-overlay-restart">Start Day 2</button>
+      </div>
+    </div>
+
+    <!-- Fiado Yes/No Prompt Modal -->
+    <div id="fiado-modal" class="hidden">
+      <div class="modal">
+        <h2>Fiado?</h2>
+        <p id="fiado-msg">Zé do Fiado wants to put R$ 8 on a tab. They might pay you back in a few days.</p>
+        <div class="fiado-btns">
+          <button class="primary-btn" id="btn-fiado-yes" style="background: var(--ok);">Yes</button>
+          <button class="primary-btn" id="btn-fiado-no" style="background: var(--danger);">No</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const I18N = {
+        en: {
+          startDesc: 'Pour the drink, press Space (on PC) to drop the bottle, slide it to the right seat, grab the cash to the cashier, and keep the counter clean.',
+          startBtn: 'Start',
+          tutorialBtn: 'Tutorial',
+          cashLabel: 'Cash Earned',
+          dayLabel: 'Day',
+          clockLabel: 'Clock',
+          servedLabel: 'Served',
+          cupsLabel: 'Cups',
+          platesLabel: 'Plates',
+          walkoutLabel: 'Walkout',
+          menuBtn: 'Cardápio',
+          layoutBtn: 'Layout',
+          pauseBtn: 'Pause',
+          resumeBtn: 'Resume',
+          restartBtn: 'Restart',
+          closeBtn: 'Close',
+          nextBtn: 'Next',
+          prevBtn: 'Back',
+          doneBtn: 'Done',
+          clothBtn: 'CLOTH',
+          pickBtn: 'PICK',
+          dropBtn: 'DROP',
+          pourBtn: 'POUR',
+          emptyBtn: 'EMPTY',
+          pcMode: 'PC Mode',
+          mobileMode: 'Mobile Mode',
+          devMenu: 'Dev Menu',
+          drinksTitle: 'Drinks',
+          sandwichesTitle: 'Sandwiches (Chapa Grill)',
+          sandwichesLockedTitle: 'Sandwiches (Chapa Grill — Locked)',
+          sandwichesLockedDesc: 'Unlock the Chapa in the shop to make Pão, Queijo & Misto.',
+          snacksTitle: 'Snacks (Vitrine Display)',
+          dragToPlate: 'Drag onto an empty plate',
+          breadOnly: 'Bread only (cook & plate)',
+          breadCheese: 'Bread + Cheese',
+          breadCheeseHam: 'Bread + Cheese + Ham',
+          fiadoTitle: 'Fiado?',
+          fiadoYes: 'Yes',
+          fiadoNo: 'No',
+          fiadoPrompt: '{name} wants to put R$ {amount} on a fiado tab. They might pay you back in a few days.',
+          dayComplete: 'Day {day} Complete!',
+          shiftOver: 'Shift Over',
+          startNextDay: 'Start Day {day}',
+          retryDay: 'Retry Day {day}',
+          earningsLabel: 'Earnings',
+          finalEarnings: 'Final earnings',
+          owned: 'OWNED',
+          pourSlide: 'POUR & SLIDE',
+          cupsStack: 'CUPS',
+          platesStack: 'PLATES',
+          cashier: 'CASHIER',
+          auto: 'AUTO',
+          sink: 'SINK',
+          scrub: 'SCRUB',
+          cleanPrompt: 'CLEAN!',
+          brew: 'BREW...',
+          trash: 'TRASH!',
+          drag: 'DRAG!',
+          cooking: 'COOKING',
+          bait: 'BAIT',
+          layoutBanner: 'LAYOUT MODE: Drag station blocks to rearrange, then tap Done',
+          dragStationPrompt: 'DRAG ANY STATION BLOCK',
+          slapPrompt: 'ZZZ... SLAP!',
+          fiadoSlap: 'FIADO! SLAP!',
+          ewwRoach: 'EWW! ROACH!',
+          eww: '🤢 EWW!',
+          tooEmpty: 'TOO EMPTY',
+          cold: 'COLD!',
+          wrongMix: 'WRONG MIX',
+          noFood: 'NO FOOD!',
+          wantsFood: 'WANTS {food}!',
+          coldFood: 'COLD FOOD!',
+          eating: 'EATING...',
+          sipping: 'SIPPING...',
+          plusPatience: '+PATIENCE',
+          passedOut: 'PASSED OUT! (R$0)',
+          leftCash: 'LEFT R${amount}',
+          walkout: 'WALKOUT!',
+          freakedOut: 'FREAKED OUT!',
+          shatter: 'SHATTER!',
+          shatter2: 'SHATTER x2!',
+          smack: 'SMACK! +R$2',
+          poisoned: 'POISONED! +R$1',
+          slapPaid: 'SLAP! +R$10',
+          slapNoFiado: 'SLAP! NO FIADO!',
+          slapOut: 'SLAP! OUT!',
+          slapOops: 'SLAP! OOPS!',
+          stacked: 'STACKED!',
+          stored: 'STORED!',
+          emptied: 'EMPTIED',
+          brewing: 'BREWING...',
+          freshCafe: 'FRESH CAFÉ!',
+          needCash: 'NEED R${amount}',
+          readyPlate: 'READY! PLATE IT',
+          burned: 'BURNED!',
+          trashed: 'TRASHED!',
+          plated: '{food} PLATED!',
+          rush: 'RUSH!',
+          heyNotDone: 'HEY! NOT DONE!',
+          serverTag: 'SERVER!',
+          cashierCollect: 'CASHIER +R${amount}',
+          noFiado: 'NO FIADO!',
+          fiadoTab: 'FIADO R${amount}',
+          allUnlocked: 'DAY {day}: ALL UNLOCKED!',
+          tutSteps: [
+            { title: '1. Pour the Drink', body: 'Drag a clean cup from CUPS into the Pour Zone. Click a bottle (Café, Leite, or Pinga) and hold left-click over the cup to pour the matching recipe. Check Cardápio anytime.' },
+            { title: '2. Slide or Place', body: 'Press Space (or right-click) to drop the bottle on PC. Pull back like a slingshot or drag the cup straight into the customer\'s blue coaster zone to serve it.' },
+            { title: '3. Collect Cash', body: 'After finishing their order, customers leave cash on the counter. Drag the bills to the CASHIER register to earn your R$.' },
+            { title: '4. Clean & Slap', body: 'Hold C (or drag the CLOTH) to wipe spills before flies arrive. Drag dirty cups into the SINK and scrub back-and-forth. Slap sleeping drunks, roaches, or fiado deadbeats!' },
+            { title: '5. Layout & Upgrades', body: 'Tap Layout to rearrange any station block on the counter. At the end of each day, spend your R$ on the Chapa, Vitrine, Cashier, and Server!' }
+          ]
+        },
+        pt: {
+          startDesc: 'Sirva a bebida, aperte Espaço (no PC) para soltar a garrafa, deslize até o cliente certo, leve o dinheiro ao caixa e mantenha o balcão limpo.',
+          startBtn: 'Começar',
+          tutorialBtn: 'Tutorial',
+          cashLabel: 'Caixa',
+          dayLabel: 'Dia',
+          clockLabel: 'Relógio',
+          servedLabel: 'Atend.',
+          cupsLabel: 'Copos',
+          platesLabel: 'Pratos',
+          walkoutLabel: 'Fugas',
+          menuBtn: 'Cardápio',
+          layoutBtn: 'Layout',
+          pauseBtn: 'Pausar',
+          resumeBtn: 'Retomar',
+          restartBtn: 'Reiniciar',
+          closeBtn: 'Fechar',
+          nextBtn: 'Próximo',
+          prevBtn: 'Voltar',
+          doneBtn: 'Pronto',
+          clothBtn: 'PANO',
+          pickBtn: 'PEGAR',
+          dropBtn: 'SOLTAR',
+          pourBtn: 'ENCHER',
+          emptyBtn: 'ESVAZIAR',
+          pcMode: 'Modo PC',
+          mobileMode: 'Modo Mobile',
+          devMenu: 'Dev Menu',
+          drinksTitle: 'Bebidas',
+          sandwichesTitle: 'Lanches (Chapa)',
+          sandwichesLockedTitle: 'Lanches (Chapa — Bloqueada)',
+          sandwichesLockedDesc: 'Desbloqueie a Chapa na loja para fazer Pão, Queijo & Misto.',
+          snacksTitle: 'Salgados (Vitrine)',
+          dragToPlate: 'Arraste para um prato vazio',
+          breadOnly: 'Só pão (assar e servir)',
+          breadCheese: 'Pão + Queijo',
+          breadCheeseHam: 'Pão + Queijo + Presunto',
+          fiadoTitle: 'Fiado?',
+          fiadoYes: 'Sim',
+          fiadoNo: 'Não',
+          fiadoPrompt: '{name} quer colocar R$ {amount} no fiado. Talvez pague em alguns dias.',
+          dayComplete: 'Dia {day} Concluído!',
+          shiftOver: 'Fim de Turno',
+          startNextDay: 'Iniciar Dia {day}',
+          retryDay: 'Tentar Dia {day}',
+          earningsLabel: 'Ganhos',
+          finalEarnings: 'Ganhos finais',
+          owned: 'ADQUIRIDO',
+          pourSlide: 'PREPARO & ENVIO',
+          cupsStack: 'COPOS',
+          platesStack: 'PRATOS',
+          cashier: 'CAIXA',
+          auto: 'AUTO',
+          sink: 'PIA',
+          scrub: 'ESFREGAR',
+          cleanPrompt: 'LIMPAR!',
+          brew: 'PASSANDO...',
+          trash: 'LIXO!',
+          drag: 'ARRASTAR!',
+          cooking: 'ASSANDO',
+          bait: 'ISCA',
+          layoutBanner: 'MODO LAYOUT: Arraste as estações para reorganizar e clique em Pronto',
+          dragStationPrompt: 'ARRASTE QUALQUER ESTAÇÃO',
+          slapPrompt: 'ZZZ... TAPA!',
+          fiadoSlap: 'FIADO! TAPA!',
+          ewwRoach: 'ECA! BARATA!',
+          eww: '🤢 ECA!',
+          tooEmpty: 'MUITO VAZIO',
+          cold: 'FRIO!',
+          wrongMix: 'MISTURA ERRADA',
+          noFood: 'SEM COMIDA!',
+          wantsFood: 'QUER {food}!',
+          coldFood: 'COMIDA FRIA!',
+          eating: 'COMENDO...',
+          sipping: 'BEBENDO...',
+          plusPatience: '+PACIÊNCIA',
+          passedOut: 'APAGOU! (R$0)',
+          leftCash: 'DEIXOU R${amount}',
+          walkout: 'FOI EMBORA!',
+          freakedOut: 'ASSUSTOU!',
+          shatter: 'QUEBROU!',
+          shatter2: 'QUEBROU x2!',
+          smack: 'TAPA! +R$2',
+          poisoned: 'VENENO! +R$1',
+          slapPaid: 'TAPA! +R$10',
+          slapNoFiado: 'TAPA! SEM FIADO!',
+          slapOut: 'TAPA! RUA!',
+          slapOops: 'TAPA! OPS!',
+          stacked: 'GUARDADO!',
+          stored: 'GUARDADO!',
+          emptied: 'ESVAZIADO',
+          brewing: 'PASSANDO...',
+          freshCafe: 'CAFÉ FRESCO!',
+          needCash: 'PRECISA R${amount}',
+          readyPlate: 'PRONTO! NO PRATO',
+          burned: 'QUEIMOU!',
+          trashed: 'NO LIXO!',
+          plated: '{food} NO PRATO!',
+          rush: 'HORA DO RUSH!',
+          heyNotDone: 'EI! NÃO ACABEI!',
+          serverTag: 'GARÇOM!',
+          cashierCollect: 'CAIXA +R${amount}',
+          noFiado: 'SEM FIADO!',
+          fiadoTab: 'FIADO R${amount}',
+          allUnlocked: 'DIA {day}: TUDO LIBERADO!',
+          tutSteps: [
+            { title: '1. Prepare a Bebida', body: 'Arraste um copo limpo da pilha COPOS para a zona de preparo. Clique na garrafa (Café, Leite ou Pinga) e segure o clique sobre o copo para encher conforme o pedido.' },
+            { title: '2. Deslize ou Entregue', body: 'Aperte Espaço (ou botão direito) para soltar a garrafa no PC. Puxe para trás como estilingue ou arraste o copo direto até o círculo azul do cliente.' },
+            { title: '3. Recolha o Dinheiro', body: 'Quando terminam, os clientes deixam o dinheiro no balcão. Arraste as notas até o CAIXA para somar no seu total.' },
+            { title: '4. Limpe e Dê Tapa', body: 'Segure C (ou arraste o PANO) para limpar manchas antes das moscas. Lave copos sujos na PIA esfregando. Dê tapa em bêbados dormindo, baratas ou caloteiros!' },
+            { title: '5. Layout e Melhorias', body: 'Clique em Layout para mover as estações do balcão. Ao fim do dia, compre a Chapa, Vitrine, Caixa automático e Garçom!' }
+          ]
+        },
+        ja: {
+          startDesc: 'ドリンクを注いで、PCではSpaceキーでボトルを置き、お客様の青いコースターへスライド。お金をレジへ運び、カウンターを清潔に保ちましょう。',
+          startBtn: 'スタート',
+          tutorialBtn: 'チュートリアル',
+          cashLabel: '売上',
+          dayLabel: '日',
+          clockLabel: '時間',
+          servedLabel: '接客',
+          cupsLabel: 'カップ',
+          platesLabel: '皿',
+          walkoutLabel: '離席',
+          menuBtn: 'Cardápio',
+          layoutBtn: '配置',
+          pauseBtn: '一時停止',
+          resumeBtn: '再開',
+          restartBtn: 'やり直す',
+          closeBtn: '閉じる',
+          nextBtn: '次へ',
+          prevBtn: '戻る',
+          doneBtn: '完了',
+          clothBtn: 'ふきん',
+          pickBtn: '持つ',
+          dropBtn: '置く',
+          pourBtn: '注ぐ',
+          emptyBtn: '空にする',
+          pcMode: 'PCモード',
+          mobileMode: 'モバイル',
+          devMenu: '開発',
+          drinksTitle: 'ドリンク',
+          sandwichesTitle: 'サンド (Chapa)',
+          sandwichesLockedTitle: 'サンド (Chapa — 未解放)',
+          sandwichesLockedDesc: 'ショップでChapaを解放するとPão、Queijo、Mistoが作れます。',
+          snacksTitle: 'スナック (Vitrine)',
+          dragToPlate: '空のお皿へドラッグ',
+          breadOnly: 'パンのみ（焼いて提供）',
+          breadCheese: 'パン＋チーズ',
+          breadCheeseHam: 'パン＋チーズ＋ハム',
+          fiadoTitle: 'Fiado?',
+          fiadoYes: 'はい',
+          fiadoNo: 'いいえ',
+          fiadoPrompt: '{name} が R$ {amount} をツケ(Fiado)にしたいと言っています。数日後に払うかもしれません。',
+          dayComplete: '{day}日目 クリア！',
+          shiftOver: 'シフト終了',
+          startNextDay: '{day}日目へ',
+          retryDay: '{day}日目をやり直す',
+          earningsLabel: '売上',
+          finalEarnings: '最終売上',
+          owned: '購入済',
+          pourSlide: '注ぐ＆スライド',
+          cupsStack: 'カップ',
+          platesStack: '皿',
+          cashier: 'レジ',
+          auto: '自動',
+          sink: 'シンク',
+          scrub: 'こする',
+          cleanPrompt: '掃除!',
+          brew: '抽出中...',
+          trash: '捨てる!',
+          drag: '運ぶ!',
+          cooking: '調理中',
+          bait: 'ベイト',
+          layoutBanner: '配置モード：各ブロックをドラッグして移動し「完了」を押してください',
+          dragStationPrompt: '好きな設備をドラッグ',
+          slapPrompt: 'ZZZ... ビンタ!',
+          fiadoSlap: 'Fiado! ビンタ!',
+          ewwRoach: 'うわっ! ゴキブリ!',
+          eww: '🤢 うわっ!',
+          tooEmpty: '少なすぎ',
+          cold: '冷たい!',
+          wrongMix: '配合ミス',
+          noFood: '料理不要!',
+          wantsFood: '{food} が欲しい!',
+          coldFood: '冷めてる!',
+          eating: '食事中...',
+          sipping: '飲んでいます...',
+          plusPatience: '+我慢',
+          passedOut: 'ダウン! (R$0)',
+          leftCash: 'R${amount} 支払い',
+          walkout: '離席!',
+          freakedOut: '逃げた!',
+          shatter: '割れた!',
+          shatter2: '2個割れた!',
+          smack: 'バチン! +R$2',
+          poisoned: '駆除! +R$1',
+          slapPaid: 'ビンタ! +R$10',
+          slapNoFiado: 'Fiado禁止!',
+          slapOut: '退店!',
+          slapOops: 'あっ! しまった!',
+          stacked: '戻した!',
+          stored: '収納!',
+          emptied: '空にした',
+          brewing: '抽出中...',
+          freshCafe: '新鮮なCafé!',
+          needCash: 'R${amount} 不足',
+          readyPlate: '完成! 皿へ',
+          burned: '焦げた!',
+          trashed: '破棄!',
+          plated: '{food} 盛り付け!',
+          rush: 'ラッシュ!',
+          heyNotDone: 'まだ途中だよ!',
+          serverTag: 'サーバー!',
+          cashierCollect: 'レジ +R${amount}',
+          noFiado: 'Fiado不可!',
+          fiadoTab: 'Fiado R${amount}',
+          allUnlocked: '{day}日目：全解放!',
+          tutSteps: [
+            { title: '1. ドリンクを注ぐ', body: 'カップの山から空のカップを注ぎゾーンへドラッグします。ボトル（Café、Leite、Pinga）を選び、カップの上で長押ししてレシピ通りに注ぎましょう。' },
+            { title: '2. スライドして提供', body: 'PCではSpaceキー（または右クリック）でボトルを置きます。スリングショットのように引っ張るか、直接青いコースター内へ置いて提供します。' },
+            { title: '3. お金を回収', body: 'お客様が飲み終えるとカウンターにお金が残ります。お札をレジまでドラッグして売上にしましょう。' },
+            { title: '4. 掃除と対処', body: 'Cキー長押し（またはふきんをドラッグ）でこぼした汚れを拭きます。汚れたカップはシンクで左右にこすって洗い、ゴキブリや酔っぱらいはタップして追い払えます。' },
+            { title: '5. 配置とアップグレード', body: '「配置」ボタンで各設備ブロックを自由に移動できます。1日の終わりにChapa、Vitrine、自動レジ、サーバーを解放できます。' }
+          ]
+        },
+        zh: {
+          startDesc: '倒好饮品，在PC上按空格键放下酒瓶，滑到对应顾客的蓝色杯垫上，把现金拖到收银台，并保持吧台干净。',
+          startBtn: '开始游戏',
+          tutorialBtn: '教程',
+          cashLabel: '收入',
+          dayLabel: '天数',
+          clockLabel: '时间',
+          servedLabel: '已服务',
+          cupsLabel: '杯子',
+          platesLabel: '盘子',
+          walkoutLabel: '离开',
+          menuBtn: 'Cardápio',
+          layoutBtn: '布局',
+          pauseBtn: '暂停',
+          resumeBtn: '继续',
+          restartBtn: '重开',
+          closeBtn: '关闭',
+          nextBtn: '下一步',
+          prevBtn: '上一步',
+          doneBtn: '完成',
+          clothBtn: '抹布',
+          pickBtn: '拿起',
+          dropBtn: '放下',
+          pourBtn: '倒水',
+          emptyBtn: '倒空',
+          pcMode: 'PC模式',
+          mobileMode: '手机模式',
+          devMenu: '开发',
+          drinksTitle: '饮品',
+          sandwichesTitle: '三明治 (Chapa)',
+          sandwichesLockedTitle: '三明治 (Chapa — 未解锁)',
+          sandwichesLockedDesc: '在商店解锁 Chapa 后即可制作 Pão、Queijo 和 Misto。',
+          snacksTitle: '小吃 (Vitrine)',
+          dragToPlate: '拖到空盘子上',
+          breadOnly: '仅面包（烤好装盘）',
+          breadCheese: '面包 + 奶酪',
+          breadCheeseHam: '面包 + 奶酪 + 火腿',
+          fiadoTitle: 'Fiado?',
+          fiadoYes: '是',
+          fiadoNo: '否',
+          fiadoPrompt: '{name} 想把 R$ {amount} 记在赊账(Fiado)上。他们可能会在几天后还钱。',
+          dayComplete: '第 {day} 天完成！',
+          shiftOver: '班次结束',
+          startNextDay: '开始第 {day} 天',
+          retryDay: '重玩第 {day} 天',
+          earningsLabel: '收入',
+          finalEarnings: '最终收入',
+          owned: '已拥有',
+          pourSlide: '调制 & 滑动',
+          cupsStack: '杯子',
+          platesStack: '盘子',
+          cashier: '收银台',
+          auto: '自动',
+          sink: '水槽',
+          scrub: '刷洗',
+          cleanPrompt: '清洁!',
+          brew: '冲泡中...',
+          trash: '丢弃!',
+          drag: '拖动!',
+          cooking: '烹饪中',
+          bait: '毒饵',
+          layoutBanner: '布局模式：拖动设备方块重新排列，然后点击完成',
+          dragStationPrompt: '拖动任意设备',
+          slapPrompt: 'ZZZ... 拍醒!',
+          fiadoSlap: 'Fiado! 拍走!',
+          ewwRoach: '呕! 蟑螂!',
+          eww: '🤢 呕!',
+          tooEmpty: '太少了',
+          cold: '凉了!',
+          wrongMix: '配方错了',
+          noFood: '不要食物!',
+          wantsFood: '想要 {food}!',
+          coldFood: '食物凉了!',
+          eating: '用餐中...',
+          sipping: '饮用中...',
+          plusPatience: '+耐心',
+          passedOut: '晕倒了! (R$0)',
+          leftCash: '留下 R${amount}',
+          walkout: '离开!',
+          freakedOut: '吓跑了!',
+          shatter: '碎了!',
+          shatter2: '碎了 x2!',
+          smack: '啪! +R$2',
+          poisoned: '消灭! +R$1',
+          slapPaid: '啪! +R$10',
+          slapNoFiado: '不赊账!',
+          slapOut: '轰走!',
+          slapOops: '糟糕! 拍错了!',
+          stacked: '放回!',
+          stored: '收好!',
+          emptied: '已倒空',
+          brewing: '冲泡中...',
+          freshCafe: '新鲜 Café!',
+          needCash: '需要 R${amount}',
+          readyPlate: '好了! 装盘',
+          burned: '烧焦了!',
+          trashed: '已丢弃!',
+          plated: '{food} 已装盘!',
+          rush: '高峰期!',
+          heyNotDone: '嘿! 还没吃完!',
+          serverTag: '服务员!',
+          cashierCollect: '收银 +R${amount}',
+          noFiado: '不赊账!',
+          fiadoTab: 'Fiado R${amount}',
+          allUnlocked: '第 {day} 天：全部解锁!',
+          tutSteps: [
+            { title: '1. 调制饮品', body: '从杯子堆拖一个干净杯子到调制区。点击瓶子（Café、Leite 或 Pinga），在杯子上按住左键按顾客配方倒入。随时可打开 Cardápio 查看。' },
+            { title: '2. 滑动或放置上菜', body: 'PC上按空格键（或右键）放下瓶子。像弹弓一样向后拉滑出杯子，或直接拖进顾客的蓝色杯垫区域即可完成上菜。' },
+            { title: '3. 收取现金', body: '顾客完成后会把钱留在吧台上。把钞票拖到收银机计入收入。' },
+            { title: '4. 清洁与拍打', body: '按住C键（或拖动抹布）擦掉污渍防止招苍蝇。把脏杯子拖进水槽左右来回刷洗。遇到睡着的醉汉、蟑螂或赖账客直接点击拍打！' },
+            { title: '5. 布局与升级', body: '点击“布局”可以自由拖动吧台设备位置。每天结束后，可用收入解锁 Chapa、Vitrine、自动收银员和服务员。' }
+          ]
+        }
+      };
+
+      function tr(key, vars = null) {
+        const dict = I18N[state.lang] || I18N.en;
+        let s = dict[key] ?? I18N.en[key] ?? key;
+        if (vars) {
+          for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+        }
+        return s;
+      }
+
+      const COLORS = {
+        tile: '#f2ece1',
+        grout: '#dfd6c7',
+        wood: '#b07d4f',
+        woodDark: '#855a34',
+        formica: '#e9e0cf',
+        ink: '#221d18',
+        cafe: '#3b2314',
+        leite: '#fffdf7',
+        pinga: '#e8c96b',
+        ok: '#2e8b57',
+        gold: '#d49b1a',
+        danger: '#c0392b',
+        blue: '#2f6f9f',
+        glassBg: '#c9d3dc',
+        bread: '#e6c28b',
+        breadDone: '#c87d2e',
+        breadBurn: '#2c221e',
+        cheese: '#f7d354',
+        ham: '#e07a7a'
+      };
+
+      const RECIPES = [
+        { name: 'CAFÉ', cafe: 1.0, leite: 0.0, pinga: 0.0 },
+        { name: 'PINGA', cafe: 0.0, leite: 0.0, pinga: 1.0 },
+        { name: 'CAFÉ C/ LEITE', cafe: 0.5, leite: 0.5, pinga: 0.0 },
+        { name: 'PINGADO', cafe: 0.8, leite: 0.2, pinga: 0.0 }
+      ];
+
+      const CHARACTERS = [
+        { name: 'Seu Pedro', arch: 'regular', shirt: '#d4a359', hat: null },
+        { name: 'João', arch: 'regular', shirt: '#c99742', hat: '#6b4f35' },
+        { name: 'Dona Marlene', arch: 'regular', lady: true, hair: '#4a2c1d', shirt: '#d98a6c', hat: null },
+        { name: 'Dona Lúcia', arch: 'regular', lady: true, hair: '#7a6f66', shirt: '#c96f8c', hat: null },
+        { name: 'Cláudia', arch: 'regular', lady: true, hair: '#2b1b12', shirt: '#8b6bb1', hat: null },
+        { name: 'Tereza', arch: 'regular', lady: true, hair: '#6b3a1e', shirt: '#4f9a83', hat: null },
+        { name: 'Sgt. Ribeiro', arch: 'cop', shirt: '#213a5c', hat: '#172942' },
+        { name: 'Cabo Mendes', arch: 'cop', shirt: '#2c4a73', hat: '#1e334f' },
+        { name: 'Zé do Fiado', arch: 'deadbeat', shirt: '#6b6d49', hat: '#8c3b32' },
+        { name: 'Tião', arch: 'deadbeat', shirt: '#5c5e3f', hat: '#733129' },
+        { name: 'Dr. Carlos', arch: 'boss', shirt: '#f0ece4', hat: null },
+        { name: 'Beto', arch: 'cachaceiro', shirt: '#7d4a38', hat: '#4a2e23' },
+        { name: 'Dona Cida', arch: 'cachaceiro', lady: true, hair: '#3b2416', shirt: '#a0522d', hat: null },
+        { name: 'Seu Tonho', arch: 'cachaceiro', shirt: '#5f4b3b', hat: '#3d2f24' }
+      ];
+
+      const UPGRADE_COSTS = [0, 100, 150, 220];
+      const ALLOWANCE_COSTS = [0, 70, 120, 180];
+      const POISON_COST = 95;
+      const CASHIER_HIRE_COST = 140;
+      const SERVER_HIRE_COST = 200;
+      const UNLOCK_CHAPA_COST = 80;
+      const UNLOCK_VITRINE_COST = 120;
+      const MAX_GLASSES = 8;
+      const MAX_PLATES = 8;
+      const MAX_WALKOUTS = 3;
+      const COFFEE_HEAT_SEC = 36;
+      const FOOD_HEAT_SEC = 38;
+      const SCRUBS_TO_CLEAN = 4;
+      const BREW_DURATION = 6.5;
+      const CAFE_REFILL_COST = 6;
+      const LEITE_REFILL_COST = 4;
+      const COOK_READY_SEC = 4.0;
+      const COOK_BURN_SEC = 12.0;
+      const SLING_MAX_PULL = 150;
+      const VITRINE_MAX = 4;
+      const VITRINE_RESTOCK_SEC = 14;
+
+      const FOODS = {
+        'PÃO':     { pay: 8,  station: 'chapa',   shape: 'bread' },
+        'QUEIJO':  { pay: 10, station: 'chapa',   shape: 'queijo' },
+        'MISTO':   { pay: 12, station: 'chapa',   shape: 'misto' },
+        'COXINHA': { pay: 10, station: 'vitrine', shape: 'coxinha' },
+        'QUIBE':   { pay: 10, station: 'vitrine', shape: 'quibe' }
+      };
+      const VITRINE_FOODS = ['COXINHA', 'QUIBE'];
+
+      const tune = {
+        mode: 'hardcore',
+        friction: 460,
+        launchMult: 4.2,
+        coasterRadius: 48,
+        pourSpeed: 0.55,
+        patienceSec: 56,
+        seatAssist: 0.15,
+        assistMaxSpeed: 340,
+        assistRangeRadii: 2.2,
+        assistPull: 210,
+        shatterRelSpeed: 380,
+        stainChance: 0.35,
+        stainDrag: 380,
+        perfectTip: 3,
+        rushEverySec: 50,
+        launchMode: 'pull',
+        flickScale: 0.6,
+        flickMinSpeed: 250,
+        pestsEnabled: true
+      };
+
+      const sound = {
+        ctx: null,
+        enabled: true,
+        bgmEnabled: true,
+        bgmTimer: null,
+        bgmStep: 0,
+        bgmPlaying: false,
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          return this.ctx;
+        },
+        startBgm() {
+          if (this.bgmPlaying) return;
+          this.bgmPlaying = true;
+          const prog = [
+            { bass: 130.81, chord: [261.63, 329.63, 392.00, 493.88] },
+            { bass: 110.00, chord: [220.00, 277.18, 329.63, 392.00] },
+            { bass: 146.83, chord: [293.66, 349.23, 440.00, 523.25] },
+            { bass: 98.00,  chord: [196.00, 246.94, 293.66, 349.23] }
+          ];
+          const playStrum = (ac, t, notes, vol = 0.011) => {
+            notes.forEach((freq, idx) => {
+              const osc = ac.createOscillator();
+              const gain = ac.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq * 2, t + idx * 0.012);
+              gain.gain.setValueAtTime(0.0001, t + idx * 0.012);
+              gain.gain.exponentialRampToValueAtTime(vol, t + idx * 0.012 + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t + idx * 0.012 + 0.16);
+              osc.connect(gain); gain.connect(ac.destination);
+              osc.start(t + idx * 0.012); osc.stop(t + idx * 0.012 + 0.18);
+            });
+          };
+          const playBass = (ac, t, freq, vol = 0.022) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+            osc.connect(gain); gain.connect(ac.destination);
+            osc.start(t); osc.stop(t + 0.3);
+          };
+          const playShaker = (ac, t, vol = 0.008) => {
+            const bufSize = Math.floor(ac.sampleRate * 0.045);
+            const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+            const src = ac.createBufferSource(); src.buffer = buf;
+            const filter = ac.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.value = 3400;
+            const gain = ac.createGain();
+            gain.gain.setValueAtTime(vol, t);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.045);
+            src.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+            src.start(t);
+          };
+          this.bgmTimer = setInterval(() => {
+            if (!this.enabled || !this.bgmEnabled || state.phase !== 'playing') return;
+            const ac = this.ensure();
+            if (!ac) return;
+            const now = ac.currentTime;
+            const bar = Math.floor(this.bgmStep / 16) % prog.length;
+            const beat = this.bgmStep % 16;
+            const entry = prog[bar];
+            if (beat === 0 || beat === 6 || beat === 12) playBass(ac, now, entry.bass, beat === 0 ? 0.024 : 0.017);
+            if (beat === 8) playBass(ac, now, entry.bass * 1.498, 0.018);
+            if (beat === 0 || beat === 3 || beat === 6 || beat === 10 || beat === 13) playStrum(ac, now, entry.chord, beat === 0 ? 0.011 : 0.0085);
+            if (beat % 2 === 0) playShaker(ac, now, beat % 4 === 2 ? 0.009 : 0.005);
+            this.bgmStep += 1;
+          }, 150);
+        },
+        playGlug(level) {
+          const ac = this.ensure(); if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator(), gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(220 + level * 260, now);
+          osc.frequency.exponentialRampToValueAtTime(340 + level * 320, now + 0.06);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(now); osc.stop(now + 0.075);
+        },
+        playSlide() {
+          const ac = this.ensure(); if (!ac) return;
+          const now = ac.currentTime;
+          const bufSize = ac.sampleRate * 0.14;
+          const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+          const src = ac.createBufferSource(); src.buffer = buf;
+          const filter = ac.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1100;
+          const gain = ac.createGain(); gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          src.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+          src.start(now);
+        },
+        playClink() {
+          const ac = this.ensure(); if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator(), gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1480, now);
+          osc.frequency.exponentialRampToValueAtTime(980, now + 0.12);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(now); osc.stop(now + 0.15);
+        },
+        playCoin(high = false) {
+          const ac = this.ensure(); if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator(), gain = ac.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(high ? 1680 : 1420, now);
+          osc.frequency.setValueAtTime(high ? 2240 : 1890, now + 0.055);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(now); osc.stop(now + 0.23);
+        },
+        playChapaReady() {
+          const ac = this.ensure(); if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator(), gain = ac.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(1046.5, now);
+          osc.frequency.setValueAtTime(1318.5, now + 0.07);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(now); osc.stop(now + 0.36);
+        },
+        playShatter() {
+          const ac = this.ensure(); if (!ac) return;
+          const now = ac.currentTime;
+          const bufSize = ac.sampleRate * 0.22;
+          const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 1.5);
+          const src = ac.createBufferSource(); src.buffer = buf;
+          const filter = ac.createBiquadFilter(); filter.type = 'highpass'; filter.frequency.value = 1800;
+          const gain = ac.createGain(); gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          src.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+          src.start(now);
+        },
+        playSlap() {
+          const ac = this.ensure(); if (!ac) return;
+          const now = ac.currentTime;
+          const bufSize = ac.sampleRate * 0.09;
+          const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufSize, 2.2);
+          const src = ac.createBufferSource(); src.buffer = buf;
+          const filter = ac.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 1550; filter.Q.value = 1.2;
+          const gain = ac.createGain(); gain.gain.setValueAtTime(0.28, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+          src.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+          src.start(now);
+        },
+        playRadio() {
+          const ac = this.ensure(); if (!ac) return;
+          const now = ac.currentTime;
+          const bufSize = ac.sampleRate * 0.08;
+          const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.5;
+          const src = ac.createBufferSource(); src.buffer = buf;
+          const filter = ac.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 2100;
+          const gain = ac.createGain(); gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          src.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+          src.start(now);
+        },
+        playQuack() {
+          const ac = this.ensure(); if (!ac) return;
+          const now = ac.currentTime;
+          for (let i = 0; i < 3; i++) {
+            const t = now + i * 0.14;
+            const osc = ac.createOscillator(), gain = ac.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(520, t);
+            osc.frequency.exponentialRampToValueAtTime(240, t + 0.1);
+            const filter = ac.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 950;
+            gain.gain.setValueAtTime(0.12, t); gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+            osc.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+            osc.start(t); osc.stop(t + 0.12);
+          }
+        },
+        playSmack() { this.playSlap(); },
+        playGrunt() {
+          const ac = this.ensure(); if (!ac) return;
+          const now = ac.currentTime;
+          const osc = ac.createOscillator(), gain = ac.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(160, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.16);
+          gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.connect(gain); gain.connect(ac.destination);
+          osc.start(now); osc.stop(now + 0.19);
+        },
+        playWipe() {
+          const ac = this.ensure(); if (!ac) return;
+          const now = ac.currentTime;
+          const bufSize = ac.sampleRate * 0.06;
+          const buf = ac.createBuffer(1, bufSize, ac.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+          const src = ac.createBufferSource(); src.buffer = buf;
+          const filter = ac.createBiquadFilter(); filter.type = 'bandpass'; filter.frequency.value = 820;
+          const gain = ac.createGain(); gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+          src.connect(filter); filter.connect(gain); gain.connect(ac.destination);
+          src.start(now);
+        }
+      };
+
+      let W = 800, H = 600, dpr = 1;
+      let layout = {};
+
+      const state = {
+        phase: 'menu',
+        lang: 'en',
+        tutStep: 0,
+        deviceMode: 'pc',
+        day: 1,
+        numSeats: 2,
+        unlockedChapa: false,
+        unlockedVitrine: false,
+        seatAllowanceLevel: 0,
+        hasPoison: false,
+        hasCashier: false,
+        hasServer: false,
+        layoutMode: false,
+        draggingStationKey: null,
+        customOffsets: {},
+        cashierTimer: 0,
+        serverTimer: 0,
+        poisonPos: null,
+        timerEnabled: true,
+        elapsed: 0,
+        score: 0,
+        dayStartScore: 0,
+        served: 0,
+        glassesLeft: MAX_GLASSES,
+        platesLeft: MAX_PLATES,
+        walkouts: 0,
+        pourSlots: 1,
+        seats: [null, null],
+        waitingAtSeat: [null, null],
+        glasses: [],
+        moneyDrops: [],
+        draggingMoney: null,
+        heldBottle: null,
+        pouringLiquid: null,
+        spacePouring: false,
+        holdingClothKey: false,
+        holdingClothBtn: false,
+        draggingCloth: false,
+        supplies: { cafe: 1.0, leite: 1.0, pinga: 1.0 },
+        cafeBrewTimer: 0,
+        sinkQueue: [],
+        scrubProgress: 0,
+        scrubLastX: null,
+        scrubAccum: 0,
+        draggingFromStack: false,
+        draggingFromPlateStack: false,
+        draggingGlass: null,
+        draggingFood: false,
+        draggingVitrineFood: null,
+        dragMode: null,
+        dragStart: null,
+        dragCurr: null,
+        pointer: { x: 400, y: 300 },
+        isTouch: false,
+        activePointers: new Set(),
+        multiTouchActive: false,
+        puddles: [],
+        pest: null,
+        pests: [],
+        pestTimer: 9,
+        chapa: { hasBread: false, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false },
+        particles: [],
+        floatingTexts: [],
+        nextOrderTimer: 7.5,
+        glugCooldown: 0,
+        wipeCooldown: 0,
+        shakeTime: 0,
+        shakeMag: 0,
+        tallyInterval: null,
+        copFearTimer: 0,
+        vitrine: { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX },
+        vitrineTimer: 0,
+        nextRushAt: 0,
+        flickTrail: [],
+        fiadoTabs: [],
+        pendingFiado: null
+      };
+
+      function hasFoodUnlocked() {
+        return state.unlockedChapa || state.unlockedVitrine;
+      }
+
+      function freshChapa() {
+        return { hasBread: false, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false };
+      }
+
+      function getNumSeats() {
+        return Math.min(5, 2 + Math.floor((state.day - 1) / 2));
+      }
+
+      function getShiftDuration() {
+        return state.day === 1 ? 150 : (state.day + 1) * 60;
+      }
+
+      function getTargetClients() {
+        return state.day === 1 ? 7 : 4 + state.day * 4;
+      }
+
+      function getMaxWalkouts() {
+        if (state.day <= 1) return 6;
+        if (state.day === 2) return 5;
+        if (state.day === 3) return 4;
+        return MAX_WALKOUTS;
+      }
+
+      function getAvailableFoods() {
+        const list = [];
+        if (state.unlockedChapa) list.push('PÃO', 'QUEIJO', 'MISTO');
+        if (state.unlockedVitrine) list.push('COXINHA', 'QUIBE');
+        return list;
+      }
+
+      function getCoasterRadius() {
+        return tune.coasterRadius + state.seatAllowanceLevel * 12;
+      }
+
+      function getMaxPests() {
+        if (!hasFoodUnlocked()) return 1;
+        return (state.unlockedChapa && state.unlockedVitrine) ? 3 : 2;
+      }
+
+      function getPourRect() {
+        const slotW = 58;
+        const w = slotW * state.pourSlots + 16;
+        const h = 68;
+        return { x: layout.spawnX - w / 2, y: layout.spawnY - h / 2, w, h };
+      }
+
+      function isInsidePourRect(x, y) {
+        const r = getPourRect();
+        return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+      }
+
+      function applyCustomOffsets() {
+        for (const [key, off] of Object.entries(state.customOffsets || {})) {
+          if (typeof layout[key + 'X'] === 'number' && typeof layout[key + 'Y'] === 'number') {
+            layout[key + 'X'] = Math.max(36, Math.min(W - 36, off.rx * W));
+            layout[key + 'Y'] = Math.max(70, Math.min(H - 56, off.ry * H));
+          }
+        }
+      }
+
+      function getStationList() {
+        const list = [
+          { key: 'stack', label: 'CUPS', r: 30 },
+          { key: 'spawn', label: 'POUR ZONE', r: 36 },
+          { key: 'cashier', label: 'CASHIER', r: 32 },
+          { key: 'refillLeite', label: 'LEITE REFILL', r: 28 },
+          { key: 'refillCafe', label: 'CAFÉ REFILL', r: 28 },
+          { key: 'bottleCafe', label: 'CAFÉ', r: 28 },
+          { key: 'bottleLeite', label: 'LEITE', r: 28 },
+          { key: 'bottlePinga', label: 'PINGA', r: 28 },
+          { key: 'cloth', label: 'CLOTH', r: 28 },
+          { key: 'sink', label: 'SINK', r: 44 }
+        ];
+        if (hasFoodUnlocked()) list.push({ key: 'plateStack', label: 'PLATES', r: 30 });
+        if (state.unlockedChapa) list.push({ key: 'chapa', label: 'CHAPA', r: 46 });
+        if (state.unlockedVitrine) list.push({ key: 'vitrine', label: 'VITRINE', r: 46 });
+        return list;
+      }
+
+      function computeLayout() {
+        const isPortrait = W <= 600 && H > W;
+        const isShort = H <= 520;
+        const marginX = isPortrait ? 10 : Math.max(14, Math.min(56, W * 0.04));
+        const counterW = Math.min(980, W - marginX * 2);
+
+        const n = state.numSeats || getNumSeats();
+        const cx = (W - counterW) * 0.5;
+
+        if (isPortrait) {
+          const counterH = Math.max(185, Math.min(250, H * 0.30));
+          const cy = Math.max(122, H * 0.19);
+          const seatXs = [];
+          for (let i = 0; i < n; i++) {
+            seatXs.push(cx + counterW * ((i + 0.5) / n));
+          }
+          const coasterY = cy + 54;
+          const row1Y = cy + counterH + 46;
+          const row2Y = row1Y + 76;
+          const row3Y = row2Y + 72;
+
+          layout = {
+            cx, cy, counterW, counterH,
+            seatXs, coasterY,
+            stackX: cx + 40,
+            stackY: cy + counterH - 36,
+            plateStackX: cx + 96,
+            plateStackY: cy + counterH - 36,
+            spawnX: cx + counterW * 0.5,
+            spawnY: cy + counterH - 38,
+            bottleCafeX: cx + counterW * 0.22,
+            bottleCafeY: row1Y,
+            bottleLeiteX: cx + counterW * 0.50,
+            bottleLeiteY: row1Y,
+            bottlePingaX: cx + counterW * 0.78,
+            bottlePingaY: row1Y,
+            cashierX: cx + counterW * 0.11,
+            cashierY: row2Y,
+            cashierW: 48,
+            cashierH: 50,
+            refillLeiteX: cx + counterW * 0.28,
+            refillLeiteY: row2Y,
+            refillCafeX: cx + counterW * 0.44,
+            refillCafeY: row2Y,
+            clothX: cx + counterW * 0.62,
+            clothY: row2Y,
+            sinkW: 78,
+            sinkH: 58,
+            sinkX: cx + counterW * 0.86,
+            sinkY: row2Y,
+            chapaX: cx + counterW * 0.28,
+            chapaY: row3Y,
+            chapaW: Math.min(130, counterW * 0.42),
+            chapaH: 58,
+            vitrineX: cx + counterW * 0.72,
+            vitrineY: row3Y,
+            vitrineW: Math.min(130, counterW * 0.42),
+            vitrineH: 58,
+            cutawayX: cx + counterW - 28,
+            cutawayY: cy + counterH - 42
+          };
+          applyCustomOffsets();
+          return;
+        }
+
+        const counterH = isShort
+          ? Math.max(132, Math.min(180, H * 0.44))
+          : Math.max(190, Math.min(270, H * 0.36));
+        const cy = isShort
+          ? Math.max(66, (H - counterH) * 0.44)
+          : (H - counterH) * 0.5 - 12;
+
+        const seatXs = [];
+        for (let i = 0; i < n; i++) {
+          seatXs.push(cx + counterW * ((i + 0.5) / n));
+        }
+
+        const coasterY = cy + (isShort ? 46 : 62);
+        const stationY = cy + counterH + (isShort ? 38 : 54);
+        const sScale = Math.min(1, counterW / 900);
+
+        const midX = cx + counterW * 0.5;
+        const bStep = Math.max(54, 62 * sScale);
+        const cw = Math.max(80, 100 * sScale);
+        const vw = Math.max(78, 96 * sScale);
+        const groupGap = Math.max(8, 10 * sScale);
+        const groupItems = [
+          { key: 'cafe', w: 54 },
+          { key: 'leite', w: 54 },
+          { key: 'pinga', w: 54 }
+        ];
+        if (state.unlockedChapa) groupItems.push({ key: 'chapa', w: cw });
+        if (state.unlockedVitrine) groupItems.push({ key: 'vitrine', w: vw });
+        const totalGroupW = groupItems.reduce((sum, item) => sum + item.w, 0) + groupGap * (groupItems.length - 1);
+        let gx = midX - totalGroupW * 0.5;
+        const groupPos = {};
+        for (const item of groupItems) {
+          groupPos[item.key] = gx + item.w * 0.5;
+          gx += item.w + groupGap;
+        }
+
+        layout = {
+          cx, cy, counterW, counterH,
+          seatXs, coasterY,
+          stackX: cx + 44 * sScale,
+          stackY: cy + counterH - (isShort ? 34 : 42),
+          plateStackX: cx + 100 * sScale,
+          plateStackY: cy + counterH - (isShort ? 34 : 42),
+          spawnX: cx + counterW * 0.5,
+          spawnY: cy + counterH - (isShort ? 34 : 44),
+          cashierX: cx + 34 * sScale,
+          cashierY: stationY,
+          cashierW: Math.max(46, 56 * sScale),
+          cashierH: isShort ? 50 : 62,
+          refillLeiteX: cx + 92 * sScale,
+          refillLeiteY: stationY,
+          refillCafeX: cx + 148 * sScale,
+          refillCafeY: stationY,
+          bottleCafeX: groupPos.cafe,
+          bottleCafeY: stationY,
+          bottleLeiteX: groupPos.leite,
+          bottleLeiteY: stationY,
+          bottlePingaX: groupPos.pinga,
+          bottlePingaY: stationY,
+          chapaX: groupPos.chapa ?? (midX + bStep * 2),
+          chapaY: stationY,
+          chapaW: cw,
+          chapaH: isShort ? 56 : 70,
+          vitrineX: groupPos.vitrine ?? (midX + bStep * 3.5),
+          vitrineY: stationY,
+          vitrineW: vw,
+          vitrineH: isShort ? 56 : 70,
+          clothX: cx + counterW - 144 * sScale,
+          clothY: stationY,
+          sinkW: Math.max(84, 112 * sScale),
+          sinkH: isShort ? 62 : 84,
+          sinkX: cx + counterW - 56 * sScale,
+          sinkY: stationY,
+          cutawayX: cx + counterW * 0.5 + 148 * sScale,
+          cutawayY: cy + counterH - (isShort ? 40 : 52)
+        };
+        applyCustomOffsets();
+      }
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth;
+        H = window.innerHeight;
+        canvas.width = Math.floor(W * dpr);
+        canvas.height = Math.floor(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        computeLayout();
+      }
+
+      window.addEventListener('resize', resize);
+      resize();
+
+      function formatTime(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+      }
+
+      function addParticles(x, y, color, count = 10, speed = 120) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = speed * (0.35 + Math.random() * 0.85);
+          state.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 2 + Math.random() * 3.5,
+            color,
+            life: 0.35 + Math.random() * 0.35,
+            maxLife: 0.7
+          });
+        }
+      }
+
+      function addFloatingText(x, y, text, color = COLORS.ink) {
+        state.floatingTexts.push({ x, y, text, color, life: 1.0, maxLife: 1.0 });
+      }
+
+      function popCashBadge() {
+        const el = document.getElementById('cash-badge');
+        if (!el) return;
+        el.classList.add('pop');
+        setTimeout(() => el.classList.remove('pop'), 160);
+      }
+
+      function createGlass(x, y, kind = 'cup', foodType = null, dirty = false) {
+        return {
+          kind,
+          foodType,
+          dirty,
+          dirtyAge: 0,
+          x, y,
+          vx: 0, vy: 0,
+          radius: kind === 'plate' ? 24 : 22,
+          cafe: 0, leite: 0, pinga: 0,
+          heat: kind === 'plate' ? FOOD_HEAT_SEC : COFFEE_HEAT_SEC,
+          cold: false,
+          spilled: false
+        };
+      }
+
+      function totalFill(g) {
+        return g.cafe + g.leite + g.pinga;
+      }
+
+      function getFreeCups() {
+        const activeCups = state.glasses.filter((g) => g.kind === 'cup').length;
+        const sinkCups = state.sinkQueue.filter((t) => t === 'cup').length;
+        return Math.max(0, state.glassesLeft - activeCups - sinkCups);
+      }
+
+      function getFreePlates() {
+        const activePlates = state.glasses.filter((g) => g.kind === 'plate').length;
+        const sinkPlates = state.sinkQueue.filter((t) => t === 'plate').length;
+        return Math.max(0, state.platesLeft - activePlates - sinkPlates);
+      }
+
+      function hasDirtyOnCoaster(seatIdx) {
+        const sx = layout.seatXs[seatIdx], cy = layout.coasterY;
+        const r = getCoasterRadius();
+        return state.glasses.some((g) => g.dirty && g.kind === 'cup' && Math.hypot(g.x - sx, g.y - cy) <= r * 0.9);
+      }
+
+      function pickCharacter() {
+        let pool = CHARACTERS;
+        if (state.copFearTimer > 0) pool = CHARACTERS.filter((c) => c.arch !== 'deadbeat');
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      function spawnOrder(preferredSeat = -1, forceChar = null) {
+        const openSeats = [];
+        for (let i = 0; i < state.numSeats; i++) {
+          if (!state.seats[i] && !hasDirtyOnCoaster(i) && !state.waitingAtSeat[i]) openSeats.push(i);
+        }
+        if (openSeats.length === 0) return;
+        const idx = preferredSeat >= 0 && openSeats.includes(preferredSeat)
+          ? preferredSeat
+          : openSeats[Math.floor(Math.random() * openSeats.length)];
+
+        const char = forceChar || pickCharacter();
+        let recipe = RECIPES[Math.floor(Math.random() * RECIPES.length)];
+        if (char.arch === 'joker' || char.arch === 'cachaceiro') recipe = RECIPES.find((r) => r.name === 'PINGA');
+
+        const availFoods = getAvailableFoods();
+        const comboChance = state.day === 1 ? 0.25 : 0.5;
+        let food = null;
+        if (char.arch !== 'joker' && char.arch !== 'cachaceiro' && availFoods.length > 0 && Math.random() < comboChance) {
+          food = availFoods[Math.floor(Math.random() * availFoods.length)];
+        }
+
+        const patMult = tune.mode === 'hardcore' ? 0.8 : (state.day === 1 ? 1.55 : 1.4);
+        const dayPatScale = Math.max(0.65, 1.45 - (state.day - 1) * 0.12);
+        const basePat = char.arch === 'cop' ? tune.patienceSec * 0.82 : tune.patienceSec;
+        const maxPat = basePat * patMult * dayPatScale;
+
+        state.seats[idx] = {
+          char, recipe,
+          drinkDone: false,
+          drinking: false,
+          drinkTimer: 0,
+          sipsLeft: 0,
+          drinkGlass: null,
+          food,
+          foodDone: !food,
+          patience: maxPat,
+          maxPatience: maxPat,
+          pingasLeft: (char.arch === 'joker' || char.arch === 'cachaceiro') ? 3 : (recipe.name === 'PINGA' ? 1 + Math.floor(Math.random() * 2) : 1),
+          drunkLevel: 0,
+          asleep: false,
+          disgusted: false,
+          freakCooldown: 0
+        };
+        if (char.arch === 'cop') sound.playRadio();
+      }
+
+      function spawnWaitingClient(seatIdx) {
+        if (state.waitingAtSeat[seatIdx] || state.seats[seatIdx]) return;
+        const pat = tune.patienceSec * (tune.mode === 'hardcore' ? 0.75 : 1.25);
+        state.waitingAtSeat[seatIdx] = { patience: pat, maxPatience: pat };
+      }
+
+      function getActivePourGlass() {
+        let best = null, bestDist = Infinity;
+        for (const g of state.glasses) {
+          if (g.kind === 'cup' && !g.dirty && isInsidePourRect(g.x, g.y)) {
+            const d = Math.hypot(g.x - state.pointer.x, g.y - state.pointer.y);
+            if (d < bestDist) { bestDist = d; best = g; }
+          }
+        }
+        return best;
+      }
+
+      function getCupAtPoint(x, y, pad = 16) {
+        for (let i = state.glasses.length - 1; i >= 0; i--) {
+          const g = state.glasses[i];
+          if (g.kind === 'cup' && !g.dirty && Math.hypot(x - g.x, y - g.y) <= g.radius + pad) {
+            return g;
+          }
+        }
+        return null;
+      }
+
+      function emptyActiveGlass() {
+        const g = getActivePourGlass();
+        if (!g) return;
+        g.cafe = 0; g.leite = 0; g.pinga = 0;
+        g.vx = 0; g.vy = 0;
+        g.heat = COFFEE_HEAT_SEC;
+        g.cold = false;
+        g.spilled = false;
+        sound.playClink();
+        addFloatingText(g.x, g.y - 26, 'EMPTIED', COLORS.blue);
+      }
+
+      function matchQuality(g, seat) {
+        const tot = totalFill(g);
+        if (tot < 0.25) return { ok: false, reason: 'TOO EMPTY' };
+        if (g.cold) return { ok: false, reason: 'COLD!' };
+        const err = Math.abs(g.cafe / tot - seat.recipe.cafe)
+          + Math.abs(g.leite / tot - seat.recipe.leite)
+          + Math.abs(g.pinga / tot - seat.recipe.pinga);
+        const maxErr = seat.char.arch === 'boss' ? 0.24 : 0.36;
+        if (err > maxErr) return { ok: false, reason: 'WRONG MIX' };
+        return { ok: true, perfect: err < 0.16 && !g.spilled };
+      }
+
+      function isClothActive() {
+        return state.holdingClothKey || state.holdingClothBtn || state.draggingCloth;
+      }
+
+      function updateBottleUI() {
+        if (state.deviceMode === 'pc' && (state.heldBottle || isClothActive())) {
+          canvas.style.cursor = 'none';
+        } else {
+          canvas.style.cursor = 'auto';
+        }
+        const swatch = document.getElementById('pour-action-swatch');
+        const label = document.getElementById('pour-action-label');
+        if (swatch && label) {
+          if (state.heldBottle) {
+            swatch.style.background = COLORS[state.heldBottle];
+            label.textContent = state.deviceMode === 'pc' ? tr('dropBtn') : tr('pourBtn');
+          } else {
+            swatch.style.background = '#d9d3c7';
+            label.textContent = tr('pickBtn');
+          }
+        }
+        const upgLabel = document.getElementById('upgrade-label');
+        const upgBtn = document.getElementById('btn-upgrade');
+        if (upgLabel && upgBtn) {
+          if (state.pourSlots >= 4) {
+            upgLabel.textContent = 'MAX';
+            upgBtn.style.opacity = '0.6';
+          } else {
+            upgLabel.textContent = `R$${UPGRADE_COSTS[state.pourSlots]}`;
+            upgBtn.style.opacity = '1';
+          }
+        }
+      }
+
+      function updateHUD() {
+        document.getElementById('hud-day').textContent = `${state.day}`;
+        const shiftDur = getShiftDuration();
+        document.getElementById('hud-time').textContent = !state.timerEnabled
+          ? 'FREE'
+          : (state.elapsed >= shiftDur ? 'CLOSED' : formatTime(shiftDur - state.elapsed));
+        document.getElementById('hud-score').textContent = `R$ ${state.score}`;
+        document.getElementById('hud-clients').textContent = `${state.served}/${getTargetClients()}`;
+        document.getElementById('hud-cups').textContent = `${state.glassesLeft}/${MAX_GLASSES}`;
+        const platesStat = document.getElementById('hud-plates-stat');
+        if (platesStat) platesStat.classList.toggle('hidden', !hasFoodUnlocked());
+        document.getElementById('hud-plates').textContent = `${state.platesLeft}/${MAX_PLATES}`;
+        document.getElementById('hud-walkouts').textContent = `${state.walkouts}/${getMaxWalkouts()}`;
+      }
+
+      function renderShop() {
+        const box = document.getElementById('shop-items');
+        if (!box) return;
+        box.innerHTML = '';
+        if (state.phase !== 'won') return;
+
+        const addItem = (title, desc, cost, bought, onBuy) => {
+          const row = document.createElement('div');
+          row.className = 'shop-row';
+          row.innerHTML = `<div class="shop-info"><span class="shop-title">${title}</span><span class="shop-desc">${desc}</span></div>`;
+          const btn = document.createElement('button');
+          btn.className = 'shop-buy';
+          btn.textContent = bought ? 'OWNED' : `R$ ${cost}`;
+          btn.disabled = bought || state.score < cost;
+          btn.addEventListener('click', () => {
+            if (bought || state.score < cost) return;
+            state.score -= cost;
+            onBuy();
+            sound.playCoin(true);
+            updateHUD();
+            updateBottleUI();
+            renderShop();
+          });
+          row.appendChild(btn);
+          box.appendChild(row);
+        };
+
+        addItem('Chapa Grill', 'Unlock Pão, Queijo Quente & Misto', UNLOCK_CHAPA_COST, state.unlockedChapa, () => { state.unlockedChapa = true; });
+        addItem('Vitrine Display', 'Unlock Coxinha & Quibe', UNLOCK_VITRINE_COST, state.unlockedVitrine, () => { state.unlockedVitrine = true; });
+        const slotCost = state.pourSlots < 4 ? UPGRADE_COSTS[state.pourSlots] : 0;
+        addItem(`Slingshot Space (${state.pourSlots}/4)`, 'Send cup & plate together', slotCost, state.pourSlots >= 4, () => { state.pourSlots += 1; });
+        const allowCost = state.seatAllowanceLevel < 3 ? ALLOWANCE_COSTS[state.seatAllowanceLevel + 1] : 0;
+        addItem(`Seat Allowance (${state.seatAllowanceLevel}/3)`, 'Bigger customer zone for cup + plate side by side', allowCost, state.seatAllowanceLevel >= 3, () => { state.seatAllowanceLevel += 1; });
+        addItem('Cockroach Poison', 'Auto-kills roaches that walk near the bait on the counter', POISON_COST, state.hasPoison, () => { state.hasPoison = true; });
+        addItem('Hire Cashier', 'Auto-collects cash from the counter to the register', CASHIER_HIRE_COST, state.hasCashier, () => { state.hasCashier = true; });
+        addItem('Hire Server', 'Auto-delivers ready plated food to matching customers', SERVER_HIRE_COST, state.hasServer, () => { state.hasServer = true; });
+      }
+
+      function endGame(won, msg) {
+        if (won && state.moneyDrops.length) {
+          const left = state.moneyDrops.reduce((a, m) => a + m.amount, 0);
+          state.score += left;
+          state.moneyDrops = [];
+          msg += ` (R$${left} left on the counter was collected.)`;
+        }
+        state.phase = won ? 'won' : 'lost';
+        state.pouringLiquid = null;
+        document.getElementById('overlay-title').textContent = won ? `Day ${state.day} Complete!` : 'Shift Over';
+        const msgEl = document.getElementById('overlay-msg');
+        document.getElementById('btn-overlay-restart').textContent = won ? `Start Day ${state.day + 1}` : `Retry Day ${state.day}`;
+        document.getElementById('overlay').classList.remove('hidden');
+
+        if (state.tallyInterval) clearInterval(state.tallyInterval);
+        if (won && state.score > state.dayStartScore) {
+          let shown = state.dayStartScore;
+          msgEl.textContent = `${msg} Earnings: R$ ${shown}`;
+          state.tallyInterval = setInterval(() => {
+            shown = Math.min(state.score, shown + Math.max(1, Math.ceil((state.score - state.dayStartScore) / 16)));
+            msgEl.textContent = `${msg} Earnings: R$ ${shown}`;
+            sound.playCoin(true);
+            if (shown >= state.score) { clearInterval(state.tallyInterval); renderShop(); }
+          }, 60);
+        } else {
+          msgEl.textContent = `${msg} Final earnings: R$ ${state.score}.`;
+          renderShop();
+        }
+      }
+
+      function resetGame(nextDay = false, retrySameDay = false) {
+        if (state.tallyInterval) clearInterval(state.tallyInterval);
+        if (nextDay) state.day += 1;
+        else if (retrySameDay) {
+          state.score = state.dayStartScore;
+        } else {
+          state.day = 1;
+          state.unlockedChapa = false;
+          state.unlockedVitrine = false;
+          state.seatAllowanceLevel = 0;
+          state.hasPoison = false;
+          state.hasCashier = false;
+          state.hasServer = false;
+          state.pourSlots = 1;
+          state.score = 0;
+          state.fiadoTabs = [];
+        }
+        state.layoutMode = false;
+        state.draggingStationKey = null;
+        state.cashierTimer = 0;
+        state.serverTimer = 0;
+        const layoutBtn = document.getElementById('btn-layout-toggle');
+        if (layoutBtn) { layoutBtn.textContent = 'Layout'; layoutBtn.classList.remove('active'); }
+        state.pendingFiado = null;
+        document.getElementById('fiado-modal')?.classList.add('hidden');
+        if (nextDay && state.fiadoTabs.length > 0) {
+          const remaining = [];
+          for (const tab of state.fiadoTabs) {
+            if (state.day >= tab.payDay) {
+              if (tab.willPay) {
+                state.score += tab.amount;
+                addFloatingText(W * 0.5, H * 0.22, `${tab.name} PAID FIADO +R$${tab.amount}!`, COLORS.ok);
+                sound.playCoin(true);
+              } else {
+                addFloatingText(W * 0.5, H * 0.22, `${tab.name} SKIPPED TAB...`, COLORS.danger);
+              }
+            } else {
+              remaining.push(tab);
+            }
+          }
+          state.fiadoTabs = remaining;
+        }
+        state.numSeats = getNumSeats();
+        computeLayout();
+        state.poisonPos = { x: layout.cx + layout.counterW - 72, y: layout.cy + layout.counterH * 0.52 };
+        state.phase = 'playing';
+        state.elapsed = 0;
+        state.dayStartScore = state.score;
+        state.served = 0;
+        state.glassesLeft = MAX_GLASSES;
+        state.platesLeft = MAX_PLATES;
+        state.walkouts = 0;
+        state.seats = Array(state.numSeats).fill(null);
+        state.waitingAtSeat = Array(state.numSeats).fill(null);
+        state.glasses = [];
+        state.moneyDrops = [];
+        state.draggingMoney = null;
+        state.heldBottle = null;
+        state.pouringLiquid = null;
+        state.spacePouring = false;
+        state.holdingClothKey = false;
+        state.holdingClothBtn = false;
+        state.draggingCloth = false;
+        state.supplies = { cafe: 1.0, leite: 1.0, pinga: 1.0 };
+        state.cafeBrewTimer = 0;
+        state.sinkQueue = [];
+        state.scrubProgress = 0;
+        state.scrubAccum = 0;
+        state.draggingFromStack = false;
+        state.draggingFromPlateStack = false;
+        state.draggingGlass = null;
+        state.draggingFood = false;
+        state.draggingVitrineFood = null;
+        state.dragMode = null;
+        state.puddles = [];
+        state.pest = null;
+        state.pests = [];
+        state.pestTimer = 10;
+        state.chapa = freshChapa();
+        state.particles = [];
+        state.floatingTexts = [];
+        state.nextOrderTimer = state.day === 1 ? 8.5 : 6.0;
+        state.shakeTime = 0;
+        state.copFearTimer = 0;
+        state.vitrine = { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX };
+        state.vitrineTimer = 0;
+        state.nextRushAt = tune.rushEverySec * 0.8;
+        state.flickTrail = [];
+        updateBottleUI();
+        spawnOrder(0, CHARACTERS[0]);
+        if (state.numSeats > 1 && state.day === 1) spawnOrder(1, CHARACTERS[CHARACTERS.length - 1]);
+        const pauseBtn = document.getElementById('btn-pause');
+        pauseBtn.textContent = 'Pause';
+        pauseBtn.classList.remove('active');
+        document.getElementById('overlay').classList.add('hidden');
+        updateHUD();
+      }
+
+      function getCanvasPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      function isInsideSink(x, y) {
+        return Math.abs(x - layout.sinkX) <= layout.sinkW * 0.5 && Math.abs(y - layout.sinkY) <= layout.sinkH * 0.5;
+      }
+
+      function isInsideCashier(x, y) {
+        return Math.abs(x - layout.cashierX) <= layout.cashierW * 0.5 + 10 && Math.abs(y - layout.cashierY) <= layout.cashierH * 0.5 + 10;
+      }
+
+      function isInsideVitrine(x, y) {
+        return state.unlockedVitrine && Math.abs(x - layout.vitrineX) <= layout.vitrineW * 0.5 && Math.abs(y - layout.vitrineY) <= layout.vitrineH * 0.5;
+      }
+
+      function vitrineFoodAt(x) {
+        return VITRINE_FOODS[x < layout.vitrineX ? 0 : 1];
+      }
+
+      function isInsideChapa(x, y) {
+        return state.unlockedChapa && Math.abs(x - layout.chapaX) <= layout.chapaW * 0.5 && Math.abs(y - layout.chapaY) <= layout.chapaH * 0.5;
+      }
+
+      function spawnStain(x, y, color, radius = 14) {
+        state.puddles.push({ x, y, r: radius, color, age: 0, hasFlies: false });
+        if (state.puddles.length > 26) state.puddles.shift();
+      }
+
+      function finishClientOrder(s, seat) {
+        const isFiado = seat.char.arch === 'deadbeat';
+        const isCachaceiro = seat.char.arch === 'cachaceiro';
+        const isJoker = seat.char.arch === 'joker';
+        const isRedFaceFinish = seat.recipe.name === 'PINGA' && seat.pingasLeft <= 1;
+        const passOutChance = isCachaceiro ? 0.2 : 0.45;
+        const willPassOut = isRedFaceFinish && (isJoker || isCachaceiro || seat.drunkLevel >= 2) && Math.random() < passOutChance;
+        let earn = 0;
+
+        if (isFiado) {
+          const tabAmount = 8 + (seat.food ? FOODS[seat.food].pay : 0);
+          state.pendingFiado = { seatIdx: s, name: seat.char.name, amount: tabAmount };
+          const fiadoMsg = document.getElementById('fiado-msg');
+          if (fiadoMsg) fiadoMsg.textContent = `${seat.char.name} wants to put R$ ${tabAmount} on a fiado tab. They might pay you back in a few days.`;
+          document.getElementById('fiado-modal')?.classList.remove('hidden');
+          state.served += 1;
+          state.seats[s] = null;
+          if (state.phase === 'playing') state.phase = 'paused';
+          return;
+        } else if (willPassOut) {
+          sound.playQuack();
+          addFloatingText(layout.seatXs[s], layout.coasterY - 26, 'PASSED OUT! (R$0)', COLORS.danger);
+        } else {
+          const dayBonus = Math.max(0, state.day - 1) * 2;
+          earn = 8 + dayBonus + (seat.food ? FOODS[seat.food].pay : 0);
+          if (seat.perfect) earn += tune.perfectTip;
+          if (seat.char.arch === 'cop') { earn *= 2; state.copFearTimer = 10; }
+          if (seat.char.arch === 'boss') earn += 6;
+          state.moneyDrops.push({
+            x: layout.seatXs[s] - 22,
+            y: layout.coasterY + 14,
+            amount: earn,
+            perfect: !!seat.perfect
+          });
+          sound.playClink();
+          addFloatingText(layout.seatXs[s], layout.coasterY - 26, `LEFT R$${earn}`, COLORS.ok);
+        }
+        state.served += 1;
+
+        if (Math.random() < tune.stainChance) {
+          spawnStain(
+            layout.seatXs[s] + (Math.random() - 0.5) * 44,
+            layout.coasterY + 18 + Math.random() * 18,
+            seat.recipe.name === 'PINGA' ? 'rgba(232,201,107,0.55)' : 'rgba(59,35,20,0.45)',
+            10 + Math.random() * 6
+          );
+        }
+
+        if (seat.recipe.name === 'PINGA') {
+          seat.drunkLevel += 1;
+          seat.pingasLeft -= 1;
+          if (seat.pingasLeft <= 0) {
+            if (willPassOut) {
+              seat.asleep = true;
+              addFloatingText(layout.seatXs[s], layout.cy - 30, 'ZZZ... SLAP!', COLORS.danger);
+              for (let k = 0; k < 4; k++) {
+                spawnStain(
+                  layout.seatXs[s] + (Math.random() - 0.5) * 90,
+                  layout.coasterY + 10 + Math.random() * 44,
+                  'rgba(232,201,107,0.62)',
+                  12 + Math.random() * 8
+                );
+              }
+            } else {
+              state.seats[s] = null;
+            }
+          } else {
+            seat.drinkDone = false;
+            seat.patience = seat.maxPatience;
+          }
+        } else {
+          state.seats[s] = null;
+        }
+
+        if (state.served >= getTargetClients() && !state.seats.some(Boolean)) {
+          endGame(true, `You served all ${getTargetClients()} clients!`);
+        }
+      }
+
+      function tryDeliverItem(item, seatIdx) {
+        if (item.dirty) return false;
+        const seat = state.seats[seatIdx];
+        if (!seat || seat.asleep) return false;
+
+        if (item.kind === 'plate') {
+          if (!item.foodType || seat.foodDone || seat.food !== item.foodType) {
+            addFloatingText(item.x, item.y - 24, seat.food ? `WANTS ${seat.food}!` : 'NO FOOD!', COLORS.danger);
+            return false;
+          }
+          if (item.cold && FOODS[item.foodType].station === 'chapa') {
+            addFloatingText(item.x, item.y - 24, 'COLD FOOD!', COLORS.blue);
+            return false;
+          }
+          seat.foodDone = true;
+          const arch = seat.char.arch;
+          const eatMap = {
+            cop:      { bites: 2, sec: 2.6 },
+            regular:  { bites: 3, sec: 2.8 },
+            boss:     { bites: 3, sec: 3.1 },
+            joker:    { bites: 3, sec: 2.9 },
+            deadbeat: { bites: 4, sec: 2.8 }
+          };
+          const ecfg = eatMap[arch] || eatMap.regular;
+          seat.eating = true;
+          seat.bitesLeft = ecfg.bites;
+          seat.eatTimer = ecfg.sec;
+          seat.eatDuration = ecfg.sec;
+          seat.foodGlass = item;
+          item.vx = 0; item.vy = 0;
+          sound.playClink();
+          addParticles(item.x, item.y, COLORS.ok, 10, 110);
+          addFloatingText(item.x, item.y - 24, 'EATING...', COLORS.gold);
+          if (!seat.drinkDone) {
+            seat.patience = Math.min(seat.maxPatience, seat.patience + seat.maxPatience * 0.35);
+            addFloatingText(layout.seatXs[seatIdx], layout.cy - 54, '+PATIENCE', COLORS.ok);
+          }
+          return true;
+        }
+
+        if (seat.drinkDone || hasDirtyOnCoaster(seatIdx)) return false;
+        const q = matchQuality(item, seat);
+        if (!q.ok) {
+          sound.playClink();
+          addFloatingText(item.x, item.y - 26, q.reason, COLORS.danger);
+          return false;
+        }
+
+        seat.drinkDone = true;
+        seat.perfect = !!q.perfect;
+        if (seat.food && !seat.foodDone) {
+          seat.patience = Math.min(seat.maxPatience, seat.patience + seat.maxPatience * 0.35);
+          addFloatingText(layout.seatXs[seatIdx], layout.cy - 54, '+PATIENCE', COLORS.ok);
+        }
+        const arch = seat.char.arch;
+        const sipMap = {
+          cop:        { sips: 2, sec: 2.0 },
+          regular:    { sips: 2, sec: 2.5 },
+          boss:       { sips: 3, sec: 2.4 },
+          joker:      { sips: 2, sec: 2.6 },
+          cachaceiro: { sips: 3, sec: 2.4 },
+          deadbeat:   { sips: 3, sec: 2.7 }
+        };
+        const cfg = sipMap[arch] || sipMap.regular;
+        const pingaExtra = seat.recipe.name === 'PINGA' ? 1.1 : 0;
+        seat.drinking = true;
+        seat.sipsLeft = cfg.sips;
+        seat.drinkTimer = cfg.sec + pingaExtra;
+        seat.drinkDuration = cfg.sec + pingaExtra;
+        seat.drinkGlass = item;
+        item.vx = 0; item.vy = 0;
+        sound.playClink();
+        addParticles(item.x, item.y, COLORS.ok, 10, 110);
+        addFloatingText(item.x, item.y - 24, 'SIPPING...', COLORS.gold);
+        return true;
+      }
+
+      function wipeAt(x, y) {
+        let wiped = false;
+        for (let i = state.puddles.length - 1; i >= 0; i--) {
+          const p = state.puddles[i];
+          if (Math.hypot(x - p.x, y - p.y) <= p.r + 22) {
+            state.puddles.splice(i, 1);
+            wiped = true;
+          }
+        }
+        if (wiped && state.wipeCooldown <= 0) {
+          sound.playWipe();
+          state.wipeCooldown = 0.08;
+        }
+      }
+
+      function releaseDrag(pos) {
+        state.draggingCloth = false;
+
+        if (state.draggingMoney) {
+          const m = state.draggingMoney;
+          state.draggingMoney = null;
+          if (isInsideCashier(pos.x, pos.y)) {
+            const idx = state.moneyDrops.indexOf(m);
+            if (idx >= 0) state.moneyDrops.splice(idx, 1);
+            state.score += m.amount;
+            sound.playCoin(m.amount >= 16);
+            popCashBadge();
+            addParticles(layout.cashierX, layout.cashierY, COLORS.gold, 10, 100);
+            addFloatingText(layout.cashierX, layout.cashierY - 36, `${m.perfect ? 'PERFECT ' : ''}+R$${m.amount}`, COLORS.gold);
+          } else {
+            m.x = Math.max(layout.cx + 20, Math.min(layout.cx + layout.counterW - 20, pos.x));
+            m.y = Math.max(layout.cy + 20, Math.min(layout.cy + layout.counterH - 20, pos.y));
+          }
+          return;
+        }
+
+        if (state.draggingFromStack) {
+          state.draggingFromStack = false;
+          if (isInsidePourRect(pos.x, pos.y) || (pos.y > layout.cy && pos.y < layout.cy + layout.counterH)) {
+            state.glasses.push(createGlass(pos.x, pos.y, 'cup'));
+            sound.playClink();
+          }
+          return;
+        }
+
+        if (state.draggingFromPlateStack) {
+          state.draggingFromPlateStack = false;
+          if (isInsideChapa(pos.x, pos.y) && state.chapa.hasBread && state.chapa.done && !state.chapa.burned) {
+            const foodType = state.chapa.hasHam ? 'MISTO' : (state.chapa.hasCheese ? 'QUEIJO' : 'PÃO');
+            state.chapa = freshChapa();
+            const p = createGlass(layout.spawnX, layout.spawnY, 'plate', foodType);
+            p.heat = FOOD_HEAT_SEC;
+            state.glasses.push(p);
+            sound.playClink();
+            addFloatingText(layout.spawnX, layout.spawnY - 28, `${foodType} PLATED!`, COLORS.ok);
+            return;
+          }
+          if (isInsidePourRect(pos.x, pos.y) || (pos.y > layout.cy && pos.y < layout.cy + layout.counterH)) {
+            state.glasses.push(createGlass(pos.x, pos.y, 'plate', null));
+            sound.playClink();
+          }
+          return;
+        }
+
+        if (state.draggingFood) {
+          state.draggingFood = false;
+          if (state.chapa.hasBread && state.chapa.done && !state.chapa.burned) {
+            const foodType = state.chapa.hasHam ? 'MISTO' : (state.chapa.hasCheese ? 'QUEIJO' : 'PÃO');
+            for (const g of state.glasses) {
+              if (g.kind === 'plate' && !g.dirty && !g.foodType && Math.hypot(pos.x - g.x, pos.y - g.y) <= 38) {
+                g.foodType = foodType;
+                g.heat = FOOD_HEAT_SEC;
+                g.cold = false;
+                state.chapa = freshChapa();
+                sound.playClink();
+                addFloatingText(g.x, g.y - 26, `${foodType} PLATED!`, COLORS.ok);
+                return;
+              }
+            }
+          }
+          return;
+        }
+
+        if (state.draggingVitrineFood) {
+          const food = state.draggingVitrineFood;
+          state.draggingVitrineFood = null;
+          for (const g of state.glasses) {
+            if (g.kind === 'plate' && !g.dirty && !g.foodType && Math.hypot(pos.x - g.x, pos.y - g.y) <= 38) {
+              if (state.vitrine[food] > 0) {
+                state.vitrine[food] -= 1;
+                g.foodType = food;
+                g.heat = FOOD_HEAT_SEC;
+                g.cold = false;
+                sound.playClink();
+                addFloatingText(g.x, g.y - 26, `${food} PLATED!`, COLORS.ok);
+              }
+              return;
+            }
+          }
+          return;
+        }
+
+        if (state.draggingGlass) {
+          const g = state.draggingGlass;
+          const mode = state.dragMode;
+          state.draggingGlass = null;
+          state.dragMode = null;
+
+          if (mode === 'move' || mode === 'flick') {
+            if (g.kind === 'cup' && !g.dirty && totalFill(g) < 0.02 && Math.hypot(pos.x - layout.stackX, pos.y - layout.stackY) <= 38) {
+              const idx = state.glasses.indexOf(g);
+              if (idx >= 0) state.glasses.splice(idx, 1);
+              sound.playClink();
+              addFloatingText(layout.stackX, layout.stackY - 26, 'STACKED!', COLORS.ok);
+              return;
+            }
+            if (hasFoodUnlocked() && g.kind === 'plate' && !g.dirty && !g.foodType && Math.hypot(pos.x - layout.plateStackX, pos.y - layout.plateStackY) <= 38) {
+              const idx = state.glasses.indexOf(g);
+              if (idx >= 0) state.glasses.splice(idx, 1);
+              sound.playClink();
+              addFloatingText(layout.plateStackX, layout.plateStackY - 26, 'STACKED!', COLORS.ok);
+              return;
+            }
+            if (isInsideSink(pos.x, pos.y)) {
+              const idx = state.glasses.indexOf(g);
+              if (idx >= 0) state.glasses.splice(idx, 1);
+              if (g.dirty || g.kind === 'cup') {
+                state.sinkQueue.push(g.kind);
+                addFloatingText(layout.sinkX, layout.sinkY - 38, 'SCRUB!', COLORS.blue);
+              } else {
+                addFloatingText(layout.sinkX, layout.sinkY - 38, 'STORED!', COLORS.ok);
+              }
+              sound.playClink();
+              for (let s = 0; s < state.numSeats; s++) {
+                if (state.waitingAtSeat[s] && !hasDirtyOnCoaster(s)) {
+                  state.waitingAtSeat[s] = null;
+                  spawnOrder(s);
+                }
+              }
+              return;
+            }
+            g.x = pos.x; g.y = pos.y;
+            g.vx = 0; g.vy = 0;
+            if (!g.dirty) {
+              for (let s = 0; s < state.numSeats; s++) {
+                if (Math.hypot(pos.x - layout.seatXs[s], pos.y - layout.coasterY) <= getCoasterRadius() + 10) {
+                  if (tryDeliverItem(g, s)) return;
+                }
+              }
+            }
+            if (tune.launchMode === 'flick' && state.flickTrail.length > 1 && performance.now() - state.flickTrail[state.flickTrail.length - 1].t < 80) {
+              const a = state.flickTrail[0], b = state.flickTrail[state.flickTrail.length - 1];
+              const dtMs = Math.max(16, b.t - a.t);
+              const vx = (b.x - a.x) / dtMs * 1000 * tune.flickScale;
+              const vy = (b.y - a.y) / dtMs * 1000 * tune.flickScale;
+              const spd = Math.hypot(vx, vy);
+              if (spd >= tune.flickMinSpeed * tune.flickScale) {
+                const k = Math.min(1, SLING_MAX_PULL * tune.launchMult / spd);
+                g.vx = vx * k; g.vy = vy * k;
+                sound.playSlide();
+              }
+            }
+            return;
+          }
+
+          if (state.dragStart && state.dragCurr) {
+            const dx = state.dragStart.x - state.dragCurr.x;
+            const dy = state.dragStart.y - state.dragCurr.y;
+            const pull = Math.hypot(dx, dy);
+            if (pull > 12) {
+              const clamped = Math.min(pull, SLING_MAX_PULL);
+              const scale = (clamped / pull) * tune.launchMult;
+              const lvx = dx * scale;
+              const lvy = dy * scale;
+              const group = state.glasses.filter((item) => item === g || (isInsidePourRect(item.x, item.y) && Math.hypot(item.vx, item.vy) < 16));
+              for (const item of group) {
+                item.vx = lvx;
+                item.vy = lvy;
+              }
+              sound.playSlide();
+            }
+          }
+          state.dragStart = null;
+          state.dragCurr = null;
+        }
+      }
+
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') {
+          state.isTouch = true;
+          state.activePointers.add(e.pointerId);
+          if (state.activePointers.size > 1) state.multiTouchActive = true;
+        } else {
+          state.isTouch = false;
+        }
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+        if (state.phase !== 'playing' && !state.layoutMode) return;
+        const pos = getCanvasPos(e);
+        const touchPad = e.pointerType === 'touch' ? 10 : 0;
+        state.pointer = pos;
+
+        if (state.layoutMode) {
+          for (const st of getStationList()) {
+            const sx = layout[st.key + 'X'];
+            const sy = layout[st.key + 'Y'];
+            if (Math.hypot(pos.x - sx, pos.y - sy) <= st.r + touchPad) {
+              state.draggingStationKey = st.key;
+              return;
+            }
+          }
+          return;
+        }
+
+        for (let i = state.moneyDrops.length - 1; i >= 0; i--) {
+          const m = state.moneyDrops[i];
+          if (Math.hypot(pos.x - m.x, pos.y - m.y) <= 22 + touchPad) {
+            state.draggingMoney = m;
+            return;
+          }
+        }
+
+        for (let i = state.pests.length - 1; i >= 0; i--) {
+          const p = state.pests[i];
+          if (Math.hypot(pos.x - p.x, pos.y - p.y) <= 24 + touchPad) {
+            spawnStain(p.x, p.y, 'rgba(65, 48, 30, 0.72)', 13);
+            state.pests.splice(i, 1);
+            state.pest = state.pests[0] || null;
+            state.score += 2;
+            popCashBadge();
+            sound.playSmack();
+            sound.playCoin(false);
+            addFloatingText(pos.x, pos.y - 16, 'SMACK! +R$2', COLORS.ok);
+            return;
+          }
+        }
+
+        for (let i = 0; i < state.numSeats; i++) {
+          const seat = state.seats[i];
+          if (!seat) continue;
+          const sx = layout.seatXs[i];
+          const fy = layout.cy - 40;
+          const hitFace = Math.hypot(pos.x - sx, pos.y - fy) <= 40 + touchPad;
+          const hitTag = Math.abs(pos.x - sx) <= 46 + touchPad && pos.y >= fy - 52 - touchPad && pos.y <= fy + 38 + touchPad;
+          if (hitFace || hitTag) {
+            if (seat.asleep) {
+              state.seats[i] = null;
+              state.score += 10;
+              popCashBadge();
+              sound.playSlap();
+              sound.playCoin(true);
+              addFloatingText(sx, fy - 20, 'SLAP! +R$10', COLORS.ok);
+              return;
+            }
+            if (seat.char.arch === 'deadbeat') {
+              state.seats[i] = null;
+              sound.playSlap();
+              sound.playGrunt();
+              addFloatingText(sx, fy - 20, 'SLAP! NO FIADO!', COLORS.gold);
+              return;
+            }
+            const isDrunk = seat.char.arch === 'joker' || seat.drunkLevel > 0;
+            state.seats[i] = null;
+            sound.playSlap();
+            sound.playGrunt();
+            if (isDrunk) {
+              addFloatingText(sx, fy - 20, 'SLAP! OUT!', COLORS.gold);
+            } else {
+              state.walkouts += 1;
+              addFloatingText(sx, fy - 20, 'SLAP! OOPS!', COLORS.danger);
+              if (state.walkouts >= getMaxWalkouts()) { endGame(false, 'Too many regulars walked out!'); return; }
+            }
+            return;
+          }
+        }
+
+        if (Math.hypot(pos.x - layout.refillCafeX, pos.y - layout.refillCafeY) <= 30 + touchPad) {
+          if (state.cafeBrewTimer > 0) return;
+          if (state.score < CAFE_REFILL_COST) {
+            addFloatingText(layout.refillCafeX, layout.refillCafeY - 28, `NEED R$${CAFE_REFILL_COST}`, COLORS.danger);
+            return;
+          }
+          state.score -= CAFE_REFILL_COST;
+          state.cafeBrewTimer = BREW_DURATION;
+          sound.playClink();
+          addFloatingText(layout.refillCafeX, layout.refillCafeY - 28, 'BREWING...', COLORS.gold);
+          return;
+        }
+
+        if (Math.hypot(pos.x - layout.refillLeiteX, pos.y - layout.refillLeiteY) <= 30 + touchPad) {
+          if (state.score < LEITE_REFILL_COST) {
+            addFloatingText(layout.refillLeiteX, layout.refillLeiteY - 28, `NEED R$${LEITE_REFILL_COST}`, COLORS.danger);
+            return;
+          }
+          state.score -= LEITE_REFILL_COST;
+          state.supplies.leite = 1.0;
+          sound.playClink();
+          addFloatingText(layout.refillLeiteX, layout.refillLeiteY - 28, `-R$${LEITE_REFILL_COST}`, COLORS.ok);
+          return;
+        }
+
+        if (isInsideVitrine(pos.x, pos.y)) {
+          const food = vitrineFoodAt(pos.x);
+          if (state.vitrine[food] <= 0) {
+            addFloatingText(layout.vitrineX, layout.vitrineY - 44, `NO ${food}`, COLORS.danger);
+          } else {
+            state.draggingVitrineFood = food;
+          }
+          return;
+        }
+
+        if (isInsideChapa(pos.x, pos.y)) {
+          if (!state.chapa.hasBread) {
+            state.chapa = { hasBread: true, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false };
+            sound.playClink();
+            return;
+          }
+          if (state.chapa.burned) {
+            state.chapa = freshChapa();
+            sound.playSmack();
+            addFloatingText(layout.chapaX, layout.chapaY - 30, 'TRASHED!', COLORS.danger);
+            return;
+          }
+          if (state.chapa.done) {
+            state.draggingFood = true;
+            return;
+          }
+          if (!state.chapa.hasCheese) {
+            state.chapa.hasCheese = true;
+            sound.playClink();
+            addFloatingText(layout.chapaX, layout.chapaY - 30, '+CHEESE (QUEIJO)', COLORS.gold);
+            return;
+          }
+          if (!state.chapa.hasHam) {
+            state.chapa.hasHam = true;
+            sound.playClink();
+            addFloatingText(layout.chapaX, layout.chapaY - 30, '+HAM (MISTO)', COLORS.gold);
+            return;
+          }
+        }
+
+        if (Math.hypot(pos.x - layout.clothX, pos.y - layout.clothY) <= 28 + touchPad) {
+          state.draggingCloth = true;
+          updateBottleUI();
+          return;
+        }
+
+        const vessels = [
+          { key: 'cafe', x: layout.bottleCafeX, y: layout.bottleCafeY },
+          { key: 'leite', x: layout.bottleLeiteX, y: layout.bottleLeiteY },
+          { key: 'pinga', x: layout.bottlePingaX, y: layout.bottlePingaY }
+        ];
+        for (const v of vessels) {
+          if (Math.hypot(pos.x - v.x, pos.y - v.y) <= 28 + touchPad) {
+            if (state.deviceMode === 'pc') {
+              state.heldBottle = state.heldBottle === v.key ? null : v.key;
+              state.pouringLiquid = null;
+            } else {
+              state.heldBottle = v.key;
+              state.pouringLiquid = v.key;
+            }
+            updateBottleUI();
+            return;
+          }
+        }
+
+        if (state.deviceMode === 'pc' && e.button === 0 && state.heldBottle && !isClothActive()) {
+          const cupUnderCursor = getCupAtPoint(pos.x, pos.y, 18);
+          if (cupUnderCursor) {
+            state.pouringLiquid = state.heldBottle;
+            return;
+          }
+        }
+
+        if (state.deviceMode === 'pc' && e.button === 2 && state.heldBottle) {
+          state.heldBottle = null;
+          state.pouringLiquid = null;
+          updateBottleUI();
+          return;
+        }
+
+        if (isInsideSink(pos.x, pos.y) && state.sinkQueue.length > 0) {
+          state.scrubLastX = pos.x;
+          return;
+        }
+
+        for (let i = state.glasses.length - 1; i >= 0; i--) {
+          const g = state.glasses[i];
+          if (Math.hypot(g.vx, g.vy) < 16 && Math.hypot(pos.x - g.x, pos.y - g.y) <= g.radius + 10 + touchPad) {
+            const ownerIdx = state.seats.findIndex((s) => s && ((s.eating && s.foodGlass === g) || (s.drinking && s.drinkGlass === g)));
+            if (ownerIdx !== -1) {
+              const owner = state.seats[ownerIdx];
+              owner.complainTimer = 0.55;
+              sound.playGrunt();
+              addFloatingText(layout.seatXs[ownerIdx], layout.cy - 68, 'HEY! NOT DONE!', COLORS.danger);
+              return;
+            }
+            state.draggingGlass = g;
+            state.dragMode = (e.button === 2 || g.dirty || !isInsidePourRect(g.x, g.y)) ? 'move'
+              : (tune.launchMode === 'flick' ? 'flick' : 'slingshot');
+            state.flickTrail = [];
+            state.dragStart = { x: g.x, y: g.y };
+            state.dragCurr = { x: pos.x, y: pos.y };
+            return;
+          }
+        }
+
+        if (getFreeCups() > 0 && Math.hypot(pos.x - layout.stackX, pos.y - layout.stackY) <= 30 + touchPad) {
+          state.draggingFromStack = true;
+          return;
+        }
+
+        if (hasFoodUnlocked() && getFreePlates() > 0 && Math.hypot(pos.x - layout.plateStackX, pos.y - layout.plateStackY) <= 30 + touchPad) {
+          state.draggingFromPlateStack = true;
+          return;
+        }
+
+        if (isClothActive()) {
+          wipeAt(pos.x, pos.y);
+          return;
+        }
+        if (state.deviceMode === 'mobile' && state.heldBottle) {
+          state.pouringLiquid = state.heldBottle;
+        }
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (e.pointerType === 'touch') state.isTouch = true;
+        const pos = getCanvasPos(e);
+        state.pointer = pos;
+
+        if (state.layoutMode && state.draggingStationKey) {
+          const k = state.draggingStationKey;
+          layout[k + 'X'] = Math.max(36, Math.min(W - 36, pos.x));
+          layout[k + 'Y'] = Math.max(70, Math.min(H - 56, pos.y));
+          state.customOffsets[k] = { rx: layout[k + 'X'] / W, ry: layout[k + 'Y'] / H };
+          return;
+        }
+
+        if (isClothActive()) {
+          wipeAt(pos.x, pos.y);
+          return;
+        }
+
+        if (state.scrubLastX !== null && state.sinkQueue.length > 0 && isInsideSink(pos.x, pos.y)) {
+          const dx = Math.abs(pos.x - state.scrubLastX);
+          state.scrubLastX = pos.x;
+          state.scrubAccum += dx;
+          if (state.scrubAccum >= 26) {
+            state.scrubAccum = 0;
+            state.scrubProgress += 1;
+            addParticles(pos.x, pos.y, '#ffffff', 5, 65);
+            sound.playSlide();
+            if (state.scrubProgress >= SCRUBS_TO_CLEAN) {
+              state.scrubProgress = 0;
+              state.sinkQueue.shift();
+              sound.playClink();
+              addFloatingText(layout.sinkX, layout.sinkY - 36, 'CLEAN +1!', COLORS.ok);
+            }
+          }
+          return;
+        }
+
+        if (state.draggingGlass) {
+          state.dragCurr = { x: pos.x, y: pos.y };
+          if (state.dragMode === 'slingshot' && state.dragStart && (pos.y - state.dragStart.y) < -14) {
+            state.dragMode = 'move';
+          }
+          const now = performance.now();
+          state.flickTrail.push({ x: pos.x, y: pos.y, t: now });
+          while (state.flickTrail.length > 1 && now - state.flickTrail[0].t > 100) state.flickTrail.shift();
+        }
+      });
+
+      const endPointer = (e) => {
+        if (e.pointerType === 'touch') {
+          state.activePointers.delete(e.pointerId);
+          if (state.activePointers.size === 0) state.multiTouchActive = false;
+        }
+        const pos = getCanvasPos(e);
+        state.pouringLiquid = null;
+        state.scrubLastX = null;
+        if (state.layoutMode && state.draggingStationKey) {
+          state.draggingStationKey = null;
+          return;
+        }
+        if (e.pointerType === 'touch' && !e.isPrimary) return;
+        if (state.phase === 'playing') releaseDrag(pos);
+        else { state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; }
+        updateBottleUI();
+      };
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') {
+          e.preventDefault();
+          if (state.deviceMode === 'pc') {
+            if (state.heldBottle) {
+              state.heldBottle = null;
+              state.pouringLiquid = null;
+              state.spacePouring = false;
+              updateBottleUI();
+            }
+          } else {
+            state.spacePouring = true;
+          }
+        }
+        else if (e.key === '1') { state.heldBottle = state.heldBottle === 'cafe' ? null : 'cafe'; updateBottleUI(); }
+        else if (e.key === '2') { state.heldBottle = state.heldBottle === 'leite' ? null : 'leite'; updateBottleUI(); }
+        else if (e.key === '3') { state.heldBottle = state.heldBottle === 'pinga' ? null : 'pinga'; updateBottleUI(); }
+        else if (e.key === 'c' || e.key === 'C') { state.holdingClothKey = true; updateBottleUI(); }
+        else if (e.key === 'd' || e.key === 'D') emptyActiveGlass();
+        else if (e.key === 'Escape') { state.heldBottle = null; state.pouringLiquid = null; updateBottleUI(); }
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'Space') state.spacePouring = false;
+        if (e.key === 'c' || e.key === 'C') { state.holdingClothKey = false; updateBottleUI(); }
+      });
+
+      const deviceToggle = document.getElementById('btn-device-toggle');
+      deviceToggle.addEventListener('click', () => {
+        state.deviceMode = state.deviceMode === 'pc' ? 'mobile' : 'pc';
+        state.pouringLiquid = null;
+        deviceToggle.textContent = state.deviceMode === 'pc' ? 'PC Mode' : 'Mobile Mode';
+        deviceToggle.className = state.deviceMode;
+        updateBottleUI();
+        addFloatingText(
+          layout.cx + layout.counterW * 0.5,
+          layout.cy + 24,
+          state.deviceMode === 'pc' ? 'PC MODE: Space drops bottle' : 'MOBILE MODE: Tap & hold bottle',
+          state.deviceMode === 'pc' ? COLORS.blue : COLORS.gold
+        );
+      });
+
+      if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) {
+        state.deviceMode = 'mobile';
+        deviceToggle.textContent = 'Mobile Mode';
+        deviceToggle.className = 'mobile';
+      }
+
+      const menuModal = document.getElementById('menu-modal');
+      function renderMenuPopup() {
+        const foodSec = document.getElementById('menu-food-section');
+        if (!foodSec) return;
+        let html = '';
+        if (state.unlockedChapa) {
+          html += `<div class="menu-section-title">Sandwiches (Chapa Grill)</div><div class="menu-grid">
+            <div class="menu-card-row"><div class="menu-item"><span>PÃO</span><span>R$8</span></div><span class="menu-sub">Bread only (cook & plate)</span></div>
+            <div class="menu-card-row"><div class="menu-item"><span>QUEIJO</span><span>R$10</span></div><span class="menu-sub">Bread + Cheese</span></div>
+            <div class="menu-card-row"><div class="menu-item"><span>MISTO</span><span>R$12</span></div><span class="menu-sub">Bread + Cheese + Ham</span></div>
+          </div>`;
+        } else {
+          html += `<div class="menu-section-title">Sandwiches (Chapa Grill — Locked)</div><p style="margin:0 0 8px;font-size:11px;color:#6b5d4d;text-align:left;">Unlock the Chapa Grill in the shop to make Pão, Queijo Quente & Misto.</p>`;
+        }
+        if (state.unlockedVitrine) {
+          html += `<div class="menu-section-title">Snacks (Vitrine Display)</div><div class="menu-grid">
+            <div class="menu-card-row"><div class="menu-item"><span>COXINHA</span><span>R$10</span></div><span class="menu-sub">Drag onto an empty plate</span></div>
+            <div class="menu-card-row"><div class="menu-item"><span>QUIBE</span><span>R$10</span></div><span class="menu-sub">Drag onto an empty plate</span></div>
+          </div>`;
+        }
+        foodSec.innerHTML = html;
+      }
+      document.getElementById('btn-menu-toggle').addEventListener('click', () => {
+        renderMenuPopup();
+        menuModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-menu-close').addEventListener('click', () => {
+        menuModal.classList.add('hidden');
+      });
+
+      function applyLanguage(lang) {
+        if (!I18N[lang]) return;
+        state.lang = lang;
+        const t = I18N[lang];
+        document.getElementById('start-desc').textContent = t.startDesc;
+        document.getElementById('btn-start').textContent = t.startBtn;
+        document.getElementById('btn-tutorial').textContent = t.tutorialBtn;
+        const cashLabels = document.querySelectorAll('#cash-badge .cash-label');
+        if (cashLabels[0]) cashLabels[0].textContent = t.cashLabel;
+        const dtLabels = document.querySelectorAll('#top-left-datetime .cash-label');
+        if (dtLabels[0]) dtLabels[0].textContent = t.dayLabel;
+        if (dtLabels[1]) dtLabels[1].textContent = t.clockLabel;
+        const hudLabels = document.querySelectorAll('#hud .hud-label');
+        if (hudLabels[0]) hudLabels[0].textContent = t.servedLabel;
+        if (hudLabels[1]) hudLabels[1].textContent = t.cupsLabel;
+        if (hudLabels[2]) hudLabels[2].textContent = t.platesLabel;
+        if (hudLabels[3]) hudLabels[3].textContent = t.walkoutLabel;
+        document.getElementById('btn-menu-toggle').textContent = t.menuBtn;
+        document.getElementById('btn-layout-toggle').textContent = state.layoutMode ? t.doneBtn : t.layoutBtn;
+        document.getElementById('btn-pause').textContent = state.phase === 'paused' ? t.resumeBtn : t.pauseBtn;
+        document.getElementById('btn-restart').textContent = t.restartBtn;
+        document.getElementById('btn-menu-close').textContent = t.closeBtn;
+        document.getElementById('btn-tut-prev').textContent = t.prevBtn;
+        document.getElementById('btn-tut-next').textContent = t.nextBtn;
+        document.getElementById('btn-tut-close').textContent = t.closeBtn;
+        const clothName = document.querySelector('#btn-cloth .btn-name');
+        if (clothName) clothName.textContent = t.clothBtn;
+        const dumpName = document.querySelector('#btn-dump .btn-name');
+        if (dumpName) dumpName.textContent = t.emptyBtn;
+        const devBtn = document.getElementById('btn-device-toggle');
+        if (devBtn) devBtn.textContent = state.deviceMode === 'pc' ? t.pcMode : t.mobileMode;
+        const tuneBtn = document.getElementById('btn-tune-toggle');
+        if (tuneBtn) tuneBtn.textContent = t.devMenu;
+        const fiadoYes = document.getElementById('btn-fiado-yes');
+        if (fiadoYes) fiadoYes.textContent = t.fiadoYes;
+        const fiadoNo = document.getElementById('btn-fiado-no');
+        if (fiadoNo) fiadoNo.textContent = t.fiadoNo;
+        document.querySelectorAll('#lang-row .lang-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.lang === lang);
+        });
+        updateBottleUI();
+        renderTutorialStep();
+      }
+
+      const tutorialModal = document.getElementById('tutorial-modal');
+      function renderTutorialStep() {
+        const steps = I18N[state.lang].tutSteps;
+        const s = steps[state.tutStep] || steps[0];
+        document.getElementById('tut-badge').textContent = `${state.tutStep + 1} / ${steps.length}`;
+        document.getElementById('tut-title').textContent = s.title;
+        document.getElementById('tut-body').textContent = s.body;
+        document.getElementById('btn-tut-prev').disabled = state.tutStep <= 0;
+        document.getElementById('btn-tut-next').textContent = state.tutStep >= steps.length - 1
+          ? I18N[state.lang].doneBtn
+          : I18N[state.lang].nextBtn;
+      }
+
+      document.querySelectorAll('#lang-row .lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+      });
+      document.getElementById('btn-tutorial').addEventListener('click', () => {
+        state.tutStep = 0;
+        renderTutorialStep();
+        tutorialModal.classList.remove('hidden');
+      });
+      document.getElementById('btn-tut-prev').addEventListener('click', () => {
+        if (state.tutStep > 0) { state.tutStep -= 1; renderTutorialStep(); }
+      });
+      document.getElementById('btn-tut-next').addEventListener('click', () => {
+        const steps = I18N[state.lang].tutSteps;
+        if (state.tutStep < steps.length - 1) { state.tutStep += 1; renderTutorialStep(); }
+        else tutorialModal.classList.add('hidden');
+      });
+      document.getElementById('btn-tut-close').addEventListener('click', () => {
+        tutorialModal.classList.add('hidden');
+      });
+      tutorialModal.addEventListener('click', (e) => {
+        if (e.target === tutorialModal) tutorialModal.classList.add('hidden');
+      });
+      menuModal.addEventListener('click', (e) => {
+        if (e.target === menuModal) menuModal.classList.add('hidden');
+      });
+
+      const fiadoModal = document.getElementById('fiado-modal');
+      document.getElementById('btn-fiado-yes').addEventListener('click', () => {
+        const pf = state.pendingFiado;
+        if (pf) {
+          state.fiadoTabs.push({
+            name: pf.name,
+            amount: pf.amount,
+            payDay: state.day + 1 + Math.floor(Math.random() * 2),
+            willPay: Math.random() < 0.65
+          });
+          addFloatingText(layout.seatXs[pf.seatIdx] || W * 0.5, layout.coasterY - 26, `FIADO R$${pf.amount}`, COLORS.gold);
+        }
+        state.pendingFiado = null;
+        fiadoModal.classList.add('hidden');
+        if (state.phase === 'paused') state.phase = 'playing';
+        if (state.served >= getTargetClients() && !state.seats.some(Boolean)) {
+          endGame(true, `You served all ${getTargetClients()} clients!`);
+        }
+      });
+      document.getElementById('btn-fiado-no').addEventListener('click', () => {
+        const pf = state.pendingFiado;
+        if (pf) {
+          sound.playGrunt();
+          addFloatingText(layout.seatXs[pf.seatIdx] || W * 0.5, layout.coasterY - 26, 'NO FIADO!', COLORS.danger);
+        }
+        state.pendingFiado = null;
+        fiadoModal.classList.add('hidden');
+        if (state.phase === 'paused') state.phase = 'playing';
+        if (state.served >= getTargetClients() && !state.seats.some(Boolean)) {
+          endGame(true, `You served all ${getTargetClients()} clients!`);
+        }
+      });
+      const pourActionBtn = document.getElementById('btn-pour-action');
+      pourActionBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        if (state.deviceMode === 'pc' && state.heldBottle) {
+          state.heldBottle = null;
+          state.pouringLiquid = null;
+          state.spacePouring = false;
+          updateBottleUI();
+        } else {
+          state.spacePouring = true;
+          pourActionBtn.classList.add('pressed');
+        }
+      });
+      window.addEventListener('pointerup', () => { state.spacePouring = false; pourActionBtn.classList.remove('pressed'); });
+
+      document.getElementById('btn-dump').addEventListener('click', emptyActiveGlass);
+
+      document.getElementById('btn-layout-toggle').addEventListener('click', (e) => {
+        if (state.phase === 'menu' || state.phase === 'won' || state.phase === 'lost') return;
+        state.layoutMode = !state.layoutMode;
+        state.draggingStationKey = null;
+        if (state.layoutMode) {
+          state.phase = 'paused';
+          e.target.textContent = 'Done';
+          e.target.classList.add('active');
+          addFloatingText(W * 0.5, 92, 'DRAG ANY STATION BLOCK', COLORS.blue);
+        } else {
+          state.phase = 'playing';
+          e.target.textContent = 'Layout';
+          e.target.classList.remove('active');
+          const pauseBtn = document.getElementById('btn-pause');
+          pauseBtn.textContent = 'Pause';
+          pauseBtn.classList.remove('active');
+        }
+      });
+
+      document.getElementById('btn-pause').addEventListener('click', (e) => {
+        if (state.layoutMode) return;
+        if (state.phase === 'playing') { state.phase = 'paused'; e.target.textContent = 'Resume'; e.target.classList.add('active'); }
+        else if (state.phase === 'paused') { state.phase = 'playing'; e.target.textContent = 'Pause'; e.target.classList.remove('active'); }
+      });
+
+      document.getElementById('btn-restart').addEventListener('click', () => resetGame(false));
+      document.getElementById('btn-overlay-restart').addEventListener('click', () => resetGame(state.phase === 'won', state.phase === 'lost'));
+
+      document.getElementById('btn-tune-toggle').addEventListener('click', () => {
+        document.getElementById('tune-panel').classList.toggle('open');
+      });
+
+      const modeToggle = document.getElementById('btn-toggle-mode');
+      modeToggle.addEventListener('click', () => {
+        if (tune.mode === 'leisure') {
+          tune.mode = 'hardcore';
+          modeToggle.textContent = 'Mode: HARDCORE';
+          modeToggle.className = 'hardcore';
+          tune.seatAssist = 0.15;
+        } else {
+          tune.mode = 'leisure';
+          modeToggle.textContent = 'Mode: LEISURE';
+          modeToggle.className = 'on';
+          tune.seatAssist = 0.45;
+        }
+        document.getElementById('rng-assist').value = tune.seatAssist;
+        document.getElementById('val-assist').textContent = tune.seatAssist.toFixed(2);
+      });
+
+      const timerToggle = document.getElementById('btn-toggle-timer');
+      timerToggle.addEventListener('click', () => {
+        state.timerEnabled = !state.timerEnabled;
+        timerToggle.textContent = `Timer: ${state.timerEnabled ? 'ON' : 'OFF'}`;
+        timerToggle.classList.toggle('on', state.timerEnabled);
+      });
+
+      const soundToggle = document.getElementById('btn-toggle-sound');
+      soundToggle.addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        soundToggle.textContent = `Sound: ${sound.enabled ? 'ON' : 'OFF'}`;
+        soundToggle.classList.toggle('on', sound.enabled);
+      });
+
+      const bgmToggle = document.getElementById('btn-toggle-bgm');
+      bgmToggle.addEventListener('click', () => {
+        sound.bgmEnabled = !sound.bgmEnabled;
+        bgmToggle.textContent = `BGM: ${sound.bgmEnabled ? 'ON' : 'OFF'}`;
+        bgmToggle.classList.toggle('on', sound.bgmEnabled);
+      });
+
+      const pestsToggle = document.getElementById('btn-toggle-pests');
+      pestsToggle.addEventListener('click', () => {
+        tune.pestsEnabled = !tune.pestsEnabled;
+        pestsToggle.textContent = `Pests: ${tune.pestsEnabled ? 'ON' : 'OFF'}`;
+        pestsToggle.classList.toggle('on', tune.pestsEnabled);
+      });
+
+      const bindRange = (id, valId, key) => {
+        const el = document.getElementById(id);
+        const vEl = document.getElementById(valId);
+        if (!el || !vEl) return;
+        el.addEventListener('input', () => { tune[key] = parseFloat(el.value); vEl.textContent = el.value; });
+      };
+      bindRange('rng-assist', 'val-assist', 'seatAssist');
+      bindRange('rng-friction', 'val-friction', 'friction');
+      bindRange('rng-launch', 'val-launch', 'launchMult');
+      bindRange('rng-radius', 'val-radius', 'coasterRadius');
+      bindRange('rng-pour', 'val-pour', 'pourSpeed');
+      bindRange('rng-patience', 'val-patience', 'patienceSec');
+      bindRange('rng-stain', 'val-stain', 'stainDrag');
+      bindRange('rng-rush', 'val-rush', 'rushEverySec');
+      bindRange('rng-tip', 'val-tip', 'perfectTip');
+      const launchToggle = document.getElementById('btn-toggle-launch');
+      launchToggle.addEventListener('click', () => {
+        tune.launchMode = tune.launchMode === 'pull' ? 'flick' : 'pull';
+        launchToggle.textContent = `Launch: ${tune.launchMode.toUpperCase()}`;
+        launchToggle.classList.toggle('on', tune.launchMode === 'flick');
+      });
+
+      function advanceDayAndUnlockAll() {
+        state.unlockedChapa = true;
+        state.unlockedVitrine = true;
+        state.pourSlots = 4;
+        state.seatAllowanceLevel = 3;
+        state.hasPoison = true;
+        state.hasCashier = true;
+        state.hasServer = true;
+        resetGame(true, false);
+        addFloatingText(W * 0.5, H * 0.25, `DAY ${state.day}: ALL UNLOCKED!`, COLORS.gold);
+      }
+
+      document.getElementById('btn-dev-advance-day').addEventListener('click', advanceDayAndUnlockAll);
+
+      function update(dt) {
+        if (state.phase !== 'playing') return;
+        if (state.timerEnabled) state.elapsed += dt;
+        if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
+        if (state.glugCooldown > 0) state.glugCooldown -= dt;
+        if (state.wipeCooldown > 0) state.wipeCooldown -= dt;
+        if (state.copFearTimer > 0) state.copFearTimer -= dt;
+
+        // Staff Automation: Hired Cashier auto-collects cash from counter
+        if (state.hasCashier && state.moneyDrops.length > 0) {
+          state.cashierTimer += dt;
+          if (state.cashierTimer >= 1.8) {
+            state.cashierTimer = 0;
+            const m = state.moneyDrops.shift();
+            if (m) {
+              state.score += m.amount;
+              sound.playCoin(m.amount >= 16);
+              popCashBadge();
+              addParticles(layout.cashierX, layout.cashierY, COLORS.gold, 8, 90);
+              addFloatingText(layout.cashierX, layout.cashierY - 36, `CASHIER +R$${m.amount}`, COLORS.ok);
+            }
+          }
+        } else {
+          state.cashierTimer = 0;
+        }
+
+        // Staff Automation: Hired Server auto-delivers ready plated food
+        if (state.hasServer) {
+          state.serverTimer += dt;
+          if (state.serverTimer >= 2.2) {
+            state.serverTimer = 0;
+            for (const g of state.glasses) {
+              if (g.kind === 'plate' && !g.dirty && g.foodType && Math.hypot(g.vx, g.vy) < 16) {
+                const sIdx = state.seats.findIndex((s) => s && !s.asleep && !s.foodDone && s.food === g.foodType);
+                if (sIdx !== -1) {
+                  g.x = layout.seatXs[sIdx];
+                  g.y = layout.coasterY;
+                  tryDeliverItem(g, sIdx);
+                  addFloatingText(g.x, g.y - 42, 'SERVER!', COLORS.blue);
+                  break;
+                }
+              }
+            }
+          }
+        } else {
+          state.serverTimer = 0;
+        }
+
+        if (state.unlockedVitrine && VITRINE_FOODS.some((f) => state.vitrine[f] < VITRINE_MAX)) {
+          state.vitrineTimer += dt;
+          if (state.vitrineTimer >= VITRINE_RESTOCK_SEC) {
+            state.vitrineTimer = 0;
+            const f = VITRINE_FOODS.find((k) => state.vitrine[k] < VITRINE_MAX);
+            state.vitrine[f] += 1;
+          }
+        } else {
+          state.vitrineTimer = 0;
+        }
+
+        if (state.cafeBrewTimer > 0) {
+          state.cafeBrewTimer = Math.max(0, state.cafeBrewTimer - dt);
+          if (state.cafeBrewTimer === 0) {
+            state.supplies.cafe = 1.0;
+            sound.playCoin(true);
+            addFloatingText(layout.refillCafeX, layout.refillCafeY - 28, 'FRESH CAFÉ!', COLORS.ok);
+          }
+        }
+
+        if (state.chapa.hasBread && !state.chapa.burned) {
+          state.chapa.cookTimer += dt;
+          if (!state.chapa.done && state.chapa.cookTimer >= COOK_READY_SEC) {
+            state.chapa.done = true;
+            if (!state.chapa.readyDinged) {
+              state.chapa.readyDinged = true;
+              sound.playChapaReady();
+              addFloatingText(layout.chapaX, layout.chapaY - 34, 'READY! PLATE IT', COLORS.ok);
+            }
+          }
+          if (state.chapa.cookTimer >= COOK_BURN_SEC) {
+            state.chapa.burned = true;
+            addFloatingText(layout.chapaX, layout.chapaY - 34, 'BURNED!', COLORS.danger);
+          }
+        }
+
+        const activePourKey = state.pouringLiquid || (state.spacePouring ? state.heldBottle : null);
+        const pourGlass = (state.deviceMode === 'pc' && state.pouringLiquid)
+          ? getCupAtPoint(state.pointer.x, state.pointer.y, 18)
+          : getActivePourGlass();
+
+        if (activePourKey && pourGlass) {
+          const isPinga = activePourKey === 'pinga';
+          if (isPinga || state.supplies[activePourKey] > 0) {
+            const amt = tune.pourSpeed * dt;
+            pourGlass[activePourKey] += amt;
+            if (!isPinga) state.supplies[activePourKey] = Math.max(0, state.supplies[activePourKey] - amt * 0.22);
+            if (activePourKey === 'cafe') { pourGlass.heat = COFFEE_HEAT_SEC; pourGlass.cold = false; }
+            if (totalFill(pourGlass) > 1.04) {
+              pourGlass.spilled = true;
+              const excess = totalFill(pourGlass) - 1.04;
+              pourGlass[activePourKey] = Math.max(0, pourGlass[activePourKey] - excess);
+              spawnStain(
+                pourGlass.x + (Math.random() - 0.5) * 44,
+                pourGlass.y + (Math.random() - 0.5) * 32,
+                activePourKey === 'cafe' ? 'rgba(59,35,20,0.5)' : 'rgba(232,201,107,0.45)',
+                10 + Math.random() * 10
+              );
+            }
+            if (state.glugCooldown <= 0) {
+              sound.playGlug(Math.min(1, totalFill(pourGlass)));
+              state.glugCooldown = 0.09;
+            }
+          }
+        }
+
+        const hasFlies = state.puddles.some((p) => p.hasFlies) || state.glasses.some((g) => g.dirty && g.dirtyAge > 8);
+        for (let i = 0; i < state.numSeats; i++) {
+          const seat = state.seats[i];
+          if (seat && seat.complainTimer > 0) seat.complainTimer = Math.max(0, seat.complainTimer - dt);
+          if (seat && seat.freakCooldown > 0) seat.freakCooldown = Math.max(0, seat.freakCooldown - dt);
+          if (seat && (seat.drinking || seat.eating)) {
+            if (seat.drinking) {
+              seat.drinkTimer -= dt;
+              if (seat.drinkTimer <= 0) {
+                seat.sipsLeft -= 1;
+                const dg = seat.drinkGlass;
+                if (seat.sipsLeft > 0) {
+                  seat.drinkTimer = seat.drinkDuration;
+                  if (dg) { dg.cafe *= 0.55; dg.leite *= 0.55; dg.pinga *= 0.55; }
+                  sound.playClink();
+                } else {
+                  seat.drinking = false;
+                  if (dg) { dg.dirty = true; dg.dirtyAge = 0; dg.cafe = 0; dg.leite = 0; dg.pinga = 0; }
+                  seat.drinkGlass = null;
+                }
+              }
+            }
+            if (seat.eating) {
+              seat.eatTimer -= dt;
+              if (seat.eatTimer <= 0) {
+                seat.bitesLeft -= 1;
+                const fg = seat.foodGlass;
+                if (seat.bitesLeft > 0) {
+                  seat.eatTimer = seat.eatDuration;
+                  sound.playClink();
+                } else {
+                  seat.eating = false;
+                  if (fg) { fg.dirty = true; fg.dirtyAge = 0; fg.foodType = null; }
+                  seat.foodGlass = null;
+                }
+              }
+            }
+            if (!seat.drinking && !seat.eating && seat.drinkDone && seat.foodDone) finishClientOrder(i, seat);
+            continue;
+          }
+          if (seat && !seat.asleep) {
+            const isDrunkard = seat.char.arch === 'deadbeat' || seat.char.arch === 'joker' || seat.char.arch === 'cachaceiro';
+            const isNormalLady = !!seat.char.lady && seat.char.arch !== 'cachaceiro';
+            const sx = layout.seatXs[i];
+            const sy = layout.cy + 10;
+            const roachClose = isNormalLady && state.pests.some((p) => Math.hypot(p.x - sx, p.y - sy) <= 82);
+            seat.disgusted = isNormalLady && (roachClose || hasFlies);
+            if (roachClose && seat.freakCooldown <= 0) {
+              seat.freakCooldown = 2.6;
+              seat.complainTimer = 0.65;
+              seat.patience -= seat.maxPatience * 0.22;
+              sound.playGrunt();
+              addFloatingText(sx, layout.cy - 68, 'EWW! ROACH!', COLORS.danger);
+              if (Math.random() < 0.22) {
+                state.seats[i] = null;
+                state.walkouts += 1;
+                addFloatingText(sx, layout.cy - 20, 'FREAKED OUT!', COLORS.danger);
+                if (state.walkouts >= getMaxWalkouts()) { endGame(false, 'Too many regulars walked out!'); return; }
+                continue;
+              }
+            }
+            const dayFilthScale = 1 + Math.max(0, state.day - 1) * 0.15;
+            const filthPenalty = isDrunkard ? 0 : ((isNormalLady ? 2.6 : 1.15) * dayFilthScale);
+            const grossPenalty = (state.pest || hasFlies || roachClose) ? filthPenalty : 0;
+            seat.patience -= (1 + grossPenalty) * dt;
+            if (seat.patience <= 0) {
+              state.seats[i] = null;
+              state.walkouts += 1;
+              addFloatingText(layout.seatXs[i], layout.cy - 20, 'WALKOUT!', COLORS.danger);
+              if (state.walkouts >= getMaxWalkouts()) { endGame(false, 'Too many regulars walked out!'); return; }
+            }
+          }
+          const waiter = state.waitingAtSeat[i];
+          if (waiter) {
+            waiter.patience -= dt;
+            if (waiter.patience <= 0) {
+              state.waitingAtSeat[i] = null;
+              state.walkouts += 1;
+              if (state.walkouts >= getMaxWalkouts()) { endGame(false, 'Too many regulars walked out!'); return; }
+            }
+          }
+        }
+
+        const coolRate = tune.mode === 'leisure' ? (state.day === 1 ? 0.5 : 0.65) : 1.0;
+        for (const g of state.glasses) {
+          if (g.dirty) { g.dirtyAge += dt; continue; }
+          if (g.kind === 'cup' && g.cafe > 0.05 && !g.cold) {
+            g.heat -= dt * coolRate;
+            if (g.heat <= 0) { g.heat = 0; g.cold = true; addFloatingText(g.x, g.y - 24, 'COLD!', COLORS.blue); }
+          }
+          if (g.kind === 'plate' && g.foodType && FOODS[g.foodType].station === 'chapa' && !g.cold) {
+            g.heat -= dt * coolRate;
+            if (g.heat <= 0) { g.heat = 0; g.cold = true; addFloatingText(g.x, g.y - 24, 'COLD!', COLORS.blue); }
+          }
+        }
+
+        for (const p of state.puddles) {
+          p.age += dt;
+          if (p.age > 7) p.hasFlies = true;
+        }
+
+        if (tune.pestsEnabled && state.pests.length < getMaxPests()) {
+          state.pestTimer -= dt;
+          if (state.pestTimer <= 0) {
+            state.pests.push({
+              x: layout.cx + 80 + Math.random() * (layout.counterW - 160),
+              y: layout.cy + 50 + Math.random() * (layout.counterH - 100),
+              vx: (Math.random() > 0.5 ? 1 : -1) * 52,
+              vy: (Math.random() - 0.5) * 32
+            });
+            const foodSpeedup = hasFoodUnlocked() ? 0.6 : 1.0;
+            state.pestTimer = (12 + Math.random() * 9) * foodSpeedup;
+          }
+        }
+        for (let i = state.pests.length - 1; i >= 0; i--) {
+          const p = state.pests[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          if (p.x < layout.cx + 24 || p.x > layout.cx + layout.counterW - 24) p.vx *= -1;
+          if (p.y < layout.cy + 24 || p.y > layout.cy + layout.counterH - 24) p.vy *= -1;
+          if (state.hasPoison && state.poisonPos && Math.hypot(p.x - state.poisonPos.x, p.y - state.poisonPos.y) <= 44) {
+            spawnStain(p.x, p.y, 'rgba(72, 130, 58, 0.48)', 11);
+            addParticles(p.x, p.y, '#68d391', 8, 80);
+            addFloatingText(p.x, p.y - 16, 'POISONED! +R$1', COLORS.ok);
+            state.score += 1;
+            popCashBadge();
+            state.pests.splice(i, 1);
+          }
+        }
+        state.pest = state.pests[0] || null;
+
+        const closingTime = state.timerEnabled && state.elapsed >= getShiftDuration();
+        if (!closingTime && tune.rushEverySec > 0 && state.elapsed >= state.nextRushAt) {
+          state.nextRushAt = state.elapsed + tune.rushEverySec;
+          addFloatingText(layout.cx + layout.counterW * 0.5, layout.cy - 40, 'RUSH!', COLORS.danger);
+          sound.playRadio();
+          for (let i = 0; i < state.numSeats; i++) spawnOrder(i);
+        }
+        if (!closingTime) {
+          state.nextOrderTimer -= dt;
+          if (state.nextOrderTimer <= 0) {
+            const freeDirty = [];
+            for (let i = 0; i < state.numSeats; i++) {
+              if (!state.seats[i] && hasDirtyOnCoaster(i) && !state.waitingAtSeat[i]) freeDirty.push(i);
+            }
+            if (freeDirty.length > 0 && Math.random() < 0.35) spawnWaitingClient(freeDirty[0]);
+            else spawnOrder();
+            state.nextOrderTimer = tune.mode === 'hardcore'
+              ? 4.8 + Math.random() * 3.5
+              : (state.day === 1 ? 8.5 + Math.random() * 4.5 : 6.5 + Math.random() * 4.5);
+          }
+        } else if (!state.seats.some(Boolean) && !state.waitingAtSeat.some(Boolean)) {
+          endGame(true, `Shift closed! You served ${state.served} clients.`);
+          return;
+        }
+
+        for (let i = state.glasses.length - 1; i >= 0; i--) {
+          const g = state.glasses[i];
+          const spd = Math.hypot(g.vx, g.vy);
+          if (spd > 0) {
+            if (!g.dirty && tune.seatAssist > 0 && spd < tune.assistMaxSpeed) {
+              for (let s = 0; s < state.numSeats; s++) {
+                if (state.seats[s] && !state.seats[s].asleep) {
+                  const dx = layout.seatXs[s] - g.x;
+                  const dy = layout.coasterY - g.y;
+                  const d = Math.hypot(dx, dy);
+                  if (d > 8 && d < getCoasterRadius() * tune.assistRangeRadii) {
+                    const pull = tune.seatAssist * tune.assistPull * dt;
+                    g.vx += (dx / d) * pull;
+                    g.vy += (dy / d) * pull;
+                  }
+                }
+              }
+            }
+
+            g.x += g.vx * dt;
+            g.y += g.vy * dt;
+            const nSpd = Math.hypot(g.vx, g.vy);
+            let friction = tune.friction;
+            for (const st of state.puddles) {
+              if (Math.hypot(g.x - st.x, g.y - st.y) < st.r + g.radius * 0.5) { friction += tune.stainDrag; break; }
+            }
+            const nextSpd = Math.max(0, nSpd - friction * dt);
+            g.vx = nSpd > 0 ? (g.vx / nSpd) * nextSpd : 0;
+            g.vy = nSpd > 0 ? (g.vy / nSpd) * nextSpd : 0;
+
+            if (nextSpd === 0 && !g.dirty) {
+              for (let s = 0; s < state.numSeats; s++) {
+                if (Math.hypot(g.x - layout.seatXs[s], g.y - layout.coasterY) <= getCoasterRadius() + 14) {
+                  if (tryDeliverItem(g, s)) break;
+                }
+              }
+            }
+          } else if (!g.dirty && g !== state.draggingGlass) {
+            for (let s = 0; s < state.numSeats; s++) {
+              const seat = state.seats[s];
+              if (!seat || seat.asleep) continue;
+              const needsItem = (g.kind === 'cup' && !seat.drinkDone && !seat.drinking) || (g.kind === 'plate' && g.foodType && !seat.foodDone && !seat.eating);
+              if (needsItem && Math.hypot(g.x - layout.seatXs[s], g.y - layout.coasterY) <= getCoasterRadius() + 14) {
+                if (tryDeliverItem(g, s)) break;
+              }
+            }
+          }
+
+          if (!state.glasses[i]) continue;
+          if (
+            g.x < layout.cx - 12 || g.x > layout.cx + layout.counterW + 12 ||
+            g.y < layout.cy - 18 || g.y > layout.cy + layout.counterH + 16
+          ) {
+            state.glasses.splice(i, 1);
+            if (g.kind === 'cup') state.glassesLeft = Math.max(0, state.glassesLeft - 1);
+            else state.platesLeft = Math.max(0, state.platesLeft - 1);
+            state.shakeTime = 0.22; state.shakeMag = 6;
+            sound.playShatter();
+            addFloatingText(Math.max(layout.cx + 30, Math.min(layout.cx + layout.counterW - 30, g.x)), Math.max(layout.cy + 20, g.y), 'SHATTER!', COLORS.danger);
+            if (state.glassesLeft <= 0) { endGame(false, 'All 8 cups are broken!'); return; }
+          }
+        }
+
+        for (let i = state.glasses.length - 1; i >= 0; i--) {
+          const a = state.glasses[i];
+          if (!a) continue;
+          for (let j = i - 1; j >= 0; j--) {
+            const b = state.glasses[j];
+            if (!b) continue;
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = a.radius + b.radius;
+            if (dist > 0 && dist < minDist) {
+              const relSpd = Math.hypot(b.vx - a.vx, b.vy - a.vy);
+              if (relSpd > tune.shatterRelSpeed) {
+                state.glasses.splice(i, 1);
+                state.glasses.splice(j, 1);
+                if (a.kind === 'cup') state.glassesLeft = Math.max(0, state.glassesLeft - 1); else state.platesLeft = Math.max(0, state.platesLeft - 1);
+                if (b.kind === 'cup') state.glassesLeft = Math.max(0, state.glassesLeft - 1); else state.platesLeft = Math.max(0, state.platesLeft - 1);
+                sound.playShatter();
+                state.shakeTime = 0.28; state.shakeMag = 8;
+                addFloatingText((a.x + b.x) / 2, (a.y + b.y) / 2, 'SHATTER x2!', COLORS.danger);
+                break;
+              }
+              const nx = dx / dist, ny = dy / dist;
+              const overlap = (minDist - dist) * 0.5;
+              a.x -= nx * overlap; a.y -= ny * overlap;
+              b.x += nx * overlap; b.y += ny * overlap;
+              const tvx = a.vx, tvy = a.vy;
+              a.vx = b.vx * 0.85; a.vy = b.vy * 0.85;
+              b.vx = tvx * 0.85; b.vy = tvy * 0.85;
+              sound.playClink();
+            }
+          }
+        }
+
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const t = state.floatingTexts[i];
+          t.y -= 34 * dt; t.life -= dt;
+          if (t.life <= 0) state.floatingTexts.splice(i, 1);
+        }
+
+        updateHUD();
+      }
+
+      function roundRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+      }
+
+      function drawBackground() {
+        ctx.fillStyle = COLORS.tile;
+        ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = COLORS.grout;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 0; x < W; x += 44) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = 0; y < H; y += 44) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+      }
+
+      function drawCounter() {
+        const { cx, cy, counterW, counterH } = layout;
+        ctx.fillStyle = 'rgba(34,29,24,0.14)';
+        roundRect(ctx, cx + 4, cy + 8, counterW, counterH, 14);
+        ctx.fill();
+
+        ctx.fillStyle = COLORS.wood;
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 3;
+        roundRect(ctx, cx, cy, counterW, counterH, 14);
+        ctx.fill(); ctx.stroke();
+
+        ctx.fillStyle = COLORS.formica;
+        roundRect(ctx, cx + 12, cy + 12, counterW - 24, counterH - 24, 9);
+        ctx.fill();
+
+        const pr = getPourRect();
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
+        ctx.strokeStyle = COLORS.ink;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        roundRect(ctx, pr.x, pr.y, pr.w, pr.h, 12);
+        ctx.fill(); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#6b5d4d';
+        ctx.font = '800 8px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${tr('pourSlide')} (${state.pourSlots}/4)`, layout.spawnX, pr.y + pr.h + 11);
+
+        const t = performance.now() * 0.008;
+        for (const p of state.puddles) {
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          if (p.hasFlies) {
+            for (let k = 0; k < 2; k++) {
+              ctx.fillStyle = '#1f1b18';
+              ctx.beginPath();
+              ctx.arc(p.x + Math.cos(t + k * 3.1) * (p.r * 0.75), p.y + Math.sin(t * 1.4 + k * 2.5) * (p.r * 0.75), 2.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        if (state.hasPoison && state.poisonPos) {
+          const pp = state.poisonPos;
+          ctx.save();
+          ctx.fillStyle = 'rgba(72, 187, 120, 0.16)';
+          ctx.strokeStyle = 'rgba(46, 139, 87, 0.45)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.arc(pp.x, pp.y, 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#2f855a';
+          ctx.strokeStyle = COLORS.ink;
+          ctx.lineWidth = 1.8;
+          roundRect(ctx, pp.x - 14, pp.y - 10, 28, 20, 5); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#c6f6d5';
+          ctx.font = '900 7px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(tr('bait'), pp.x, pp.y + 3);
+          ctx.restore();
+        }
+
+        for (const p of state.pests) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(Math.atan2(p.vy, p.vx));
+          ctx.fillStyle = '#4a2c16';
+          ctx.strokeStyle = COLORS.ink;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.ellipse(0, 0, 10, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(9, -2); ctx.lineTo(15, -6); ctx.moveTo(9, 2); ctx.lineTo(15, 6); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function drawCharacter(sx, fy, seat, ratio) {
+        const t = performance.now() * 0.004;
+        const c = seat.char;
+        let ox = 0, oy = 0, rot = 0;
+        if (c.arch === 'cop' && !seat.asleep) oy = Math.sin(t * 3.2) * 2.5;
+        if (c.arch === 'deadbeat') { ox = Math.sin(t * 1.3) * 4; rot = 0.16; }
+        if (seat.complainTimer > 0) {
+          ox += Math.sin(performance.now() * 0.055) * 6;
+          rot += Math.sin(performance.now() * 0.055) * 0.14;
+        }
+
+        ctx.save();
+        ctx.translate(sx + ox, fy + oy);
+        ctx.rotate(rot);
+
+        ctx.strokeStyle = '#d3c6b2'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, 0, 24, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = seat.asleep ? COLORS.danger : (ratio > 0.45 ? COLORS.ok : ratio > 0.2 ? COLORS.gold : COLORS.danger);
+        ctx.beginPath(); ctx.arc(0, 0, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio); ctx.stroke();
+
+        if (c.lady) {
+          ctx.fillStyle = c.hair || '#4a2c1d';
+          ctx.strokeStyle = COLORS.ink;
+          ctx.lineWidth = 1.6;
+          roundRect(ctx, -19, -16, 38, 30, 12);
+          ctx.fill(); ctx.stroke();
+        }
+
+        ctx.fillStyle = c.shirt; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+        roundRect(ctx, -18, 6, 36, 16, 7); ctx.fill(); ctx.stroke();
+        if (c.arch === 'cop') { ctx.fillStyle = COLORS.gold; ctx.fillRect(-10, 11, 7, 4); }
+
+        const blush = Math.min(1, seat.drunkLevel * 0.3);
+        ctx.fillStyle = blush > 0 ? `rgb(245,${Math.floor(206 - blush * 95)},${Math.floor(170 - blush * 90)})` : '#f5ceaa';
+        ctx.beginPath(); ctx.arc(0, -2, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        if (c.lady) {
+          ctx.fillStyle = c.hair || '#4a2c1d';
+          ctx.beginPath();
+          ctx.arc(0, -6, 16, Math.PI * 0.95, Math.PI * 2.05);
+          ctx.fill(); ctx.stroke();
+        }
+
+        if (c.hat) { ctx.fillStyle = c.hat; roundRect(ctx, -16, -20, 32, 10, 4); ctx.fill(); ctx.stroke(); }
+        if (c.arch === 'boss') { ctx.fillStyle = '#3b2b20'; ctx.fillRect(-7, 2, 14, 4); }
+
+        ctx.fillStyle = COLORS.ink;
+        if (seat.asleep) { ctx.fillRect(-8, -6, 5, 2); ctx.fillRect(3, -6, 5, 2); }
+        else { ctx.beginPath(); ctx.arc(-5, -5, 2, 0, Math.PI * 2); ctx.arc(5, -5, 2, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+
+        ctx.fillStyle = '#5c4f41';
+        ctx.font = '800 8.5px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(c.name, sx, fy + 33);
+      }
+
+      function drawSeatsAndCoasters() {
+        const coasterR = getCoasterRadius();
+        for (let i = 0; i < state.numSeats; i++) {
+          const sx = layout.seatXs[i];
+          const cy = layout.coasterY;
+
+          ctx.fillStyle = 'rgba(47, 111, 159, 0.10)';
+          ctx.strokeStyle = 'rgba(47, 111, 159, 0.35)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(sx, cy, coasterR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+          ctx.strokeStyle = 'rgba(212, 155, 26, 0.7)';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(sx, cy, coasterR * 0.45, 0, Math.PI * 2); ctx.stroke();
+
+          if (state.waitingAtSeat[i]) {
+            const wy = layout.cy - 54;
+            ctx.fillStyle = '#fff5e0'; ctx.strokeStyle = COLORS.danger; ctx.lineWidth = 2;
+            roundRect(ctx, sx - 28, wy - 14, 56, 22, 8); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = COLORS.danger; ctx.font = '800 9px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(tr('cleanPrompt'), sx, wy + 1);
+          }
+
+          const seat = state.seats[i];
+          if (seat) {
+            const fy = layout.cy - 40;
+            const ratio = Math.max(0, seat.patience / seat.maxPatience);
+            drawCharacter(sx, fy, seat, ratio);
+            if (seat.asleep) {
+              ctx.font = '900 10px Inter, sans-serif'; ctx.fillStyle = COLORS.danger; ctx.textAlign = 'center';
+              ctx.fillText(tr('slapPrompt'), sx, fy - 30);
+            } else if (seat.char.arch === 'deadbeat') {
+              ctx.font = '900 9.5px Inter, sans-serif'; ctx.fillStyle = COLORS.danger; ctx.textAlign = 'center';
+              ctx.fillText(tr('fiadoSlap'), sx, fy - 30);
+            } else {
+              const by = fy - 42;
+              const txt = `${seat.drinkDone ? '✓' : seat.recipe.name}${seat.food ? ` + ${seat.foodDone ? '✓' : seat.food}` : ''}`;
+              ctx.fillStyle = '#fff'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+              roundRect(ctx, sx - 58, by - 14, 116, 22, 9); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText(txt, sx, by + 1);
+              if (seat.disgusted) {
+                ctx.fillStyle = '#ffe5e5'; ctx.strokeStyle = COLORS.danger; ctx.lineWidth = 1.6;
+                roundRect(ctx, sx - 24, by - 36, 48, 17, 6); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = COLORS.danger; ctx.font = '900 8.5px Inter, sans-serif';
+                ctx.fillText(tr('eww'), sx, by - 24);
+              }
+            }
+          }
+        }
+      }
+
+      function drawStacks() {
+        const freeCups = getFreeCups();
+        for (let i = 0; i < Math.min(freeCups, 4); i++) {
+          ctx.fillStyle = '#e7eff6'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8;
+          ctx.beginPath(); ctx.arc(layout.stackX + i * 2, layout.stackY - i * 3, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`${tr('cupsStack')} (${freeCups})`, layout.stackX, layout.stackY + 32);
+
+        if (hasFoodUnlocked()) {
+          const freePlates = getFreePlates();
+          for (let i = 0; i < Math.min(freePlates, 4); i++) {
+            ctx.fillStyle = '#fdfbf7'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(layout.plateStackX + i * 2, layout.plateStackY - i * 3, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = '#d3c6b2'; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(layout.plateStackX + i * 2, layout.plateStackY - i * 3, 14, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(`${tr('platesStack')} (${freePlates})`, layout.plateStackX, layout.plateStackY + 32);
+        }
+      }
+
+      function drawTexturedCloth(x, y, w, h) {
+        ctx.save();
+        roundRect(ctx, x - w / 2, y - h / 2, w, h, 7);
+        ctx.fillStyle = '#f8f4ea'; ctx.fill();
+        ctx.clip();
+        ctx.fillStyle = 'rgba(47, 111, 159, 0.24)';
+        for (let cx = x - w / 2; cx < x + w / 2; cx += 10) ctx.fillRect(cx, y - h / 2, 4, h);
+        for (let cy = y - h / 2; cy < y + h / 2; cy += 10) ctx.fillRect(x - w / 2, cy, w, 4);
+        ctx.restore();
+        ctx.strokeStyle = COLORS.blue; ctx.lineWidth = 2;
+        roundRect(ctx, x - w / 2, y - h / 2, w, h, 7); ctx.stroke();
+      }
+
+      function drawBottleIcon(key, x, y, s = 1) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(s, s);
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.6;
+        if (key === 'cafe') {
+          ctx.fillStyle = COLORS.cafe;
+          ctx.beginPath(); ctx.moveTo(-9, -11); ctx.lineTo(8, -11); ctx.lineTo(10, 9); ctx.lineTo(-11, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(10, -2, 4, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+        } else if (key === 'leite') {
+          ctx.fillStyle = COLORS.leite;
+          roundRect(ctx, -9, -11, 18, 21, 3); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = COLORS.blue; ctx.fillRect(-8, -3, 16, 6);
+        } else {
+          ctx.fillStyle = COLORS.pinga;
+          ctx.beginPath();
+          ctx.moveTo(-4, -15); ctx.lineTo(4, -15); ctx.lineTo(4, -8); ctx.lineTo(8, -3);
+          ctx.lineTo(8, 10); ctx.lineTo(-8, 10); ctx.lineTo(-8, -3); ctx.lineTo(-4, -8);
+          ctx.closePath(); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawBelowCounterStations() {
+        const { cashierX, cashierY, cashierW, cashierH } = layout;
+        ctx.fillStyle = '#3d4852'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2.2;
+        roundRect(ctx, cashierX - cashierW / 2, cashierY - cashierH / 2, cashierW, cashierH, 8); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#2d3748';
+        roundRect(ctx, cashierX - cashierW / 2 + 4, cashierY + 4, cashierW - 8, cashierH / 2 - 8, 4); ctx.fill();
+        ctx.fillStyle = COLORS.gold;
+        ctx.beginPath(); ctx.arc(cashierX, cashierY + cashierH / 4, 2.8, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1a202c';
+        roundRect(ctx, cashierX - cashierW / 2 + 6, cashierY - cashierH / 2 + 6, cashierW - 12, 16, 4); ctx.fill();
+        ctx.fillStyle = '#48bb78'; ctx.font = '900 8px monospace'; ctx.textAlign = 'center';
+        ctx.fillText('R$', cashierX, cashierY - cashierH / 2 + 17);
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '800 7px Inter, sans-serif';
+        ctx.fillText(state.hasCashier ? tr('auto') : tr('cashier'), cashierX, cashierY + cashierH / 2 - 3);
+
+        const mlx = layout.refillLeiteX, mly = layout.refillLeiteY;
+        ctx.fillStyle = COLORS.leite; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+        roundRect(ctx, mlx - 22, mly - 26, 44, 52, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = COLORS.blue; ctx.fillRect(mlx - 20, mly - 8, 40, 11);
+        ctx.fillStyle = COLORS.ink; ctx.font = '800 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`R$${LEITE_REFILL_COST}`, mlx, mly + 20);
+
+        const cmx = layout.refillCafeX, cmy = layout.refillCafeY;
+        ctx.fillStyle = '#4a3d33'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+        roundRect(ctx, cmx - 24, cmy - 26, 48, 52, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = COLORS.cafe; roundRect(ctx, cmx - 11, cmy - 14, 22, 18, 4); ctx.fill();
+        if (state.cafeBrewTimer > 0) {
+          ctx.fillStyle = '#e5dfd5'; ctx.fillRect(cmx - 18, cmy + 8, 36, 5);
+          ctx.fillStyle = COLORS.gold; ctx.fillRect(cmx - 18, cmy + 8, 36 * (1 - state.cafeBrewTimer / BREW_DURATION), 5);
+        }
+        ctx.fillStyle = '#fff'; ctx.font = '800 7.5px Inter, sans-serif';
+        ctx.fillText(state.cafeBrewTimer > 0 ? tr('brew') : `R$${CAFE_REFILL_COST}`, cmx, cmy + 22);
+
+        if (state.unlockedChapa) {
+          const { chapaX, chapaY, chapaW, chapaH } = layout;
+          ctx.fillStyle = '#5a5f66'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2.5;
+          roundRect(ctx, chapaX - chapaW / 2, chapaY - chapaH / 2, chapaW, chapaH, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#36393e';
+          roundRect(ctx, chapaX - chapaW / 2 + 8, chapaY - chapaH / 2 + 8, chapaW - 16, chapaH - 22, 6); ctx.fill();
+          if (state.chapa.hasBread && !state.draggingFood) {
+            ctx.fillStyle = state.chapa.burned ? COLORS.breadBurn : (state.chapa.done ? COLORS.breadDone : COLORS.bread);
+            ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.5;
+            roundRect(ctx, chapaX - 24, chapaY - 18, 48, 26, 6); ctx.fill(); ctx.stroke();
+            if (state.chapa.hasCheese && !state.chapa.burned) { ctx.fillStyle = COLORS.cheese; ctx.fillRect(chapaX - 18, chapaY - 12, 36, 6); }
+            if (state.chapa.hasHam && !state.chapa.burned) { ctx.fillStyle = COLORS.ham; ctx.fillRect(chapaX - 18, chapaY - 6, 36, 5); }
+            if (!state.chapa.burned) {
+              const prog = Math.min(1, state.chapa.cookTimer / COOK_READY_SEC);
+              ctx.fillStyle = '#e2e8f0'; ctx.fillRect(chapaX - 26, chapaY + 12, 52, 4);
+              ctx.fillStyle = state.chapa.done ? COLORS.ok : COLORS.gold;
+              ctx.fillRect(chapaX - 26, chapaY + 12, 52 * prog, 4);
+            }
+          }
+          ctx.fillStyle = '#fff'; ctx.font = '800 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(
+            state.chapa.burned ? tr('trash') : (state.chapa.done ? tr('drag') : (!state.chapa.hasBread ? 'CHAPA (PÃO)' : (!state.chapa.hasCheese ? '+QUEIJO' : (!state.chapa.hasHam ? '+MISTO' : tr('cooking'))))),
+            chapaX, chapaY + chapaH / 2 - 5
+          );
+        }
+
+        if (state.unlockedVitrine) {
+          const { vitrineX, vitrineY, vitrineW, vitrineH } = layout;
+          ctx.fillStyle = '#e8e1d2'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2.5;
+          roundRect(ctx, vitrineX - vitrineW / 2, vitrineY - vitrineH / 2, vitrineW, vitrineH, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff6df';
+          roundRect(ctx, vitrineX - vitrineW / 2 + 6, vitrineY - vitrineH / 2 + 6, vitrineW - 12, vitrineH - 24, 6); ctx.fill();
+          VITRINE_FOODS.forEach((food, i) => {
+            const fx = vitrineX + (i === 0 ? -vitrineW * 0.25 : vitrineW * 0.25);
+            if (state.vitrine[food] > 0) drawFoodItem(fx, vitrineY - 8, food);
+            ctx.fillStyle = state.vitrine[food] > 0 ? COLORS.ink : COLORS.danger;
+            ctx.font = '800 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`${food} ${state.vitrine[food]}`, fx, vitrineY + vitrineH / 2 - 5);
+          });
+        }
+
+        const vessels = [
+          { key: 'cafe', label: 'CAFÉ', x: layout.bottleCafeX, y: layout.bottleCafeY, color: COLORS.cafe },
+          { key: 'leite', label: 'LEITE', x: layout.bottleLeiteX, y: layout.bottleLeiteY, color: COLORS.leite },
+          { key: 'pinga', label: 'PINGA', x: layout.bottlePingaX, y: layout.bottlePingaY, color: COLORS.pinga }
+        ];
+        for (const v of vessels) {
+          const active = state.heldBottle === v.key;
+          ctx.fillStyle = active ? '#ffe8a3' : '#fff';
+          ctx.strokeStyle = active ? COLORS.gold : COLORS.ink;
+          ctx.lineWidth = active ? 3 : 2;
+          roundRect(ctx, v.x - 27, v.y - 27, 54, 54, 12); ctx.fill(); ctx.stroke();
+          drawBottleIcon(v.key, v.x, v.y - 4, 0.9);
+          ctx.fillStyle = '#e5dfd5'; ctx.fillRect(v.x - 18, v.y + 12, 36, 4);
+          ctx.fillStyle = v.key === 'leite' ? '#c9c1b2' : v.color;
+          ctx.fillRect(v.x - 18, v.y + 12, 36 * state.supplies[v.key], 4);
+          ctx.fillStyle = COLORS.ink; ctx.font = '800 8px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(v.label, v.x, v.y + 23);
+        }
+
+        if (!state.draggingCloth) {
+          drawTexturedCloth(layout.clothX, layout.clothY, 48, 34);
+          ctx.fillStyle = COLORS.blue; ctx.font = '800 8px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(tr('clothBtn'), layout.clothX, layout.clothY + 26);
+        }
+
+        const { sinkX, sinkY, sinkW, sinkH } = layout;
+        ctx.fillStyle = '#cbd5e1'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2.5;
+        roundRect(ctx, sinkX - sinkW * 0.5, sinkY - sinkH * 0.5, sinkW, sinkH, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#94a3b8';
+        roundRect(ctx, sinkX - sinkW * 0.38, sinkY - sinkH * 0.32, sinkW * 0.76, sinkH * 0.64, 8); ctx.fill();
+        for (let i = 0; i < Math.min(state.sinkQueue.length, 3); i++) {
+          ctx.fillStyle = state.sinkQueue[i] === 'plate' ? '#d8d2c7' : '#9aa5af';
+          ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(sinkX - 18 + i * 16, sinkY + 2, 11, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = '#64748b'; ctx.fillRect(sinkX - 5, sinkY - sinkH * 0.48, 10, 16);
+        ctx.fillStyle = COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(state.sinkQueue.length > 0 ? `${tr('sink')} (${state.sinkQueue.length}) ${tr('scrub')}` : tr('sink'), sinkX, sinkY + sinkH * 0.42);
+      }
+
+      function displayedItem(g) {
+        if (!state.draggingGlass || !state.dragCurr || !state.dragStart) return g;
+        const inGroup = state.dragMode === 'slingshot' && isInsidePourRect(g.x, g.y) && Math.hypot(g.vx, g.vy) < 16;
+        if (g !== state.draggingGlass && !inGroup) return g;
+        if (state.dragMode === 'move' || state.dragMode === 'flick') return { ...g, x: state.dragCurr.x, y: state.dragCurr.y };
+        const dx = state.dragCurr.x - state.dragStart.x;
+        const dy = state.dragCurr.y - state.dragStart.y;
+        const pull = Math.hypot(dx, dy);
+        if (pull < 1) return g;
+        const k = Math.min(pull, SLING_MAX_PULL) / pull;
+        return { ...g, x: g.x + dx * k, y: g.y + dy * k };
+      }
+
+      function drawFoodItem(x, y, type, cold = false) {
+        const shape = FOODS[type].shape;
+        ctx.strokeStyle = cold ? COLORS.blue : COLORS.ink; ctx.lineWidth = 1.5;
+        if (shape === 'coxinha') {
+          ctx.fillStyle = cold ? '#7f8c9a' : '#d9953a';
+          ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.quadraticCurveTo(x + 14, y + 8, x + 6, y + 11);
+          ctx.lineTo(x - 6, y + 11); ctx.quadraticCurveTo(x - 14, y + 8, x, y - 12); ctx.fill(); ctx.stroke();
+        } else if (shape === 'quibe') {
+          ctx.fillStyle = cold ? '#6c7a89' : '#8a5a2b';
+          ctx.beginPath(); ctx.ellipse(x, y, 15, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = cold ? '#4a5568' : '#5c3a1b'; ctx.beginPath(); ctx.moveTo(x - 8, y); ctx.lineTo(x + 8, y); ctx.stroke();
+        } else {
+          ctx.fillStyle = cold ? '#7a8a9e' : COLORS.breadDone;
+          roundRect(ctx, x - 14, y - 9, 28, 18, 4); ctx.fill(); ctx.stroke();
+          if (shape === 'queijo' || shape === 'misto') { ctx.fillStyle = cold ? '#a0aec0' : COLORS.cheese; ctx.fillRect(x - 10, y - 5, 20, 5); }
+          if (shape === 'misto') { ctx.fillStyle = cold ? '#94a3b8' : COLORS.ham; ctx.fillRect(x - 10, y, 20, 4); }
+        }
+      }
+
+      function getMixedDrinkColor(g) {
+        const tot = totalFill(g);
+        if (tot <= 0.001) return COLORS.glassBg;
+        if (g.cold) return '#4a90d9';
+        const r = Math.round((g.cafe * 59 + g.leite * 245 + g.pinga * 232) / tot);
+        const gr = Math.round((g.cafe * 35 + g.leite * 235 + g.pinga * 201) / tot);
+        const b = Math.round((g.cafe * 20 + g.leite * 215 + g.pinga * 107) / tot);
+        return `rgb(${r},${gr},${b})`;
+      }
+
+      function drawGlassesAndAim() {
+        const t = performance.now() * 0.008;
+        const coasterR = getCoasterRadius();
+        for (const original of state.glasses) {
+          const g = displayedItem(original);
+          if (g.kind === 'plate') {
+            ctx.fillStyle = g.dirty ? '#c8c2b7' : '#fdfbf7';
+            ctx.strokeStyle = g.cold ? COLORS.blue : COLORS.ink;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = g.dirty ? '#9e978b' : '#d3c6b2';
+            ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.arc(g.x, g.y, g.radius - 6, 0, Math.PI * 2); ctx.stroke();
+            if (g.dirty) {
+              ctx.fillStyle = 'rgba(92,64,51,0.45)';
+              ctx.beginPath(); ctx.arc(g.x + 2, g.y - 2, 7, 0, Math.PI * 2); ctx.fill();
+            } else if (g.foodType) {
+              drawFoodItem(g.x, g.y, g.foodType, g.cold);
+              if (FOODS[g.foodType].station === 'chapa') {
+                const hr = Math.max(0, g.heat / FOOD_HEAT_SEC);
+                ctx.fillStyle = '#e5dfd5'; ctx.fillRect(g.x - 14, g.y + 26, 28, 3);
+                ctx.fillStyle = g.cold ? COLORS.blue : (hr > 0.4 ? COLORS.gold : COLORS.danger);
+                ctx.fillRect(g.x - 14, g.y + 26, 28 * hr, 3);
+              }
+            }
+          } else {
+            const tot = totalFill(g);
+            ctx.fillStyle = g.dirty ? '#9aa5af' : COLORS.glassBg;
+            ctx.strokeStyle = g.cold ? COLORS.blue : COLORS.ink;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.arc(g.x, g.y, g.radius, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            if (g.dirty) {
+              ctx.fillStyle = '#5c4033';
+              ctx.beginPath(); ctx.arc(g.x, g.y, 11, 0, Math.PI * 2); ctx.fill();
+            } else if (tot > 0.02) {
+              ctx.fillStyle = getMixedDrinkColor(g);
+              ctx.beginPath(); ctx.arc(g.x, g.y, Math.min(g.radius - 4, 6 + tot * 12), 0, Math.PI * 2); ctx.fill();
+            }
+            if (!g.dirty && g.cafe > 0.05) {
+              const hr = Math.max(0, g.heat / COFFEE_HEAT_SEC);
+              ctx.fillStyle = '#e5dfd5'; ctx.fillRect(g.x - 14, g.y + 24, 28, 3);
+              ctx.fillStyle = g.cold ? COLORS.blue : (hr > 0.4 ? COLORS.gold : COLORS.danger);
+              ctx.fillRect(g.x - 14, g.y + 24, 28 * hr, 3);
+            }
+          }
+          if (g.dirty && g.dirtyAge > 8) {
+            for (let k = 0; k < 2; k++) {
+              ctx.fillStyle = '#1f1b18';
+              ctx.beginPath();
+              ctx.arc(g.x + Math.cos(t + k * 3) * 16, g.y + Math.sin(t * 1.5 + k * 2) * 16, 2.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        if (state.draggingFromStack) {
+          ctx.fillStyle = 'rgba(231,239,246,0.85)'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(state.pointer.x, state.pointer.y, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        if (state.draggingFromPlateStack) {
+          ctx.fillStyle = 'rgba(253,251,247,0.9)'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(state.pointer.x, state.pointer.y, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        if (state.draggingFood) {
+          drawFoodItem(state.pointer.x, state.pointer.y, state.chapa.hasHam ? 'MISTO' : (state.chapa.hasCheese ? 'QUEIJO' : 'PÃO'));
+        }
+        if (state.draggingVitrineFood) {
+          drawFoodItem(state.pointer.x, state.pointer.y, state.draggingVitrineFood);
+        }
+
+        if (state.draggingGlass && state.dragMode === 'slingshot' && state.dragStart && state.dragCurr) {
+          const dx = state.dragStart.x - state.dragCurr.x;
+          const dy = state.dragStart.y - state.dragCurr.y;
+          const pull = Math.hypot(dx, dy);
+          if (pull > 12) {
+            const clamped = Math.min(pull, SLING_MAX_PULL);
+            const scale = (clamped / pull) * tune.launchMult;
+            const vx = dx * scale, vy = dy * scale;
+            const spd = Math.hypot(vx, vy);
+            const dist = (spd * spd) / (2 * tune.friction);
+            const lx = state.dragStart.x + (vx / spd) * dist;
+            const ly = state.dragStart.y + (vy / spd) * dist;
+
+            let color = COLORS.danger;
+            for (let i = 0; i < state.numSeats; i++) {
+              const d = Math.hypot(lx - layout.seatXs[i], ly - layout.coasterY);
+              if (d <= coasterR * 0.45) { color = COLORS.gold; break; }
+              if (d <= coasterR) { color = COLORS.ok; break; }
+            }
+            ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]);
+            ctx.beginPath(); ctx.moveTo(state.dragStart.x, state.dragStart.y); ctx.lineTo(lx, ly); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = color; ctx.beginPath(); ctx.arc(lx, ly, 8, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+
+      function drawMoneyBill(x, y, amount) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(-0.12);
+        ctx.fillStyle = '#3b8c5a'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.6;
+        roundRect(ctx, -16, -9, 32, 18, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#a8e6b8'; roundRect(ctx, -11, -5, 22, 10, 2); ctx.fill();
+        ctx.fillStyle = '#1e4d30'; ctx.font = '900 8px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(`$${amount}`, 0, 3);
+        ctx.restore();
+      }
+
+      function drawMoneyDrops() {
+        for (const m of state.moneyDrops) {
+          if (m === state.draggingMoney) drawMoneyBill(state.pointer.x, state.pointer.y, m.amount);
+          else drawMoneyBill(m.x, m.y, m.amount);
+        }
+      }
+
+      function drawSideViewCutaway() {
+        const activePourKey = state.pouringLiquid || (state.spacePouring ? state.heldBottle : null);
+        const g = (state.deviceMode === 'pc' && state.pouringLiquid)
+          ? getCupAtPoint(state.pointer.x, state.pointer.y, 18)
+          : getActivePourGlass();
+        if (!activePourKey || !g) return;
+        const x = layout.cutawayX, y = layout.cutawayY, cw = 26, ch = 56;
+        ctx.fillStyle = COLORS.glassBg;
+        roundRect(ctx, x - cw / 2, y - ch / 2, cw, ch, 4); ctx.fill();
+        let currY = y + ch / 2;
+        const drawLayer = (amt, color) => {
+          const lh = Math.min(ch, Math.max(0, amt * ch));
+          if (lh <= 0) return;
+          ctx.fillStyle = color; ctx.fillRect(x - cw / 2 + 2, currY - lh, cw - 4, lh);
+          currY -= lh;
+        };
+        drawLayer(g.cafe, COLORS.cafe);
+        drawLayer(g.leite, COLORS.leite);
+        drawLayer(g.pinga, COLORS.pinga);
+      }
+
+      function drawEffects() {
+        for (const p of state.particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        for (const t of state.floatingTexts) {
+          ctx.globalAlpha = Math.max(0, t.life / t.maxLife);
+          ctx.font = '900 12px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = t.color; ctx.fillText(t.text, t.x, t.y);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function drawHeldTool() {
+        if (state.deviceMode !== 'pc' || state.isTouch || state.multiTouchActive) return;
+        const { x, y } = state.pointer;
+        if (isClothActive()) {
+          drawTexturedCloth(x, y, 42, 30);
+          return;
+        }
+        if (!state.heldBottle) return;
+
+        const targetCup = getCupAtPoint(x, y, 18);
+        const isPouring = (state.pouringLiquid || state.spacePouring) && !!targetCup;
+
+        if (isPouring) {
+          ctx.save();
+          ctx.strokeStyle = COLORS[state.heldBottle];
+          ctx.lineWidth = 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x - 6, y + 6);
+          ctx.lineTo(targetCup.x, targetCup.y);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        ctx.save();
+        ctx.translate(x, y);
+        if (isPouring) ctx.rotate(-0.65);
+        drawBottleIcon(state.heldBottle, 0, 0, 1.0);
+        ctx.restore();
+      }
+
+      function drawLayoutOverlay() {
+        if (!state.layoutMode) return;
+        ctx.save();
+        ctx.fillStyle = 'rgba(34, 29, 24, 0.18)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = COLORS.blue;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 3;
+        ctx.font = '900 14px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.strokeText(tr('layoutBanner'), W * 0.5, 76);
+        ctx.fillText(tr('layoutBanner'), W * 0.5, 76);
+        for (const st of getStationList()) {
+          const sx = layout[st.key + 'X'];
+          const sy = layout[st.key + 'Y'];
+          const active = state.draggingStationKey === st.key;
+          ctx.strokeStyle = active ? COLORS.gold : COLORS.blue;
+          ctx.fillStyle = active ? 'rgba(212, 155, 26, 0.22)' : 'rgba(47, 111, 159, 0.14)';
+          ctx.lineWidth = active ? 3 : 2;
+          ctx.setLineDash([5, 4]);
+          roundRect(ctx, sx - st.r, sy - st.r * 0.85, st.r * 2, st.r * 1.7, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = COLORS.ink;
+          ctx.font = '900 8px Inter, sans-serif';
+          ctx.fillText(st.label, sx, sy - st.r * 0.85 - 5);
+        }
+        ctx.restore();
+      }
+
+      function render() {
+        ctx.save();
+        if (state.shakeTime > 0) {
+          ctx.translate((Math.random() - 0.5) * state.shakeMag * 2, (Math.random() - 0.5) * state.shakeMag * 2);
+        }
+        drawBackground();
+        drawCounter();
+        drawSeatsAndCoasters();
+        drawStacks();
+        drawBelowCounterStations();
+        drawGlassesAndAim();
+        drawMoneyDrops();
+        drawSideViewCutaway();
+        drawEffects();
+        drawHeldTool();
+        drawLayoutOverlay();
+        ctx.restore();
+      }
+
+      let lastTs = performance.now();
+      function loop(ts) {
+        const dt = Math.min(0.05, (ts - lastTs) / 1000);
+        lastTs = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      resetGame(false);
+      applyLanguage('en');
+      state.phase = 'menu';
+      document.getElementById('btn-start').addEventListener('click', () => {
+        sound.ensure();
+        sound.startBgm();
+        document.getElementById('start-screen').classList.add('hidden');
+        state.phase = 'playing';
+      });
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
