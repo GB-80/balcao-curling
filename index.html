@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v4.4</title>
+  <title>Balcão Curling v4.5</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -3374,7 +3374,7 @@
 
         for (let i = 0; i < state.numSeats; i++) {
           const seat = state.seats[i];
-          if (!seat) continue;
+          if (!seat || state.walk) continue;
           const sx = layout.seatXs[i];
           const fy = layout.cy - 40;
           const hitFace = Math.hypot(pos.x - sx, pos.y - fy) <= 40 + touchPad;
@@ -5039,6 +5039,7 @@
       // The first shift walks through the core loop one action at a time; each step advances when the game state shows it was done.
       // After that, every system is explained once, the first time it shows up (saved in localStorage).
       const WALK_DONE_KEY = 'balcao-walkthrough-v1';
+      const INTROS_ENABLED = false; // First-time intros are off for now (Gabe, 2026-12-18); the guided first shift stays.
       const INTROS_SEEN_KEY = 'balcao-intros-v1';
       function storeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
       function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
@@ -5063,7 +5064,7 @@
         { id: 'drop', pc: true, done: () => !state.heldBottle, target: () => null },
         { id: 'slide', done: () => !!state.seats[0] && state.seats[0].drinkDone,
           target: () => { const g = cleanCups()[0]; return g ? ring(g.x, g.y, 30) : null; }, to: () => ring(layout.seatXs[0], layout.coasterY, getCoasterRadius()) },
-        { id: 'drink', auto: true, done: () => state.moneyDrops.length > 0, target: () => seatFace(0) },
+        { id: 'drink', auto: true, done: () => state.moneyDrops.length > 0, target: () => null },
         { id: 'cash', done: () => state.moneyDrops.length === 0, target: () => (state.moneyDrops[0] ? ring(state.moneyDrops[0].x, state.moneyDrops[0].y, 28) : null), to: () => ring(layout.cashierX, layout.cashierY, 36) },
         { id: 'sink', done: () => state.sinkQueue.length > 0, target: () => { const g = state.glasses.find((x) => x.dirty); return g ? ring(g.x, g.y, 30) : null; }, to: () => ring(layout.sinkX, layout.sinkY, 44) },
         { id: 'scrub', done: () => state.sinkQueue.length === 0, target: () => ring(layout.sinkX, layout.sinkY, 46) },
@@ -5186,6 +5187,7 @@
 
       // Returns true while an intro holds the game paused.
       function checkIntros(dt) {
+        if (!INTROS_ENABLED) return false;
         if (state.walk || state.intro || state.layoutMode || state.pendingFiado) return !!state.intro;
         state.introCooldown = Math.max(0, (state.introCooldown || 0) - dt);
         if (state.introCooldown > 0) return false;
