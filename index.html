@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v4.2</title>
+  <title>Balcão Curling v4.3</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -1751,6 +1751,8 @@
         playClink() {
           const ac = this.ensure(); if (!ac) return;
           const now = ac.currentTime;
+          if (now - (this.lastClink || -1) < 0.06) return;
+          this.lastClink = now;
           const osc = ac.createOscillator(), gain = ac.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(1480, now);
@@ -2388,13 +2390,13 @@
 
       function matchQuality(g, seat) {
         const tot = totalFill(g);
-        if (tot < 0.25) return { ok: false, reason: 'TOO EMPTY' };
-        if (g.cold) return { ok: false, reason: 'COLD!' };
+        if (tot < 0.25) return { ok: false, reason: 'tooEmpty' };
+        if (g.cold) return { ok: false, reason: 'cold' };
         const err = Math.abs(g.cafe / tot - seat.recipe.cafe)
           + Math.abs(g.leite / tot - seat.recipe.leite)
           + Math.abs(g.pinga / tot - seat.recipe.pinga);
         const maxErr = seat.char.arch === 'boss' ? 0.24 : 0.36;
-        if (err > maxErr) return { ok: false, reason: 'WRONG MIX' };
+        if (err > maxErr) return { ok: false, reason: 'wrongMix' };
         return { ok: true, perfect: err < 0.16 && !g.spilled };
       }
 
@@ -2729,14 +2731,18 @@
         if (item.dirty) return false;
         const seat = state.seats[seatIdx];
         if (!seat || seat.asleep) return false;
+        // Already refused by this customer while it sits here: stay quiet (no clink/text every frame).
+        if (item.rejectedBy === seat) return false;
 
         if (item.kind === 'plate') {
           if (!item.foodType || seat.foodDone || seat.food !== item.foodType) {
             addFloatingText(item.x, item.y - 24, seat.food ? tr('wantsFood', { food: seat.food }) : tr('noFood'), COLORS.danger);
+            item.rejectedBy = seat;
             return false;
           }
           if (item.cold && FOODS[item.foodType].station === 'chapa') {
             addFloatingText(item.x, item.y - 24, tr('coldFood'), COLORS.blue);
+            item.rejectedBy = seat;
             return false;
           }
           seat.foodDone = true;
@@ -2769,7 +2775,8 @@
         const q = matchQuality(item, seat);
         if (!q.ok) {
           sound.playClink();
-          addFloatingText(item.x, item.y - 26, q.reason, COLORS.danger);
+          addFloatingText(item.x, item.y - 26, tr(q.reason), COLORS.danger);
+          item.rejectedBy = seat;
           return false;
         }
 
@@ -3984,6 +3991,10 @@
           }
         }
 
+        for (const g of state.glasses) {
+          if (g.rejectedBy && !state.seats.some((seat, s) => seat && Math.hypot(g.x - layout.seatXs[s], g.y - layout.coasterY) <= getCoasterRadius() + 14)) g.rejectedBy = null;
+        }
+
         for (let i = state.glasses.length - 1; i >= 0; i--) {
           const a = state.glasses[i];
           if (!a) continue;
@@ -4013,7 +4024,7 @@
               const tvx = a.vx, tvy = a.vy;
               a.vx = b.vx * 0.85; a.vy = b.vy * 0.85;
               b.vx = tvx * 0.85; b.vy = tvy * 0.85;
-              sound.playClink();
+              if (relSpd > 60) sound.playClink();
             }
           }
         }
