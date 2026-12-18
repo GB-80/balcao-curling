@@ -2252,7 +2252,7 @@
         state.seats = Array(state.numSeats).fill(null);
         state.waitingAtSeat = Array(state.numSeats).fill(null);
         state.glasses = state.glasses.filter((g) => !g.dirty);
-        state.socialQueue = []; state.socialLinks = []; state.socialRolled = new Set();
+        state.socialQueue = []; state.socialLinks = []; state.socialRolled = new Set(); state.queue = [];
         state.phase = 'playing';
         addFloatingText(W * 0.5, H * 0.25, `Scenario ${id} (${sc.shift})`, COLORS.gold);
       }
@@ -2264,7 +2264,7 @@
           if (key[0] === '-') { const i = state.seats.findIndex((s) => s && s.char.key === key.slice(1)); if (i >= 0) state.seats[i] = null; }
           else spawnOrder(-1, charByKey(key));
         }
-        if (!sc.events.length && !state.seats.some(Boolean)) {
+        if (!sc.events.length && !state.seats.some(Boolean) && !state.queue.length) {
           state.scenario = null;
           state.numSeats = getNumSeats(); computeLayout();
           state.seats = Array(state.numSeats).fill(null); state.waitingAtSeat = Array(state.numSeats).fill(null);
@@ -2627,7 +2627,7 @@
         shakeMag: 0,
         tallyInterval: null,
         copFearTimer: 0,
-        uidCounter: 0, bolts: 0, socialTick: 0, socialQueue: [], socialLinks: [], socialRolled: new Set(), scenario: null, socialDebug: false, socialLog: [], lastShift: 'morning', nightBlend: 0,
+        uidCounter: 0, bolts: 0, socialTick: 0, socialQueue: [], socialLinks: [], socialRolled: new Set(), scenario: null, socialDebug: false, socialLog: [], queue: [], lastShift: 'morning', nightBlend: 0,
         vitrine: { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX },
         vitrineTimer: 0,
         nextRushAt: 0,
@@ -2991,13 +2991,57 @@
         let cls = classes[classes.length - 1];
         for (const k of classes) { roll -= wOf(k); if (roll < 0) { cls = k; break; } }
         const pool = CHARACTERS.filter((c) => c.arch === cls);
-        return pool[Math.floor(Math.random() * pool.length)];
+        // Avoid twins: prefer someone who isn't already seated or in line.
+        const here = new Set(state.seats.filter(Boolean).map((x) => x.char.key).concat((state.queue || []).map((q) => q.char.key)));
+        const fresh = pool.filter((c) => !here.has(c.key));
+        const from = fresh.length ? fresh : pool;
+        return from[Math.floor(Math.random() * from.length)];
       }
 
-      function spawnOrder(preferredSeat = -1, forceChar = null) {
+      // Line of clients at the door: arrivals queue when every stool is taken (or someone is already waiting),
+      // and the first in line takes the first free seat. Leaving the line costs the sale, not a walkout.
+      const QUEUE_MAX = 4;
+      const QUEUE_WAIT_SEC = 30;
+      function updateQueue(dt) {
+        for (const q of state.queue) if (!state.walk) q.wait -= dt;
+        state.queue = state.queue.filter((q) => q.wait > 0);
+        while (state.queue.length && getOpenSeats().length) spawnOrder(-1, state.queue.shift().char, true);
+      }
+      function getOpenSeats() {
         const openSeats = [];
         for (let i = 0; i < state.numSeats; i++) {
           if (!state.seats[i] && !hasDirtyOnCoaster(i) && !state.waitingAtSeat[i]) openSeats.push(i);
+        }
+        return openSeats;
+      }
+      function drawQueue() {
+        const n = state.queue.length; if (!n) return;
+        const r = 17, gap = 42, y = 34;
+        const x0 = W * 0.5 - ((n - 1) * gap) / 2;
+        state.queue.forEach((q, k) => {
+          const x = x0 + k * gap, ratio = Math.max(0, q.wait / q.maxWait);
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.fillStyle = 'rgba(255,253,246,0.92)'; ctx.strokeStyle = '#d3c6b2'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(0, 0, r + 2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = ratio > 0.45 ? COLORS.ok : ratio > 0.2 ? COLORS.gold : COLORS.danger;
+          ctx.beginPath(); ctx.arc(0, 0, r + 2, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * ratio); ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.clip();
+          const img = q.char.portrait && PORTRAITS[q.char.portrait];
+          if (img && img.complete && img.naturalWidth) drawPortrait(img, ratio < 0.25 ? FACE.fedUp : FACE.neutral, r * 2.1);
+          else { ctx.fillStyle = q.char.shirt; ctx.fillRect(-r, 2, r * 2, r); ctx.fillStyle = '#f5ceaa'; ctx.beginPath(); ctx.arc(0, -2, r * 0.62, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+        });
+        // Arrow from the head of the line toward the counter.
+        ctx.fillStyle = 'rgba(92,79,65,0.7)';
+        ctx.beginPath(); ctx.moveTo(x0 - 6, y + r + 6); ctx.lineTo(x0 + 6, y + r + 6); ctx.lineTo(x0, y + r + 13); ctx.fill();
+      }
+
+      function spawnOrder(preferredSeat = -1, forceChar = null, fromQueue = false) {
+        const openSeats = getOpenSeats();
+        if (!fromQueue && (openSeats.length === 0 || state.queue.length > 0)) {
+          if (state.queue.length < QUEUE_MAX) state.queue.push({ char: forceChar || pickCharacter(), wait: QUEUE_WAIT_SEC, maxWait: QUEUE_WAIT_SEC });
+          return;
         }
         if (openSeats.length === 0) return;
         const idx = preferredSeat >= 0 && openSeats.includes(preferredSeat)
@@ -3303,7 +3347,7 @@
         state.nextOrderTimer = state.day === 1 ? 8.5 : 6.0;
         state.shakeTime = 0;
         state.copFearTimer = 0;
-        state.bolts = 0; state.socialTick = 0; state.socialQueue = []; state.socialLinks = []; state.socialRolled = new Set(); state.scenario = null; state.lastShift = 'morning'; state.nightBlend = 0;
+        state.queue = []; state.bolts = 0; state.socialTick = 0; state.socialQueue = []; state.socialLinks = []; state.socialRolled = new Set(); state.scenario = null; state.lastShift = 'morning'; state.nightBlend = 0;
         state.vitrine = { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX };
         state.vitrineTimer = 0;
         state.nextRushAt = tune.rushEverySec * 0.8;
@@ -3633,7 +3677,7 @@
               for (let s = 0; s < state.numSeats; s++) {
                 if (state.waitingAtSeat[s] && !hasDirtyOnCoaster(s)) {
                   state.waitingAtSeat[s] = null;
-                  spawnOrder(s);
+                  spawnOrder(s, null, true);
                 }
               }
               return;
@@ -4622,6 +4666,7 @@
         }
         state.nightBlend += ((shiftNow === 'night' ? 1 : 0) - state.nightBlend) * Math.min(1, dt * 0.8);
         updateScenario(dt);
+        updateQueue(dt);
         if (!state.walk) updateSocial(dt);
         if (state.phase !== 'playing') return;
 
@@ -5437,6 +5482,7 @@
         drawCounter();
         drawSeatsAndCoasters();
         drawSocialLinks();
+        drawQueue();
         drawStacks();
         drawBelowCounterStations();
         drawGlassesAndAim();
