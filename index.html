@@ -137,6 +137,14 @@
     }
 
     /* Recipes & Fiado Pop-up Modals */
+    #pour-controls { display: none !important; }
+    #game-menu {
+      position: fixed; inset: 0; background: rgba(34, 29, 24, 0.5);
+      display: flex; align-items: center; justify-content: center; z-index: 65; padding: 16px;
+    }
+    #game-menu.hidden { display: none; }
+    .game-menu-list { display: flex; flex-direction: column; gap: 8px; min-width: 220px; }
+    .game-menu-list .hud-btn { padding: 10px 14px; font-size: 14px; }
     #menu-modal,
     #fiado-modal {
       position: fixed;
@@ -303,7 +311,7 @@
       border-radius: 12px;
       box-shadow: 0 4px 14px rgba(34, 29, 24, 0.14);
       z-index: 20;
-      max-width: calc(100vw - 320px);
+      max-width: calc(100vw - 20px);
       flex-wrap: nowrap;
       overflow-x: auto;
     }
@@ -703,7 +711,7 @@
       #top-left-datetime .dt-val { font-size: 13px; }
       .cash-label { font-size: 7.5px; }
       .cash-value { font-size: 16px; }
-      #hud { left: 8px; bottom: 6px; padding: 4px 8px; gap: 6px; max-width: calc(100vw - 240px); }
+      #hud { left: 8px; bottom: 6px; padding: 4px 8px; gap: 6px; max-width: calc(100vw - 16px); }
       .hud-label { font-size: 7px; }
       .hud-val { font-size: 10px; }
       .hud-btn { padding: 3px 6px; font-size: 8.5px; }
@@ -731,7 +739,7 @@
       .btn-key { font-size: 6px; top: 2px; left: 4px; }
       .btn-name { font-size: 7.5px; }
       .swatch { width: 18px; height: 14px; font-size: 10px; }
-      #hud { left: 8px; right: 8px; bottom: 62px; max-width: none; justify-content: space-between; padding: 5px 8px; gap: 4px; }
+      #hud { left: 8px; right: 8px; bottom: 8px; max-width: none; justify-content: space-between; padding: 5px 8px; gap: 4px; }
       .hud-stat { min-width: 28px; }
       .hud-label { font-size: 7px; }
       .hud-val { font-size: 10.5px; }
@@ -780,11 +788,10 @@
         <span class="hud-val" id="hud-walkouts">0/3</span>
       </div>
       <div class="hud-divider"></div>
-      <button class="hud-btn" id="btn-menu-toggle" title="Open Cardápio (Recipes & Sandwiches)">Cardápio</button>
-      <button class="hud-btn" id="btn-layout-toggle" title="Rearrange your counter stations">Layout</button>
+      <button class="hud-btn" id="btn-game-menu">Menu</button>
+      <button class="hud-btn hidden" id="btn-layout-toggle" title="Rearrange your counter stations">Layout</button>
       <button class="hud-btn hidden" id="btn-layout-reset">Reset layout</button>
-      <button class="hud-btn" id="btn-pause">Pause</button>
-      <button class="hud-btn" id="btn-restart">Restart</button>
+      <button class="hud-btn hidden" id="btn-pause">Pause</button>
     </div>
 
     <!-- Right-side Controls -->
@@ -925,6 +932,22 @@
       </div>
     </div>
 
+    <!-- In-game menu (Gabe, 2026-12-19): replaces the shortcut row and the HUD buttons; opening it pauses the shift. -->
+    <div id="game-menu" class="hidden">
+      <div class="modal">
+        <h2 id="game-menu-title">Menu</h2>
+        <div class="game-menu-list">
+          <button class="primary-btn" id="gm-resume">Resume</button>
+          <button class="hud-btn" id="btn-menu-toggle">Cardápio</button>
+          <button class="hud-btn" id="gm-layout">Layout</button>
+          <button class="hud-btn" id="gm-empty">Empty cup (D)</button>
+          <button class="hud-btn" id="gm-drop">Put bottle down (Space)</button>
+          <button class="hud-btn" id="gm-tips">Tips: OFF</button>
+          <button class="hud-btn" id="btn-restart">Restart</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Setup phase: place the stations, then open the store -->
     <button class="primary-btn hidden" id="btn-open-store">Open the store</button>
 
@@ -1001,6 +1024,9 @@
           pauseBtn: 'Pause',
           resumeBtn: 'Resume',
           restartBtn: 'Restart',
+          gameMenuBtn: 'Menu',
+          emptyCupBtn: 'Empty cup (D)',
+          dropBottleBtn: 'Put bottle down (Space)',
           closeBtn: 'Close',
           nextBtn: 'Next',
           prevBtn: 'Back',
@@ -1258,6 +1284,9 @@
           pauseBtn: 'Pausar',
           resumeBtn: 'Retomar',
           restartBtn: 'Reiniciar',
+          gameMenuBtn: 'Menu',
+          emptyCupBtn: 'Esvaziar copo (D)',
+          dropBottleBtn: 'Largar a garrafa (Espaço)',
           closeBtn: 'Fechar',
           nextBtn: 'Próximo',
           prevBtn: 'Voltar',
@@ -1515,6 +1544,9 @@
           pauseBtn: '一時停止',
           resumeBtn: '再開',
           restartBtn: 'やり直す',
+          gameMenuBtn: 'メニュー',
+          emptyCupBtn: 'カップを空にする (D)',
+          dropBottleBtn: 'ボトルを置く (Space)',
           closeBtn: '閉じる',
           nextBtn: '次へ',
           prevBtn: '戻る',
@@ -1772,6 +1804,9 @@
           pauseBtn: '暂停',
           resumeBtn: '继续',
           restartBtn: '重开',
+          gameMenuBtn: '菜单',
+          emptyCupBtn: '倒空杯子 (D)',
+          dropBottleBtn: '放下瓶子 (空格)',
           closeBtn: '关闭',
           nextBtn: '下一步',
           prevBtn: '上一步',
@@ -2941,7 +2976,9 @@
 
         if (isPortrait) {
           const counterH = Math.max(185, Math.min(250, H * 0.30));
-          const cy = Math.max(122, H * 0.19);
+          // Portrait (Gabe, 2026-12-19): push the play area down toward the thumbs, so the station rows end just above the
+          // bottom HUD (about 56 px); the counter never goes above where it used to be.
+          const cy = Math.max(122, H * 0.19, H - 60 - counterH - 236);
           const seatXs = [];
           for (let i = 0; i < n; i++) {
             seatXs.push(cx + counterW * ((i + 0.5) / n));
@@ -4446,6 +4483,12 @@
         document.getElementById('btn-start').textContent = t.startBtn;
         document.getElementById('btn-open-store').textContent = tr('openStore');
         if (typeof renderTipsBtn === 'function') renderTipsBtn();
+        document.getElementById('btn-game-menu').textContent = tr('gameMenuBtn');
+        document.getElementById('game-menu-title').textContent = tr('gameMenuBtn');
+        document.getElementById('gm-resume').textContent = tr('resumeBtn');
+        document.getElementById('gm-layout').textContent = tr('layoutBtn');
+        document.getElementById('gm-empty').textContent = tr('emptyCupBtn');
+        document.getElementById('gm-drop').textContent = tr('dropBottleBtn');
         document.getElementById('btn-tutorial').textContent = t.tutorialBtn;
         const cashLabels = document.querySelectorAll('#cash-badge .cash-label');
         if (cashLabels[0]) cashLabels[0].textContent = t.cashLabel;
@@ -4641,7 +4684,39 @@
         else if (state.phase === 'paused') { state.phase = 'playing'; e.target.textContent = tr('pauseBtn'); e.target.classList.remove('active'); }
       });
 
-      document.getElementById('btn-restart').addEventListener('click', () => resetGame(false));
+      document.getElementById('btn-restart').addEventListener('click', () => { closeGameMenu(false); resetGame(false); });
+
+      // ---------- In-game menu ----------
+      const gameMenu = document.getElementById('game-menu');
+      let gameMenuPaused = false;
+      function openGameMenu() {
+        if (state.phase === 'menu' || state.phase === 'won' || state.phase === 'lost') return;
+        gameMenuPaused = state.phase === 'playing' && !state.layoutMode;
+        if (gameMenuPaused) state.phase = 'paused';
+        state.pouringLiquid = null; state.spacePouring = false;
+        document.getElementById('gm-drop').classList.toggle('hidden', state.deviceMode !== 'pc');
+        renderTipsBtn();
+        gameMenu.classList.remove('hidden');
+      }
+      function closeGameMenu(resume = true) {
+        gameMenu.classList.add('hidden');
+        if (resume && gameMenuPaused && state.phase === 'paused' && !state.intro && !state.pendingFiado) state.phase = 'playing';
+        gameMenuPaused = false;
+      }
+      document.getElementById('btn-game-menu').addEventListener('click', openGameMenu);
+      document.getElementById('gm-resume').addEventListener('click', () => closeGameMenu());
+      gameMenu.addEventListener('click', (e) => { if (e.target === gameMenu) closeGameMenu(); });
+      document.getElementById('btn-menu-toggle').addEventListener('click', () => closeGameMenu());
+      document.getElementById('gm-layout').addEventListener('click', () => {
+        closeGameMenu();
+        if (!state.layoutMode) document.getElementById('btn-layout-toggle').click();
+      });
+      document.getElementById('gm-empty').addEventListener('click', () => { closeGameMenu(); document.getElementById('btn-dump').click(); });
+      document.getElementById('gm-drop').addEventListener('click', () => {
+        closeGameMenu();
+        if (state.walk && !walkStepIs('pour', 'drop')) { walkBlocked(null); return; }
+        state.heldBottle = null; state.pouringLiquid = null; state.spacePouring = false; updateBottleUI();
+      });
       document.getElementById('btn-overlay-restart').addEventListener('click', () => resetGame(state.phase === 'won', state.phase === 'lost'));
 
       document.getElementById('btn-tune-toggle').addEventListener('click', () => {
@@ -5995,7 +6070,8 @@
       function syncOpenStoreBtn() {
         const show = state.phase === 'setup';
         openStoreBtn.classList.toggle('hidden', !show);
-        document.getElementById('btn-layout-toggle').classList.toggle('hidden', show);
+        // Layout toggle only shows as "Done" while rearranging mid-shift; the menu opens layout mode.
+        document.getElementById('btn-layout-toggle').classList.toggle('hidden', show || !state.layoutMode);
         if (show) openStoreBtn.style.top = Math.round(layout.cy + layout.counterH * (H <= 520 ? 0.26 : 0.42)) + 'px';
       }
       function loop(ts) {
@@ -6169,7 +6245,10 @@
         { id: 'bonita', when: () => state.seats.some((s) => s && s.char.arch === 'bonita'), target: () => seatFace(state.seats.findIndex((s) => s && s.char.arch === 'bonita')) }
       ];
       const tipsBtn = document.getElementById('btn-tips');
-      function renderTipsBtn() { tipsBtn.textContent = tr(introsEnabled ? 'tipsOn' : 'tipsOff'); tipsBtn.classList.toggle('active', introsEnabled); }
+      function renderTipsBtn() {
+        for (const el of [tipsBtn, document.getElementById('gm-tips')]) { el.textContent = tr(introsEnabled ? 'tipsOn' : 'tipsOff'); el.classList.toggle('active', introsEnabled); }
+      }
+      document.getElementById('gm-tips').addEventListener('click', () => tipsBtn.click());
       introsEnabled = storeGet(TIPS_ON_KEY) === '1';
       tipsBtn.addEventListener('click', () => {
         introsEnabled = !introsEnabled;
