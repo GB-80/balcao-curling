@@ -2031,6 +2031,7 @@
         if (cue && cue.sig && has(FACE.signature)) return FACE.signature;
         if (seat.complainTimer > 0 || ratio < 0.25 || (cue && (cue.kind === 'tell' || cue.kind === 'priority'))) return FACE.fedUp;
         if (seat.drinking || seat.eating) return FACE.enjoying;
+        if (seat.complaints > 0) return FACE.fedUp; // already complained: stays sour until served
         if (seat.drunkLevel > 0 && has(FACE.drunk)) return FACE.drunk;
         return FACE.neutral;
       }
@@ -2377,6 +2378,9 @@
       const POISON_COST = 95;
       const CASHIER_HIRE_COST = 140;
       const SERVER_HIRE_COST = 200;
+      const WASHER_HIRE_COST = 160;
+      const SERVER_JOB_SEC = 2.4;
+      const WASHER_JOB_SEC = 3.0;
       const UNLOCK_CHAPA_COST = 80;
       const UNLOCK_VITRINE_COST = 120;
       const MAX_GLASSES = 8;
@@ -2662,6 +2666,9 @@
         hasPoison: false,
         hasCashier: false,
         hasServer: false,
+        hasWasher: false,
+        washerTimer: 0,
+        staffTrails: [],
         layoutMode: false,
         draggingStationKey: null,
         customOffsets: {},
@@ -3164,7 +3171,8 @@
         }
 
         const patMult = tune.mode === 'hardcore' ? 0.8 : (state.day === 1 ? 1.55 : 1.4);
-        const dayPatScale = Math.max(0.65, 1.45 - (state.day - 1) * 0.12);
+        // Early days are gentler (Gabe, 2026-12-19: day 1 felt rushed).
+        const dayPatScale = Math.max(0.65, 1.6 - (state.day - 1) * 0.15);
         const basePat = tune.patienceSec * A.patience;
         const maxPat = basePat * patMult * dayPatScale;
 
@@ -3179,6 +3187,9 @@
           foodDone: !food,
           patience: maxPat,
           maxPatience: maxPat,
+          // Complaints before leaving: when patience runs out they grumble and give you a bit more time.
+          complaintsLeft: state.day <= 2 ? 2 : (state.day <= 4 ? 1 : 0),
+          complaints: 0,
           pingasLeft: A.pingas ? A.pingas : (recipe.name === 'PINGA' ? 1 + Math.floor(Math.random() * 2) : 1),
           drunkLevel: 0,
           asleep: false,
@@ -3326,6 +3337,7 @@
         addItem(tr('shopPoison'), tr('shopPoisonD'), POISON_COST, state.hasPoison, () => { state.hasPoison = true; });
         addItem(tr('shopCashier'), tr('shopCashierD'), CASHIER_HIRE_COST, state.hasCashier, () => { state.hasCashier = true; });
         addItem(tr('shopServer'), tr('shopServerD'), SERVER_HIRE_COST, state.hasServer, () => { state.hasServer = true; });
+        addItem(tr('shopWasher'), tr('shopWasherD'), WASHER_HIRE_COST, state.hasWasher, () => { state.hasWasher = true; });
       }
 
       function endGame(won, msg) {
@@ -3371,6 +3383,7 @@
           state.hasPoison = false;
           state.hasCashier = false;
           state.hasServer = false;
+          state.hasWasher = false;
           state.pourSlots = 1;
           state.score = 0;
           state.fiadoTabs = [];
@@ -3384,6 +3397,8 @@
         state.rushStarted = false;
         state.cashierTimer = 0;
         state.serverTimer = 0;
+        state.washerTimer = 0;
+        state.staffTrails = [];
         const layoutBtn = document.getElementById('btn-layout-toggle');
         if (layoutBtn) { layoutBtn.textContent = tr('layoutBtn'); layoutBtn.classList.remove('active'); }
         document.getElementById('btn-layout-reset')?.classList.add('hidden');
@@ -3669,6 +3684,16 @@
         return true;
       }
 
+      // A client waiting for a dirty stool sits down once it's cleared.
+      function seatWaitersAfterClear() {
+        for (let s = 0; s < state.numSeats; s++) {
+          if (state.waitingAtSeat[s] && !hasDirtyOnCoaster(s)) {
+            state.waitingAtSeat[s] = null;
+            spawnOrder(s, null, true);
+          }
+        }
+      }
+
       function wipeAt(x, y) {
         let wiped = false;
         for (let i = state.puddles.length - 1; i >= 0; i--) {
@@ -3802,12 +3827,7 @@
                 addFloatingText(layout.sinkX, layout.sinkY - 38, tr('stored'), COLORS.ok);
               }
               sound.playClink();
-              for (let s = 0; s < state.numSeats; s++) {
-                if (state.waitingAtSeat[s] && !hasDirtyOnCoaster(s)) {
-                  state.waitingAtSeat[s] = null;
-                  spawnOrder(s, null, true);
-                }
-              }
+              seatWaitersAfterClear();
               return;
             }
             g.x = pos.x; g.y = pos.y;
@@ -4516,6 +4536,7 @@
         state.hasPoison = true;
         state.hasCashier = true;
         state.hasServer = true;
+        state.hasWasher = true;
         resetGame(true, false);
         addFloatingText(W * 0.5, H * 0.25, tr('allUnlocked', { day: state.day }), COLORS.gold);
       }
@@ -4556,27 +4577,54 @@
           state.cashierTimer = 0;
         }
 
-        // Staff Automation: Hired Server auto-delivers ready plated food
+        // Staff Automation: the hired garçom keeps the counter clean (Gabe, 2026-12-19): one job every few seconds,
+        // dirty cups/plates to the SINK (the ones blocking a stool first), then stains (fly-covered first). He doesn't wash.
         if (state.hasServer) {
           state.serverTimer += dt;
-          if (state.serverTimer >= 2.2) {
-            state.serverTimer = 0;
-            for (const g of state.glasses) {
-              if (g.kind === 'plate' && !g.dirty && g.foodType && Math.hypot(g.vx, g.vy) < 16) {
-                const sIdx = state.seats.findIndex((s) => s && !s.asleep && !s.foodDone && s.food === g.foodType);
-                if (sIdx !== -1) {
-                  g.x = layout.seatXs[sIdx];
-                  g.y = layout.coasterY;
-                  tryDeliverItem(g, sIdx);
-                  addFloatingText(g.x, g.y - 42, tr('serverFloat'), COLORS.blue);
-                  break;
-                }
-              }
+          if (state.serverTimer >= SERVER_JOB_SEC) {
+            const busy = (g) => g === state.draggingGlass || Math.hypot(g.vx, g.vy) >= 16 || state.seats.some((s) => s && (s.drinkGlass === g || s.foodGlass === g));
+            const dirty = state.glasses.filter((g) => g.dirty && !busy(g));
+            const onStool = dirty.find((g) => layout.seatXs.some((sx) => Math.hypot(g.x - sx, g.y - layout.coasterY) <= getCoasterRadius()));
+            const g = onStool || dirty[0];
+            const stain = state.puddles.find((p) => p.hasFlies) || state.puddles[0];
+            if (g) {
+              state.serverTimer = 0;
+              state.glasses.splice(state.glasses.indexOf(g), 1);
+              state.sinkQueue.push(g.kind);
+              state.staffTrails.push({ x1: g.x, y1: g.y, x2: layout.sinkX, y2: layout.sinkY, t: 0.6 });
+              addFloatingText(g.x, g.y - 30, tr('serverFloat'), COLORS.blue);
+              sound.playClink();
+              seatWaitersAfterClear();
+            } else if (stain) {
+              state.serverTimer = 0;
+              state.puddles.splice(state.puddles.indexOf(stain), 1);
+              addParticles(stain.x, stain.y, '#ffffff', 6, 70);
+              addFloatingText(stain.x, stain.y - 24, tr('serverFloat'), COLORS.blue);
+              sound.playWipe();
+            } else {
+              state.serverTimer = SERVER_JOB_SEC; // idle: ready for the next mess
             }
           }
         } else {
           state.serverTimer = 0;
         }
+
+        // Staff Automation: the dishwasher scrubs whatever is in the SINK.
+        if (state.hasWasher && state.sinkQueue.length > 0) {
+          state.washerTimer += dt;
+          if (state.washerTimer >= WASHER_JOB_SEC) {
+            state.washerTimer = 0;
+            state.sinkQueue.shift();
+            state.scrubProgress = 0;
+            addParticles(layout.sinkX, layout.sinkY, '#ffffff', 6, 65);
+            sound.playClink();
+            addFloatingText(layout.sinkX, layout.sinkY - 36, tr('washerFloat'), COLORS.ok);
+          }
+        } else {
+          state.washerTimer = 0;
+        }
+        for (const t of state.staffTrails) t.t -= dt;
+        state.staffTrails = state.staffTrails.filter((t) => t.t > 0);
 
         if (state.unlockedVitrine && VITRINE_FOODS.some((f) => state.vitrine[f] < VITRINE_MAX)) {
           state.vitrineTimer += dt;
@@ -4717,6 +4765,14 @@
               boltSeat(i, true);
               if (state.phase !== 'playing') return;
               continue;
+            }
+            if (seat.patience <= 0 && seat.complaintsLeft > 0) {
+              seat.complaintsLeft -= 1;
+              seat.complaints += 1;
+              seat.patience = seat.maxPatience * 0.3;
+              seat.complainTimer = 1.1;
+              sound.playGrunt();
+              addFloatingText(layout.seatXs[i], layout.cy - 68, tr(seat.complaints === 1 ? 'complainA' : 'complainB'), COLORS.danger);
             }
             if (seat.patience <= 0 && (seat.socialPat || 1) > 1.01) {
               // Drained faster by a neighbour: a bolt (pays less, half a walkout), the player's pairing mistake.
@@ -5155,6 +5211,14 @@
             const ratio = Math.max(0, seat.patience / seat.maxPatience);
             drawCharacter(sx, fy, seat, ratio);
             drawSocialCues(sx, fy, seat);
+            for (let k = 0; k < (seat.complaints || 0); k++) {
+              // One red "!" per complaint, left of the face: the next time patience runs out with no "!" left, they go.
+              const kx = sx - 34, ky = fy - 14 + k * 15;
+              ctx.fillStyle = COLORS.danger; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+              ctx.beginPath(); ctx.arc(kx, ky, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+              ctx.fillStyle = '#fff'; ctx.font = '900 9px Inter, sans-serif'; ctx.textAlign = 'center';
+              ctx.fillText('!', kx, ky + 3.2);
+            }
             if (seat.asleep) {
               ctx.font = '900 10px Inter, sans-serif'; ctx.fillStyle = COLORS.danger; ctx.textAlign = 'center';
               ctx.fillText(tr('slapPrompt'), sx, fy - 30);
@@ -5576,6 +5640,19 @@
         ctx.restore();
       }
 
+      // Garçom's path from a cleared item to the SINK: a short fading dotted line.
+      function drawStaffTrails() {
+        if (!state.staffTrails.length) return;
+        ctx.save();
+        ctx.setLineDash([4, 6]);
+        ctx.lineWidth = 2.5;
+        for (const t of state.staffTrails) {
+          ctx.strokeStyle = `rgba(47,111,159,${Math.min(1, t.t / 0.6).toFixed(2)})`;
+          ctx.beginPath(); ctx.moveTo(t.x1, t.y1); ctx.lineTo(t.x2, t.y2); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       function drawLayoutOverlay() {
         if (!state.layoutMode) return;
         ctx.save();
@@ -5634,6 +5711,7 @@
         drawMoneyDrops();
         drawSideViewCutaway();
         drawEffects();
+        drawStaffTrails();
         drawHeldTool();
         drawLayoutOverlay();
         drawGuide();
