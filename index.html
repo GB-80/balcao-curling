@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v4.9.1-scale</title>
+  <title>Balcão Curling v4.9-scale</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -5389,15 +5389,6 @@
             const nextSpd = Math.max(0, nSpd - friction * dt);
             g.vx = nSpd > 0 ? (g.vx / nSpd) * nextSpd : 0;
             g.vy = nSpd > 0 ? (g.vy / nSpd) * nextSpd : 0;
-            // Customer-side edge: items stop against it (small bounce), they never fly off the top.
-            const topEdge = layout.cy + g.radius * 0.6;
-            if (g.y < topEdge) {
-              g.y = topEdge;
-              if (g.vy < 0) {
-                if (g.vy < -60) sound.playClink();
-                g.vy = -g.vy * 0.25; g.vx *= 0.7;
-              }
-            }
 
             if (nextSpd === 0 && !g.dirty) {
               for (let s = 0; s < state.numSeats; s++) {
