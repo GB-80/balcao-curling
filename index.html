@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v5.1-caramelo</title>
+  <title>Balcão Curling v5.2-caramelo-mood</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -2877,6 +2877,20 @@
       function scheduleDog(minS, maxS, chance) {
         state.dogAt = Math.random() < chance ? state.elapsed + minS + Math.random() * (maxS - minS) : -1;
       }
+      // Unwritten dog rules (Gabe, 2026-12-19; no labels, the player finds them out): while he sits by the rotisserie,
+      // cachaceiros and the good people (pensionistas, CLTs) lose patience slower; the Doutores get annoyed while he
+      // begs; and Bonita shows up more often.
+      const DOG_LOVERS = ['cachaceiro', 'regular', 'clt'];
+      const DOG_LOVE = 0.75;       // patience drain multiplier for dog lovers
+      const DOG_ANNOY = 1.8;       // Doutores' drain while he begs
+      const DOG_BONITA_WEIGHT = 2.5;
+      function dogSitting() { return !!state.dog && state.dog.state === 'sit'; }
+      function dogMood(seat) {
+        if (!dogSitting()) return 1;
+        if (DOG_LOVERS.includes(seat.char.arch)) return DOG_LOVE;
+        if (seat.char.arch === 'boss' && state.dog.beg > 0) return DOG_ANNOY;
+        return 1;
+      }
       function dogSpot() { return { x: Math.max(30, layout.rotisserieX - 62), y: layout.rotisserieY + 16 }; }
       const FIADO_NEVER = ['boss', 'maraja', 'patricinha'];
       const FIADO_SPREAD_CHANCE = 0.15;
@@ -3821,7 +3835,7 @@
         const classes = Object.keys(ARCHETYPES).filter((k) => k !== 'joker' && state.day >= ARCHETYPES[k].fromDay
           && !(state.copFearTimer > 0 && k === 'deadbeat') && CHARACTERS.some((c) => c.arch === k));
         const shift = getShift();
-        const wOf = (k) => ARCHETYPES[k].weight * ((SHIFT_WEIGHTS[k] || {})[shift] || 1);
+        const wOf = (k) => ARCHETYPES[k].weight * ((SHIFT_WEIGHTS[k] || {})[shift] || 1) * (k === 'bonita' && dogSitting() ? DOG_BONITA_WEIGHT : 1);
         let roll = Math.random() * classes.reduce((sum, k) => sum + wOf(k), 0);
         let cls = classes[classes.length - 1];
         for (const k of classes) { roll -= wOf(k); if (roll < 0) { cls = k; break; } }
@@ -5654,6 +5668,7 @@
                 d.next = DOG_BEG_EVERY[0] + Math.random() * (DOG_BEG_EVERY[1] - DOG_BEG_EVERY[0]);
                 sound.playWhine();
                 addFloatingText(d.x, d.y - 34, tr('dogWhine'), COLORS.gold);
+                state.seats.forEach((st) => { if (st && st.char.arch === 'boss' && !st.asleep) st.complainTimer = Math.max(st.complainTimer || 0, 0.8); });
               }
             } else if (d.state === 'leave') {
               d.x += 200 * dt;
@@ -5832,7 +5847,7 @@
             const dayFilthScale = 1 + Math.max(0, state.day - 1) * 0.15;
             const filthPenalty = isDrunkard ? 0 : ((isNormalLady ? 2.6 : 1.15) * dayFilthScale);
             const grossPenalty = (roachIn || seat.disgusted) ? filthPenalty : 0;
-            if (!state.walk) seat.patience -= (1 + grossPenalty) * (seat.socialPat || 1) * tvCalm() * dt;
+            if (!state.walk) seat.patience -= (1 + grossPenalty) * (seat.socialPat || 1) * tvCalm() * dogMood(seat) * dt;
             if (seat.patience <= 0 && seat.complaintsLeft > 0) {
               seat.complaintsLeft -= 1;
               seat.complaints += 1;
