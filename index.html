@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.2-glass-sfx</title>
+  <title>Balcão Curling v6.3-bonita-fiado-liquids</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -1147,6 +1147,8 @@
           scrub: 'SCRUB',
           cleanPrompt: 'CLEAN!',
           brew: 'BREW...',
+          boil: 'BOILING...',
+          freshLeite: 'FRESH LEITE!',
           trash: 'TRASH!',
           drag: 'DRAG!',
           cooking: 'COOKING',
@@ -1163,6 +1165,8 @@
           shopAllowD: 'Bigger customer zone for cup + plate side by side',
           shopPoison: 'Cockroach Poison',
           shopPoisonD: 'Auto-kills roaches that walk near the bait on the counter',
+          shopLiquid: 'Bigger bottles ({n}/2)',
+          shopLiquidD: 'Café and leite last longer, every bottle pours faster',
           shopCashier: 'Hire Cashier',
           shopCashierD: 'Auto-collects cash from the counter to the register',
           shopServer: 'Hire Server',
@@ -1491,6 +1495,8 @@
           scrub: 'ESFREGAR',
           cleanPrompt: 'LIMPAR!',
           brew: 'PASSANDO...',
+          boil: 'FERVENDO...',
+          freshLeite: 'LEITE FERVIDO!',
           trash: 'LIXO!',
           drag: 'ARRASTAR!',
           cooking: 'ASSANDO',
@@ -1507,6 +1513,8 @@
           shopAllowD: 'Zona maior para copo e prato lado a lado',
           shopPoison: 'Veneno de Barata',
           shopPoisonD: 'Mata sozinho as baratas perto da isca no balcão',
+          shopLiquid: 'Garrafas maiores ({n}/2)',
+          shopLiquidD: 'Café e leite duram mais, todas as garrafas servem mais rápido',
           shopCashier: 'Contratar Caixa',
           shopCashierD: 'Recolhe o dinheiro do balcão para o caixa automaticamente',
           shopServer: 'Contratar Garçom',
@@ -1835,6 +1843,8 @@
           scrub: 'こする',
           cleanPrompt: '掃除!',
           brew: '抽出中...',
+          boil: '沸かし中...',
+          freshLeite: 'ミルク完成!',
           trash: '捨てる!',
           drag: '運ぶ!',
           cooking: '調理中',
@@ -1851,6 +1861,8 @@
           shopAllowD: 'カップと皿を並べられる広いお客ゾーン',
           shopPoison: 'ゴキブリ毒',
           shopPoisonD: 'カウンターの餌に近づくゴキブリを自動で退治',
+          shopLiquid: '大きいボトル ({n}/2)',
+          shopLiquidD: 'コーヒーとミルクが長持ち、どのボトルも速く注げる',
           shopCashier: 'レジ係を雇う',
           shopCashierD: 'カウンターの現金を自動でレジに回収',
           shopServer: '給仕を雇う',
@@ -2179,6 +2191,8 @@
           scrub: '刷洗',
           cleanPrompt: '清洁!',
           brew: '冲泡中...',
+          boil: '煮沸中...',
+          freshLeite: '牛奶好了!',
           trash: '丢弃!',
           drag: '拖动!',
           cooking: '烹饪中',
@@ -2195,6 +2209,8 @@
           shopAllowD: '更大的顾客区，杯子和盘子可并排',
           shopPoison: '蟑螂药',
           shopPoisonD: '自动消灭靠近吧台诱饵的蟑螂',
+          shopLiquid: '大瓶 ({n}/2)',
+          shopLiquidD: '咖啡和牛奶更耐用，每个瓶子倒得更快',
           shopCashier: '雇收银员',
           shopCashierD: '自动把吧台上的现金收进收银机',
           shopServer: '雇服务员',
@@ -3069,9 +3085,13 @@
       const SLING_SEQ_GAP = 0.28; // seconds between items in a sequence
       const ALLOWANCE_COSTS = [0, 70, 120, 180];
       const POISON_COST = 95;
+      // v6.3 (Gabe): liquids upgrade, 2 levels; each makes café/leite last longer and every bottle pour faster.
+      const LIQUID_COSTS = [120, 250];
+      const LIQUID_CAP = [1, 1.5, 2];
+      const LIQUID_SPEED = [1, 1.25, 1.5];
       const MAX_POISONS = 3; // Gabe 2026-12-19: buy up to 3 baits, place each anywhere (layout mode)
       // v5.11 (Gabe): the 3rd bait upgrade gives 3 traps with double the radius.
-      function baitRadius() { return (state.poisons || 0) >= 3 ? 88 : 44; }
+      function baitRadius() { const n = state.poisons || 0; return n >= 3 ? 88 : n >= 2 ? 66 : 44; } // v6.3 (Gabe): each upgrade adds a bait and widens the radius
       function baitSpots() {
         const out = [];
         for (let k = 0; k < Math.min(state.poisons || 0, MAX_POISONS); k++) out.push({ x: layout['poison' + k + 'X'], y: layout['poison' + k + 'Y'] });
@@ -3091,6 +3111,7 @@
       const FOOD_HEAT_SEC = 48;
       const SCRUBS_TO_CLEAN = 4;
       const BREW_DURATION = 6.5;
+      const BOIL_DURATION = 6; // v6.3 (Gabe): leite has to boil first, like the coffee maker
       const CAFE_REFILL_COST = 6;
       const LEITE_REFILL_COST = 4;
       const COOK_READY_SEC = 4.0;
@@ -3183,6 +3204,7 @@
       const DOG_LOVERS = ['cachaceiro', 'regular', 'clt'];
       const DOG_LOVE = 0.75;       // patience drain multiplier for dog lovers
       const DOG_ANNOY = 1.8;       // Doutores' drain while he begs
+      const BONITA_CHANCE = 0.10;
       const DOG_BONITA_WEIGHT = 1.5; // Bonita stays rare (Gabe: under 10%): about 5-6% normally, about 8% with the dog
       function dogSitting() { return !!state.dog && state.dog.state === 'sit'; }
       function dogMood(seat) {
@@ -3229,8 +3251,15 @@
         state.ledger[k] = (state.ledger[k] || 0) + v;
       }
       function dogSpot() { return { x: Math.max(30, layout.rotisserieX - 62), y: layout.rotisserieY + 16 }; }
-      const FIADO_NEVER = ['boss', 'maraja', 'patricinha'];
+      const FIADO_NEVER = ['boss', 'maraja', 'patricinha', 'bonita']; // v6.3 (Gabe): Bonita never asks fiado
       const FIADO_SPREAD_CHANCE = 0.15;
+      // v6.3 (Gabe): only the characters present (seated or in line) when you give Zé fiado can ask for it later.
+      function noteFiadoWitnesses() {
+        const w = new Set(state.fiadoWitnesses || []);
+        for (const x of state.seats) if (x && x.char.arch !== 'deadbeat') w.add(x.char.key);
+        for (const q of state.queue || []) if (q.char.arch !== 'deadbeat') w.add(q.char.key);
+        state.fiadoWitnesses = [...w];
+      }
       const FORNADA_SEC = 10;
 
       const tune = {
@@ -3827,6 +3856,8 @@
         dog: null,
         dogAt: -1,
         fiadoOpen: false,
+        fiadoWitnesses: [],
+        liquidLvl: 0,
         phase1Done: false,
         washerTimer: 0,
         staffTrails: [],
@@ -3860,6 +3891,7 @@
         draggingCloth: false,
         supplies: { cafe: 1.0, leite: 1.0, pinga: 1.0 },
         cafeBrewTimer: 0,
+        leiteBoilTimer: 0,
         sinkQueue: [],
         scrubProgress: 0,
         scrubLastX: null,
@@ -4337,7 +4369,18 @@
       function pickCharacter() {
         // Pick a class by weight among the unlocked ones, then one of its characters.
         const patriHere = state.seats.some((x) => x && x.char.arch === 'patricinha') || (state.queue || []).some((q) => q.char.arch === 'patricinha');
-        const classes = Object.keys(ARCHETYPES).filter((k) => k !== 'joker' && state.day >= ARCHETYPES[k].fromDay
+        // v6.3 (Gabe): one Bonita at a time, flat 10% per arrival (15% while the dog sits, until she shows up; then 10% again).
+        const bonitaHere = state.seats.some((x) => x && x.char.arch === 'bonita') || (state.queue || []).some((q) => q.char.arch === 'bonita');
+        if (!dogSitting()) state.bonitaSinceDog = false;
+        if (!bonitaHere && state.day >= ARCHETYPES.bonita.fromDay) {
+          const boost = dogSitting() && !state.bonitaSinceDog ? DOG_BONITA_WEIGHT : 1;
+          if (Math.random() < BONITA_CHANCE * boost) {
+            if (dogSitting()) state.bonitaSinceDog = true;
+            const bs = CHARACTERS.filter((c) => c.arch === 'bonita');
+            return bs[Math.floor(Math.random() * bs.length)];
+          }
+        }
+        const classes = Object.keys(ARCHETYPES).filter((k) => k !== 'joker' && k !== 'bonita' && state.day >= ARCHETYPES[k].fromDay
           && !(k === 'patricinha' && patriHere) // v5.11 (Gabe): only one Patricinha at a time
           && !(state.copFearTimer > 0 && k === 'deadbeat') && CHARACTERS.some((c) => c.arch === k));
         const shift = getShift();
@@ -4479,7 +4522,7 @@
           uid: ++state.uidCounter,
           socialPat: 1, socialSpeed: 1, socialTip: 0, socialRules: [], cue: null, look: 0,
           // Zé always asks for fiado; once you gave him fiado, others may ask too.
-          fiado: char.arch === 'deadbeat' || (state.fiadoOpen && !FIADO_NEVER.includes(char.arch) && Math.random() < FIADO_SPREAD_CHANCE)
+          fiado: char.arch === 'deadbeat' || (state.fiadoOpen && (state.fiadoWitnesses || []).includes(char.key) && !FIADO_NEVER.includes(char.arch) && Math.random() < FIADO_SPREAD_CHANCE)
         };
         // Fiado askers wait twice as long (Gabe, 2026-12-19): they're in no hurry, they're not paying.
         if (state.seats[idx].fiado) { state.seats[idx].patience *= 2; state.seats[idx].maxPatience *= 2; }
@@ -4620,6 +4663,8 @@
         const slotCost = state.pourSlots < 4 ? UPGRADE_COSTS[state.pourSlots] : 0;
         addItem(tr('shopSlot', { n: state.pourSlots }), tr('shopSlotD'), slotCost, state.pourSlots >= 4, () => { state.pourSlots = state.pourSlots === 1 ? 2 : 4; });
         // v6.0 (Gabe): seat allowance removed from the shop; the class radius system is more interesting.
+        const lq = state.liquidLvl || 0;
+        addItem(tr('shopLiquid', { n: lq }), tr('shopLiquidD'), lq < 2 ? LIQUID_COSTS[lq] : 0, lq >= 2, () => { state.liquidLvl = lq + 1; });
         addItem(`${tr('shopPoison')} (${state.poisons}/${MAX_POISONS})`, tr('shopPoisonD'), POISON_COST, state.poisons >= MAX_POISONS, () => { state.poisons += 1; });
         const perDay = (k) => (autoDef(k).daily ? ' · ' + tr('perDay', { n: autoDef(k).daily }) : '');
         addItem(tr('shopCashier'), tr('shopCashierD') + perDay('cashier'), CASHIER_HIRE_COST, state.hasCashier, () => { state.hasCashier = true; });
@@ -4703,6 +4748,8 @@
           state.hasTv = false;
           state.autoOff = {};
           state.fiadoOpen = false;
+          state.fiadoWitnesses = [];
+          state.liquidLvl = 0;
           state.phase1Done = false;
           state.pourSlots = 1;
           state.score = 0;
@@ -4769,6 +4816,7 @@
         state.draggingCloth = false;
         state.supplies = { cafe: 1.0, leite: 1.0, pinga: 1.0 };
         state.cafeBrewTimer = 0;
+        state.leiteBoilTimer = 0;
         state.sinkQueue = [];
         state.scrubProgress = 0;
         state.scrubAccum = 0;
@@ -4905,7 +4953,7 @@
             payDay: state.day + 1 + Math.floor(Math.random() * 2),
             willPay: Math.random() < (isZe ? 0.65 : 0.85)
           });
-          if (isZe) state.fiadoOpen = true; // word gets around: others may ask for fiado now
+          if (isZe) { state.fiadoOpen = true; noteFiadoWitnesses(); } // whoever saw it may ask for fiado later
           addFloatingText(layout.seatXs[s], layout.coasterY - 26, tr('fiadoTab', { amount: tabAmount }), COLORS.gold);
           sound.playClink();
           state.served += 1;
@@ -5470,14 +5518,15 @@
         }
 
         if (Math.hypot(pos.x - layout.refillLeiteX, pos.y - layout.refillLeiteY) <= 30 + touchPad) {
+          if (state.leiteBoilTimer > 0) return;
           if (state.score < LEITE_REFILL_COST) {
             addFloatingText(layout.refillLeiteX, layout.refillLeiteY - 28, tr('needCash', { amount: LEITE_REFILL_COST }), COLORS.danger);
             return;
           }
           state.score -= LEITE_REFILL_COST; ledgerAdd('refills', LEITE_REFILL_COST);
-          state.supplies.leite = 1.0;
+          state.leiteBoilTimer = BOIL_DURATION;
           sound.playClink();
-          addFloatingText(layout.refillLeiteX, layout.refillLeiteY - 28, '-' + money(LEITE_REFILL_COST), COLORS.ok);
+          addFloatingText(layout.refillLeiteX, layout.refillLeiteY - 28, tr('boil'), COLORS.gold);
           return;
         }
 
@@ -5898,7 +5947,7 @@
             payDay: state.day + 1 + Math.floor(Math.random() * 2),
             willPay: Math.random() < (pf.isZe ? 0.65 : 0.85)
           });
-          if (pf.isZe) state.fiadoOpen = true; // word gets around: others may ask for fiado now
+          if (pf.isZe) { state.fiadoOpen = true; noteFiadoWitnesses(); } // whoever saw it may ask for fiado later
           addFloatingText(layout.seatXs[pf.seatIdx] || W * 0.5, layout.coasterY - 26, tr('fiadoTab', { amount: pf.amount }), COLORS.gold);
         }
         state.pendingFiado = null;
@@ -6117,6 +6166,7 @@
         state.pourSlots = 4;
         state.seatAllowanceLevel = 3;
         state.poisons = MAX_POISONS;
+        state.liquidLvl = 2;
         state.hasCashier = true;
         state.hasServer = true;
         state.hasWasher = true;
@@ -6134,6 +6184,7 @@
         state.pourSlots = 4;
         state.seatAllowanceLevel = 3;
         state.poisons = MAX_POISONS;
+        state.liquidLvl = 2;
         state.hasCashier = true;
         state.hasServer = true;
         state.hasWasher = true;
@@ -6285,6 +6336,14 @@
           state.vitrineTimer = 0;
         }
 
+        if (state.leiteBoilTimer > 0) {
+          state.leiteBoilTimer = Math.max(0, state.leiteBoilTimer - dt);
+          if (state.leiteBoilTimer === 0) {
+            state.supplies.leite = 1.0;
+            sound.playCoin(true);
+            addFloatingText(layout.refillLeiteX, layout.refillLeiteY - 28, tr('freshLeite'), COLORS.ok);
+          }
+        }
         if (state.cafeBrewTimer > 0) {
           state.cafeBrewTimer = Math.max(0, state.cafeBrewTimer - dt);
           if (state.cafeBrewTimer === 0) {
@@ -6318,9 +6377,10 @@
         if (activePourKey && pourGlass) {
           const isPinga = activePourKey === 'pinga';
           if (isPinga || state.supplies[activePourKey] > 0) {
-            const amt = tune.pourSpeed * dt;
+            const lv = Math.min(2, state.liquidLvl || 0);
+            const amt = tune.pourSpeed * LIQUID_SPEED[lv] * dt;
             pourGlass[activePourKey] += amt;
-            if (!isPinga) state.supplies[activePourKey] = Math.max(0, state.supplies[activePourKey] - amt * 0.22);
+            if (!isPinga) state.supplies[activePourKey] = Math.max(0, state.supplies[activePourKey] - amt * 0.22 / LIQUID_CAP[lv]);
             if (activePourKey === 'cafe') { pourGlass.heat = COFFEE_HEAT_SEC; pourGlass.cold = false; }
             if (totalFill(pourGlass) > 1.04) {
               pourGlass.spilled = true;
@@ -7128,8 +7188,12 @@
         ctx.fillStyle = COLORS.leite; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
         roundRect(ctx, mlx - 22, mly - 26, 44, 52, 7); ctx.fill(); ctx.stroke();
         ctx.fillStyle = COLORS.blue; ctx.fillRect(mlx - 20, mly - 8, 40, 11);
+        if (state.leiteBoilTimer > 0) {
+          ctx.fillStyle = '#e5dfd5'; ctx.fillRect(mlx - 18, mly + 6, 36, 5);
+          ctx.fillStyle = COLORS.gold; ctx.fillRect(mlx - 18, mly + 6, 36 * (1 - state.leiteBoilTimer / BOIL_DURATION), 5);
+        }
         ctx.fillStyle = COLORS.ink; ctx.font = '800 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(money(LEITE_REFILL_COST), mlx, mly + 20);
+        ctx.fillText(state.leiteBoilTimer > 0 ? tr('boil') : money(LEITE_REFILL_COST), mlx, mly + 20);
 
         const cmx = layout.refillCafeX, cmy = layout.refillCafeY;
         ctx.fillStyle = '#4a3d33'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
@@ -7952,7 +8016,7 @@
         { id: 'flies', when: () => state.puddles.some((p) => p.hasFlies), target: () => { const p = state.puddles.find((x) => x.hasFlies); return p ? ring(p.x, p.y, 30) : null; } },
         { id: 'waiting', when: () => state.waitingAtSeat.some(Boolean), target: () => ring(layout.seatXs[state.waitingAtSeat.findIndex(Boolean)], layout.coasterY, getCoasterRadius()) },
         { id: 'cafeLow', when: () => state.supplies.cafe < 0.3 && state.cafeBrewTimer <= 0, target: () => ring(layout.refillCafeX, layout.refillCafeY, 32) },
-        { id: 'leiteLow', when: () => state.supplies.leite < 0.3, target: () => ring(layout.refillLeiteX, layout.refillLeiteY, 32) },
+        { id: 'leiteLow', when: () => state.supplies.leite < 0.3 && state.leiteBoilTimer <= 0, target: () => ring(layout.refillLeiteX, layout.refillLeiteY, 32) },
         { id: 'cupsLow', when: () => getFreeCups() <= 2 && state.glassesLeft > 2, target: () => ring(layout.sinkX, layout.sinkY, 46) },
         { id: 'rush', when: () => state.rushStarted, target: () => null },
         { id: 'bread', when: () => state.seats.some((s) => s && s.bread && !s.breadDone), target: () => seatFace(state.seats.findIndex((s) => s && s.bread && !s.breadDone)) },
