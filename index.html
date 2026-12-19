@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v5.3-dog-bonita-sfx</title>
+  <title>Balcão Curling v5.3.1-bonita-rare</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -2883,7 +2883,7 @@
       const DOG_LOVERS = ['cachaceiro', 'regular', 'clt'];
       const DOG_LOVE = 0.75;       // patience drain multiplier for dog lovers
       const DOG_ANNOY = 1.8;       // Doutores' drain while he begs
-      const DOG_BONITA_WEIGHT = 2.5;
+      const DOG_BONITA_WEIGHT = 1.5; // Bonita stays rare (Gabe: under 10%): about 5-6% normally, about 8% with the dog
       function dogSitting() { return !!state.dog && state.dog.state === 'sit'; }
       function dogMood(seat) {
         if (!dogSitting()) return 1;
