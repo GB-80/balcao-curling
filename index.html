@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v4.9.8-slap-sfx</title>
+  <title>Balcão Curling v5.0-phase1</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -139,7 +139,7 @@
     /* Recipes & Fiado Pop-up Modals */
     #pour-controls { display: none !important; }
     /* The HTML panels scale with the canvas (set from resize()); zoom also scales their top offsets, so JS sets logical px. */
-    #top-left-hud, #hud, #tune-drawer, #btn-open-store, #setup-banner, #guide-card, #game-menu .modal { zoom: var(--uiz, 1); }
+    #top-left-hud, #hud, #tune-drawer, #setup-card, #guide-card, #game-menu .modal { zoom: var(--uiz, 1); }
     #game-menu {
       position: fixed; inset: 0; background: rgba(34, 29, 24, 0.5);
       display: flex; align-items: center; justify-content: center; z-index: 65; padding: 16px;
@@ -567,28 +567,40 @@
       #guide-card .primary-btn { padding: 4px 12px; font-size: 11px; }
     }
 
-    #btn-open-store {
-      position: fixed;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      z-index: 45;
-      font-size: 18px;
-      padding: 14px 30px;
-      background: var(--ok);
-      box-shadow: 0 6px 18px rgba(34, 29, 24, 0.35);
-    }
-    #btn-open-store.hidden, #setup-banner.hidden { display: none; }
-    #setup-banner {
+    /* Setup card (v5.0): one pop-up box with the day, the instructions, today's on/off systems and the Open button. */
+    #setup-card {
       position: fixed; left: 50%; transform: translate(-50%, -100%); z-index: 45;
-      width: max-content; max-width: min(560px, calc(100vw - 24px)); text-align: center;
-      background: #fffcf5; color: var(--ink); border: 3px solid var(--ink); border-radius: 12px;
-      padding: 8px 14px; font-size: 16px; font-weight: 800; line-height: 1.3;
-      box-shadow: 0 6px 16px rgba(34, 29, 24, 0.25);
+      width: max-content; max-width: min(520px, calc(100vw - 24px)); text-align: center;
+      background: #fffcf5; color: var(--ink); border: 3px solid var(--ink); border-radius: 14px;
+      padding: 10px 16px 12px; box-shadow: 0 8px 22px rgba(34, 29, 24, 0.32);
     }
-    @media (max-height: 520px) { #setup-banner { font-size: 13px; padding: 5px 10px; } }
+    #setup-card.hidden { display: none; }
+    #setup-title { font-size: 18px; font-weight: 900; margin-bottom: 2px; }
+    #setup-banner { font-size: 14px; font-weight: 800; line-height: 1.3; }
+    #setup-hint { font-size: 12px; font-weight: 800; color: #8a5a2b; margin-top: 3px; }
+    #setup-auto { margin-top: 6px; }
+    #setup-auto:empty { display: none; }
+    .auto-title { font-size: 10px; font-weight: 900; color: #6b5d4d; text-transform: uppercase; letter-spacing: 0.04em; }
+    .auto-chips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; margin: 4px 0 3px; }
+    .auto-chip { padding: 4px 8px; border: 2px solid var(--ink); border-radius: 8px; font-size: 11px; font-weight: 900; cursor: pointer; background: #e6dfd2; color: #6b5d4d; }
+    .auto-chip.on { background: var(--ok); color: #fff; }
+    .auto-cost { font-size: 11px; font-weight: 900; color: var(--danger); }
+    #btn-open-store { margin-top: 8px; font-size: 18px; padding: 12px 30px; background: var(--ok); box-shadow: 0 4px 12px rgba(34, 29, 24, 0.3); }
     @media (max-height: 520px) {
-      #btn-open-store { font-size: 14px; padding: 8px 18px; }
+      #setup-card { padding: 6px 12px 8px; }
+      #setup-title { font-size: 15px; }
+      #setup-banner { font-size: 12px; }
+      #btn-open-store { font-size: 14px; padding: 7px 18px; margin-top: 5px; }
     }
+    @media (max-width: 600px) and (orientation: portrait) {
+      #setup-card { padding: 6px 10px 8px; }
+      #setup-title { font-size: 15px; }
+      #setup-banner { font-size: 12px; }
+      #setup-hint { font-size: 11px; }
+      .auto-chip { font-size: 10px; padding: 3px 6px; }
+      #btn-open-store { font-size: 15px; padding: 8px 20px; margin-top: 6px; }
+    }
+    .cash-goal { display: block; font-size: 9px; font-weight: 900; color: #8a5a2b; letter-spacing: 0.02em; }
 
     #overlay, #start-screen {
       position: fixed;
@@ -767,6 +779,7 @@
       <div id="cash-badge">
         <span class="cash-label">Cash Earned</span>
         <span class="cash-value" id="hud-score">R$ 0</span>
+        <span class="cash-goal" id="hud-goal">Goal R$ 5000</span>
       </div>
       <div id="top-left-datetime">
         <div class="dt-item">
@@ -851,6 +864,7 @@
         </div>
         <div class="tune-toggles">
           <button id="btn-dev-advance-day" class="on">Advance Day + Unlock All</button>
+          <button id="btn-dev-unlock-all" class="on">Unlock all upgrades</button>
           <button id="btn-reset-tutorials">Reset tutorials</button>
         </div>
         <div class="tune-toggles">
@@ -965,8 +979,13 @@
     </div>
 
     <!-- Setup phase: place the stations, then open the store -->
-    <div id="setup-banner" class="hidden"></div>
-    <button class="primary-btn hidden" id="btn-open-store">Open the store</button>
+    <div id="setup-card" class="hidden">
+      <div id="setup-title"></div>
+      <div id="setup-banner"></div>
+      <div id="setup-hint"></div>
+      <div id="setup-auto"></div>
+      <button class="primary-btn" id="btn-open-store">Open the store</button>
+    </div>
 
     <!-- Recipes & Sandwiches Pop-up Modal -->
     <div id="menu-modal" class="hidden">
@@ -1003,6 +1022,7 @@
         <p id="overlay-msg">You served all clients.</p>
         <div id="shop-items"></div>
         <button class="primary-btn" id="btn-overlay-restart">Start Day 2</button>
+        <button class="primary-btn hidden" id="btn-overlay-newgame" style="background: var(--blue); margin-left: 6px;">New game</button>
       </div>
     </div>
 
@@ -1288,6 +1308,49 @@
           cashierCollect: 'CASHIER +R${amount}',
           noFiado: 'NO FIADO!',
           fiadoTab: 'FIADO R${amount}',
+          pauseBig: "PAUSE",
+          wd0: "MON",
+          wd1: "TUE",
+          wd2: "WED",
+          wd3: "THU",
+          wd4: "FRI",
+          wd5: "SAT",
+          wd6: "SUN",
+          wdl0: "Monday",
+          wdl1: "Tuesday",
+          wdl2: "Wednesday",
+          wdl3: "Thursday",
+          wdl4: "Friday",
+          wdl5: "Saturday",
+          wdl6: "Sunday",
+          setupTitle: "Day {day} · {wd}",
+          setupWeekday: "Weekday: bread sells best in the morning.",
+          setupWeekend: "Weekend: roast chicken sells, less bread.",
+          autoTitle: "Run today (tap to switch on/off)",
+          autoCost: "Costs today: R$ {n}",
+          perDay: "R$ {n}/day",
+          autoCashier: "Cashier",
+          autoServer: "Garçom",
+          autoWasher: "Dishwasher",
+          autoRotisserie: "TV de cachorro",
+          autoTv: "TV",
+          shopRotisserie: "TV de cachorro (rotisserie)",
+          shopRotisserieD: "Sells roast chicken by the door by itself. Strong on weekends.",
+          shopTv: "TV in the corner",
+          shopTvD: "Football on the TV calms every client (patience lasts longer).",
+          chickenSold: "FRANGO +R${n}",
+          dailyCosts: "Daily costs -R${n}",
+          cantAfford: "Not enough cash",
+          goalLabel: "Goal R$ {n}",
+          phaseDoneT: "Phase 1 complete!",
+          phaseDoneB: "You made R$ {goal} in {days} days. The boteco is on its feet.",
+          keepPlaying: "Keep playing",
+          newGameBtn: "New game",
+          fiadoAsk: "FIADO (!)",
+          devUnlockAll: "Unlock all upgrades",
+          allUpgrades: "ALL UPGRADES UNLOCKED",
+          stTv: "TV",
+          stRotisserie: "FRANGO",
           allUnlocked: 'DAY {day}: ALL UNLOCKED!',
           tutSteps: [
             { title: '1. Pour the Drink', body: 'Drag a clean cup from CUPS into the Pour Zone. Click a bottle (Café, Leite, or Pinga) and hold left-click over the cup to pour the matching recipe. Check Cardápio anytime.' },
@@ -1560,6 +1623,49 @@
           cashierCollect: 'CAIXA +R${amount}',
           noFiado: 'SEM FIADO!',
           fiadoTab: 'FIADO R${amount}',
+          pauseBig: "PAUSA",
+          wd0: "SEG",
+          wd1: "TER",
+          wd2: "QUA",
+          wd3: "QUI",
+          wd4: "SEX",
+          wd5: "SÁB",
+          wd6: "DOM",
+          wdl0: "Segunda",
+          wdl1: "Terça",
+          wdl2: "Quarta",
+          wdl3: "Quinta",
+          wdl4: "Sexta",
+          wdl5: "Sábado",
+          wdl6: "Domingo",
+          setupTitle: "Dia {day} · {wd}",
+          setupWeekday: "Dia útil: pão vende mais de manhã.",
+          setupWeekend: "Fim de semana: frango assado vende, menos pão.",
+          autoTitle: "Ligar hoje (toque para ligar/desligar)",
+          autoCost: "Custos de hoje: R$ {n}",
+          perDay: "R$ {n}/dia",
+          autoCashier: "Caixa",
+          autoServer: "Garçom",
+          autoWasher: "Lavador",
+          autoRotisserie: "TV de cachorro",
+          autoTv: "TV",
+          shopRotisserie: "TV de cachorro (frango assado)",
+          shopRotisserieD: "Vende frango assado na porta sozinha. Forte no fim de semana.",
+          shopTv: "TV no canto",
+          shopTvD: "Futebol na TV acalma todo mundo (a paciência dura mais).",
+          chickenSold: "FRANGO +R${n}",
+          dailyCosts: "Custos do dia -R${n}",
+          cantAfford: "Sem dinheiro",
+          goalLabel: "Meta R$ {n}",
+          phaseDoneT: "Fase 1 completa!",
+          phaseDoneB: "Você fez R$ {goal} em {days} dias. O boteco está de pé.",
+          keepPlaying: "Continuar jogando",
+          newGameBtn: "Novo jogo",
+          fiadoAsk: "FIADO (!)",
+          devUnlockAll: "Liberar todos os upgrades",
+          allUpgrades: "TODOS OS UPGRADES LIBERADOS",
+          stTv: "TV",
+          stRotisserie: "FRANGO",
           allUnlocked: 'DIA {day}: TUDO LIBERADO!',
           tutSteps: [
             { title: '1. Prepare a Bebida', body: 'Arraste um copo limpo da pilha COPOS para a zona de preparo. Clique na garrafa (Café, Leite ou Pinga) e segure o clique sobre o copo para encher conforme o pedido.' },
@@ -1832,6 +1938,49 @@
           cashierCollect: 'レジ +R${amount}',
           noFiado: 'Fiado不可!',
           fiadoTab: 'Fiado R${amount}',
+          pauseBig: "一時停止",
+          wd0: "月",
+          wd1: "火",
+          wd2: "水",
+          wd3: "木",
+          wd4: "金",
+          wd5: "土",
+          wd6: "日",
+          wdl0: "月曜日",
+          wdl1: "火曜日",
+          wdl2: "水曜日",
+          wdl3: "木曜日",
+          wdl4: "金曜日",
+          wdl5: "土曜日",
+          wdl6: "日曜日",
+          setupTitle: "{day}日目・{wd}",
+          setupWeekday: "平日：朝はパンがよく売れる。",
+          setupWeekend: "週末：ローストチキンが売れる。パンは少なめ。",
+          autoTitle: "今日動かす（タップでオン/オフ）",
+          autoCost: "今日の費用：R$ {n}",
+          perDay: "R$ {n}/日",
+          autoCashier: "レジ係",
+          autoServer: "Garçom",
+          autoWasher: "皿洗い",
+          autoRotisserie: "TV de cachorro",
+          autoTv: "テレビ",
+          shopRotisserie: "TV de cachorro（ローストチキン機）",
+          shopRotisserieD: "入口でチキンを自動で売る。週末に強い。",
+          shopTv: "隅のテレビ",
+          shopTvD: "テレビのサッカーで客みんなが落ち着く（我慢が長持ち）。",
+          chickenSold: "FRANGO +R${n}",
+          dailyCosts: "本日の経費 -R${n}",
+          cantAfford: "お金が足りない",
+          goalLabel: "目標 R$ {n}",
+          phaseDoneT: "フェーズ1クリア！",
+          phaseDoneB: "{days}日で R$ {goal} を稼いだ。店は軌道に乗った。",
+          keepPlaying: "プレイを続ける",
+          newGameBtn: "ニューゲーム",
+          fiadoAsk: "FIADO (!)",
+          devUnlockAll: "全アップグレード解放",
+          allUpgrades: "全アップグレード解放!",
+          stTv: "テレビ",
+          stRotisserie: "FRANGO",
           allUnlocked: '{day}日目：全解放!',
           tutSteps: [
             { title: '1. ドリンクを注ぐ', body: 'カップの山から空のカップを注ぎゾーンへドラッグします。ボトル（Café、Leite、Pinga）を選び、カップの上で長押ししてレシピ通りに注ぎましょう。' },
@@ -2104,6 +2253,49 @@
           cashierCollect: '收银 +R${amount}',
           noFiado: '不赊账!',
           fiadoTab: 'Fiado R${amount}',
+          pauseBig: "暂停",
+          wd0: "周一",
+          wd1: "周二",
+          wd2: "周三",
+          wd3: "周四",
+          wd4: "周五",
+          wd5: "周六",
+          wd6: "周日",
+          wdl0: "星期一",
+          wdl1: "星期二",
+          wdl2: "星期三",
+          wdl3: "星期四",
+          wdl4: "星期五",
+          wdl5: "星期六",
+          wdl6: "星期日",
+          setupTitle: "第{day}天 · {wd}",
+          setupWeekday: "工作日：早上面包卖得最好。",
+          setupWeekend: "周末：烤鸡好卖，面包少一些。",
+          autoTitle: "今天开启（点击开/关）",
+          autoCost: "今天费用：R$ {n}",
+          perDay: "R$ {n}/天",
+          autoCashier: "收银员",
+          autoServer: "Garçom",
+          autoWasher: "洗碗工",
+          autoRotisserie: "TV de cachorro",
+          autoTv: "电视",
+          shopRotisserie: "TV de cachorro（烤鸡机）",
+          shopRotisserieD: "在门口自动卖烤鸡，周末很旺。",
+          shopTv: "角落的电视",
+          shopTvD: "电视上的足球让所有客人冷静（耐心更持久）。",
+          chickenSold: "FRANGO +R${n}",
+          dailyCosts: "今日开销 -R${n}",
+          cantAfford: "钱不够",
+          goalLabel: "目标 R$ {n}",
+          phaseDoneT: "第一阶段完成！",
+          phaseDoneB: "你用 {days} 天赚到了 R$ {goal}。小店站稳了脚跟。",
+          keepPlaying: "继续玩",
+          newGameBtn: "新游戏",
+          fiadoAsk: "FIADO (!)",
+          devUnlockAll: "解锁全部升级",
+          allUpgrades: "全部升级已解锁!",
+          stTv: "电视",
+          stRotisserie: "FRANGO",
           allUnlocked: '第 {day} 天：全部解锁!',
           tutSteps: [
             { title: '1. 调制饮品', body: '从杯子堆拖一个干净杯子到调制区。点击瓶子（Café、Leite 或 Pinga），在杯子上按住左键按顾客配方倒入。随时可打开 Cardápio 查看。' },
@@ -2350,7 +2542,7 @@
       // Used for waiting clients and for clients who are drinking/eating. Caller checks seat.leaving afterwards.
       function filthNow(i, seat) {
         const sx = layout.seatXs[i];
-        const fr = filthRadius(seat);
+        const fr = seat.drunkLevel > 0 ? 0 : filthRadius(seat); // once drunk, dirt doesn't bother anyone (Gabe)
         const inR = (x, y) => Math.hypot(x - sx, y - layout.coasterY) <= fr;
         const roachIn = fr > 0 && state.pests.some((p) => inR(p.x, p.y));
         const fliesIn = fr > 0 && (state.puddles.some((p) => p.hasFlies && inR(p.x, p.y)) || state.glasses.some((g) => g.dirty && g.dirtyAge > 8 && inR(g.x, g.y)));
@@ -2388,7 +2580,7 @@
         if (seat.food && seat.foodDone) earn += FOODS[seat.food].pay;
         if (seat.bread && seat.breadDone && !seat.breadPaid) earn += BREAD_PAY_EACH * seat.breadCount;
         earn = Math.round(earn * 0.5);
-        if (seat.char.arch === 'deadbeat') earn = 0;
+        if (seat.fiado && !seat.noFiado) earn = 0;
         for (const g of [seat.drinkGlass, seat.foodGlass]) {
           if (g) { g.dirty = true; g.dirtyAge = 0; g.cafe = 0; g.leite = 0; g.pinga = 0; g.foodType = null; }
         }
@@ -2632,6 +2824,40 @@
       const BAG_MAX = 6;
       const BREAD_COUNTS = [1, 2, 2, 3, 3, 4, 4, 5, 6];
       const FORNADA_COST = 12;
+      // ---------- Phase 1 (v5.0, Gabe 2026-12-19) ----------
+      // Scope of phase 1: reach R$ 5000. Checked at the end of a won day.
+      const PHASE1_GOAL = 5000;
+      // Days of the week: day 1 is a Monday. Bread sells on weekday mornings, roast chicken on weekends.
+      function dayOfWeek() { return (state.day - 1) % 7; }
+      function isWeekend() { return dayOfWeek() >= 5; }
+      function breadChance() {
+        const morning = getShift() === 'morning';
+        if (isWeekend()) return morning ? 0.4 : 0.25;
+        return morning ? 0.8 : 0.4;
+      }
+      // Automated systems cost money every day they run, so each one is an on/off toggle on the setup card.
+      // own: the state flag set when bought. daily: R$ charged when the store opens, only for those switched on.
+      const ROTISSERIE_COST = 300;
+      const TV_COST = 180;
+      const CHICKEN_PRICE = 15;
+      const CHICKEN_EVERY_WEEKDAY = 90; // seconds between sales, about
+      const CHICKEN_EVERY_WEEKEND = 16;
+      const TV_CALM = 0.8; // patience drains this much as fast while the TV is on
+      const AUTO_SYSTEMS = [
+        { key: 'cashier', own: 'hasCashier', daily: 15, label: 'autoCashier' },
+        { key: 'server', own: 'hasServer', daily: 20, label: 'autoServer' },
+        { key: 'washer', own: 'hasWasher', daily: 15, label: 'autoWasher' },
+        { key: 'rotisserie', own: 'hasRotisserie', daily: 50, label: 'autoRotisserie' },
+        { key: 'tv', own: 'hasTv', daily: 10, label: 'autoTv' }
+      ];
+      const autoDef = (k) => AUTO_SYSTEMS.find((a) => a.key === k);
+      function autoOn(k) { const a = autoDef(k); return !!state[a.own] && !state.autoOff[k]; }
+      function autoCostToday() { return AUTO_SYSTEMS.reduce((n, a) => n + (autoOn(a.key) ? a.daily : 0), 0); }
+      function tvCalm() { return autoOn('tv') ? TV_CALM : 1; }
+      function chickenEvery() { return isWeekend() ? CHICKEN_EVERY_WEEKEND : CHICKEN_EVERY_WEEKDAY; }
+      // Fiado spreads (Gabe): once you give Zé fiado, other clients may ask too. Never the Doutores or the end-game classes.
+      const FIADO_NEVER = ['boss', 'maraja', 'patricinha'];
+      const FIADO_SPREAD_CHANCE = 0.15;
       const FORNADA_SEC = 10;
 
       const tune = {
@@ -3015,6 +3241,12 @@
         hasCashier: false,
         hasServer: false,
         hasWasher: false,
+        hasRotisserie: false,
+        hasTv: false,
+        autoOff: {},
+        chickenTimer: 0,
+        fiadoOpen: false,
+        phase1Done: false,
         washerTimer: 0,
         staffTrails: [],
         layoutMode: false,
@@ -3226,6 +3458,8 @@
         if (hasFoodUnlocked()) list.push({ key: 'plateStack', label: 'stPlates', r: 30 });
         if (state.unlockedChapa) list.push({ key: 'chapa', label: 'stChapa', r: 46 });
         if (state.unlockedVitrine) list.push({ key: 'vitrine', label: 'stVitrine', r: 46 });
+        if (state.hasRotisserie) list.push({ key: 'rotisserie', label: 'stRotisserie', r: 34 });
+        if (state.hasTv) list.push({ key: 'tv', label: 'stTv', r: 30 });
         return list;
       }
 
@@ -3295,7 +3529,12 @@
             vitrineW: Math.min(130, counterW * 0.42),
             vitrineH: 58,
             cutawayX: cx + counterW - 28,
-            cutawayY: cy + counterH - 42
+            cutawayY: cy + counterH - 42,
+            // v5.0: TV on the left wall, rotisserie by the door (right). Both draggable in layout.
+            tvX: cx + 34,
+            tvY: cy - 86,
+            rotisserieX: cx + counterW - 40,
+            rotisserieY: cy - 86
           };
           applyCustomOffsets();
           return;
@@ -3382,7 +3621,12 @@
           sinkX: cx + counterW - 56 * sScale,
           sinkY: stationY,
           cutawayX: cx + counterW * 0.5 + 148 * sScale,
-          cutawayY: cy + counterH - (isShort ? 40 : 52)
+          cutawayY: cy + counterH - (isShort ? 40 : 52),
+          // v5.0: TV in the left corner, rotisserie by the door on the right. Both draggable in layout.
+          tvX: Math.max(40, cx - 4),
+          tvY: cy + 14,
+          rotisserieX: Math.min(W - 40, cx + counterW + 4),
+          rotisserieY: cy + 14
         };
         applyCustomOffsets();
       }
@@ -3511,14 +3755,15 @@
       const QUEUE_WAIT_SEC = 30;
       function queueWaitSec() { return state.day <= 2 ? 45 : 36; } // more time for bread bags (Gabe, 2026-12-19)
       function updateQueue(dt) {
-        for (const q of state.queue) if (!state.walk) q.wait -= dt;
+        for (const q of state.queue) if (!state.walk) q.wait -= dt * tvCalm();
         state.queue = state.queue.filter((q) => q.wait > 0);
-        while (state.queue.length && getOpenSeats().length) spawnOrder(-1, state.queue.shift().char, true);
+        while (state.queue.length && getOpenSeats(state.queue[0].char).length) spawnOrder(-1, state.queue.shift().char, true);
       }
-      function getOpenSeats() {
+      function getOpenSeats(char = null) {
         const openSeats = [];
+        const dirtOk = !!char && char.arch === 'cachaceiro';
         for (let i = 0; i < state.numSeats; i++) {
-          if (!state.seats[i] && !hasDirtyOnCoaster(i) && !state.waitingAtSeat[i]) openSeats.push(i);
+          if (!state.seats[i] && (dirtOk || !hasDirtyOnCoaster(i)) && !state.waitingAtSeat[i]) openSeats.push(i);
         }
         return openSeats;
       }
@@ -3550,9 +3795,10 @@
       }
 
       function spawnOrder(preferredSeat = -1, forceChar = null, fromQueue = false) {
-        const openSeats = getOpenSeats();
+        const char = forceChar || pickCharacter();
+        const openSeats = getOpenSeats(char);
         if (!fromQueue && (openSeats.length === 0 || state.queue.length > 0)) {
-          if (state.queue.length < QUEUE_MAX) state.queue.push({ char: forceChar || pickCharacter(), wait: queueWaitSec(), maxWait: queueWaitSec() });
+          if (state.queue.length < QUEUE_MAX) state.queue.push({ char, wait: queueWaitSec(), maxWait: queueWaitSec() });
           return;
         }
         if (openSeats.length === 0) return;
@@ -3560,7 +3806,6 @@
           ? preferredSeat
           : openSeats[0]; // clients take the first free seat (MECHANICS: pairing)
 
-        const char = forceChar || pickCharacter();
         const A = archOf(char);
         const menu = A.drinks ? RECIPES.filter((r) => A.drinks.includes(r.name)) : RECIPES;
         const rw = (r) => (r.name === 'PINGA' && !A.drinks ? SHIFT_PINGA_WEIGHT[getShift()] : 1);
@@ -3575,7 +3820,7 @@
           food = availFoods[Math.floor(Math.random() * availFoods.length)];
         }
 
-        const wantsBread = !A.noFood && Math.random() < BREAD_CHANCE;
+        const wantsBread = !A.noFood && Math.random() < breadChance();
 
         const patMult = tune.mode === 'hardcore' ? 0.8 : (state.day === 1 ? 1.55 : 1.4);
         // Early days are gentler (Gabe, 2026-12-19: day 1 felt rushed).
@@ -3607,7 +3852,9 @@
           disgusted: false,
           freakCooldown: 0,
           uid: ++state.uidCounter,
-          socialPat: 1, socialSpeed: 1, socialTip: 0, socialRules: [], cue: null, look: 0
+          socialPat: 1, socialSpeed: 1, socialTip: 0, socialRules: [], cue: null, look: 0,
+          // Zé always asks for fiado; once you gave him fiado, others may ask too.
+          fiado: char.arch === 'deadbeat' || (state.fiadoOpen && !FIADO_NEVER.includes(char.arch) && Math.random() < FIADO_SPREAD_CHANCE)
         };
         if (char.arch === 'cop') sound.playRadio();
       }
@@ -3698,7 +3945,9 @@
       }
 
       function updateHUD() {
-        document.getElementById('hud-day').textContent = `${state.day} ${getShift() === 'night' ? '☾' : '☀'}`;
+        document.getElementById('hud-day').textContent = `${state.day} ${tr('wd' + dayOfWeek())} ${getShift() === 'night' ? '☾' : '☀'}`;
+        const goalEl = document.getElementById('hud-goal');
+        if (goalEl) goalEl.textContent = tr('goalLabel', { n: PHASE1_GOAL });
         const shiftDur = getShiftDuration();
         document.getElementById('hud-time').textContent = !state.timerEnabled
           ? 'FREE'
@@ -3746,9 +3995,12 @@
         const allowCost = state.seatAllowanceLevel < 3 ? ALLOWANCE_COSTS[state.seatAllowanceLevel + 1] : 0;
         addItem(tr('shopAllow', { n: state.seatAllowanceLevel }), tr('shopAllowD'), allowCost, state.seatAllowanceLevel >= 3, () => { state.seatAllowanceLevel += 1; });
         addItem(tr('shopPoison'), tr('shopPoisonD'), POISON_COST, state.hasPoison, () => { state.hasPoison = true; });
-        addItem(tr('shopCashier'), tr('shopCashierD'), CASHIER_HIRE_COST, state.hasCashier, () => { state.hasCashier = true; });
-        addItem(tr('shopServer'), tr('shopServerD'), SERVER_HIRE_COST, state.hasServer, () => { state.hasServer = true; });
-        addItem(tr('shopWasher'), tr('shopWasherD'), WASHER_HIRE_COST, state.hasWasher, () => { state.hasWasher = true; });
+        const perDay = (k) => ' · ' + tr('perDay', { n: autoDef(k).daily });
+        addItem(tr('shopCashier'), tr('shopCashierD') + perDay('cashier'), CASHIER_HIRE_COST, state.hasCashier, () => { state.hasCashier = true; });
+        addItem(tr('shopServer'), tr('shopServerD') + perDay('server'), SERVER_HIRE_COST, state.hasServer, () => { state.hasServer = true; });
+        addItem(tr('shopWasher'), tr('shopWasherD') + perDay('washer'), WASHER_HIRE_COST, state.hasWasher, () => { state.hasWasher = true; });
+        addItem(tr('shopRotisserie'), tr('shopRotisserieD') + perDay('rotisserie'), ROTISSERIE_COST, state.hasRotisserie, () => { state.hasRotisserie = true; });
+        addItem(tr('shopTv'), tr('shopTvD') + perDay('tv'), TV_COST, state.hasTv, () => { state.hasTv = true; });
       }
 
       function endGame(won, msg) {
@@ -3761,8 +4013,16 @@
         state.phase = won ? 'won' : 'lost';
         state.pouringLiquid = null;
         document.getElementById('overlay-title').textContent = won ? `Day ${state.day} Complete!` : 'Shift Over';
+        const goalHit = won && !state.phase1Done && state.score >= PHASE1_GOAL;
+        document.getElementById('btn-overlay-newgame').classList.toggle('hidden', !goalHit);
+        if (goalHit) {
+          state.phase1Done = true;
+          document.getElementById('overlay-title').textContent = tr('phaseDoneT');
+          msg = tr('phaseDoneB', { goal: PHASE1_GOAL, days: state.day }) + ' ' + msg;
+          sound.playCoin(true);
+        }
         const msgEl = document.getElementById('overlay-msg');
-        document.getElementById('btn-overlay-restart').textContent = won ? `Start Day ${state.day + 1}` : `Retry Day ${state.day}`;
+        document.getElementById('btn-overlay-restart').textContent = goalHit ? tr('keepPlaying') : (won ? `Start Day ${state.day + 1}` : `Retry Day ${state.day}`);
         document.getElementById('overlay').classList.remove('hidden');
 
         if (state.tallyInterval) clearInterval(state.tallyInterval);
@@ -3795,6 +4055,11 @@
           state.hasCashier = false;
           state.hasServer = false;
           state.hasWasher = false;
+          state.hasRotisserie = false;
+          state.hasTv = false;
+          state.autoOff = {};
+          state.fiadoOpen = false;
+          state.phase1Done = false;
           state.pourSlots = 1;
           state.score = 0;
           state.fiadoTabs = [];
@@ -3809,7 +4074,9 @@
         state.cashierTimer = 0;
         state.serverTimer = 0;
         state.washerTimer = 0;
+        state.chickenTimer = 0;
         state.staffTrails = [];
+        document.getElementById('btn-overlay-newgame')?.classList.add('hidden');
         const layoutBtn = document.getElementById('btn-layout-toggle');
         if (layoutBtn) { layoutBtn.textContent = tr('layoutBtn'); layoutBtn.classList.remove('active'); }
         document.getElementById('btn-layout-reset')?.classList.add('hidden');
@@ -3913,6 +4180,16 @@
         leaveLayoutUI();
         saveLayoutOffsets();
         state.knownStations = getStationList().map((st) => st.key);
+        // Pay for today's automated systems; switch off from the end of the list whatever you can't afford.
+        for (let k = AUTO_SYSTEMS.length - 1; k >= 0 && autoCostToday() > state.score; k--) {
+          if (autoOn(AUTO_SYSTEMS[k].key)) state.autoOff[AUTO_SYSTEMS[k].key] = true;
+        }
+        const dayCost = autoCostToday();
+        if (dayCost > 0) {
+          state.score -= dayCost;
+          addFloatingText(W * 0.5, H * 0.2, tr('dailyCosts', { n: dayCost }), COLORS.danger);
+        }
+        state.chickenTimer = chickenEvery() * 0.4;
         state.phase = 'playing';
         sound.playShutter();
         spawnOrder(0, CHARACTERS[0]);
@@ -3954,7 +4231,7 @@
       }
 
       function finishClientOrder(s, seat) {
-        const isFiado = seat.char.arch === 'deadbeat' && !seat.noFiado;
+        const isFiado = !!seat.fiado && !seat.noFiado;
         const isCachaceiro = seat.char.arch === 'cachaceiro';
         const isJoker = seat.char.arch === 'joker';
         const isRedFaceFinish = seat.recipe.name === 'PINGA' && seat.pingasLeft <= 1;
@@ -3966,10 +4243,14 @@
         const breadEarn = seat.bread && seat.breadDone && !seat.breadPaid ? BREAD_PAY_EACH * seat.breadCount : 0;
         seat.breadPaid = seat.breadPaid || breadEarn > 0;
         if (isFiado) {
-          const tabAmount = 8 + (seat.food ? FOODS[seat.food].pay : 0) + breadEarn;
-          state.pendingFiado = { seatIdx: s, name: seat.char.name, amount: tabAmount };
+          const isZe = seat.char.arch === 'deadbeat';
+          const A0 = archOf(seat.char);
+          const tabAmount = isZe
+            ? 8 + (seat.food ? FOODS[seat.food].pay : 0) + breadEarn
+            : (8 + Math.max(0, state.day - 1) * 2 + (seat.food ? FOODS[seat.food].pay : 0)) * A0.payMul + A0.payBonus + breadEarn;
+          state.pendingFiado = { seatIdx: s, name: seat.char.name, amount: tabAmount, isZe };
           const fiadoMsg = document.getElementById('fiado-msg');
-          if (fiadoMsg) fiadoMsg.textContent = `${seat.char.name} wants to put R$ ${tabAmount} on a fiado tab. They might pay you back in a few days.`;
+          if (fiadoMsg) fiadoMsg.textContent = tr('fiadoPrompt', { name: seat.char.name, amount: tabAmount });
           document.getElementById('fiado-modal')?.classList.remove('hidden');
           state.served += 1;
           state.seats[s] = null;
@@ -4096,7 +4377,7 @@
           return true;
         }
 
-        if (seat.drinkDone || hasDirtyOnCoaster(seatIdx)) return false;
+        if (seat.drinkDone || (hasDirtyOnCoaster(seatIdx) && seat.char.arch !== 'cachaceiro' && !(seat.drunkLevel > 0))) return false;
         const q = matchQuality(item, seat);
         if (!q.ok) {
           sound.playClink();
@@ -4450,7 +4731,7 @@
               addFloatingText(sx, fy - 20, tr('slapPaid'), COLORS.ok);
               return;
             }
-            if (seat.char.arch === 'deadbeat') {
+            if (seat.fiado && !seat.noFiado) {
               state.seats[i] = null;
               sound.playSlap();
               sound.playGrunt();
@@ -4806,6 +5087,8 @@
         document.getElementById('start-desc').textContent = t.startDesc;
         document.getElementById('btn-start').textContent = t.startBtn;
         document.getElementById('btn-open-store').textContent = tr('openStore');
+        document.getElementById('btn-dev-unlock-all').textContent = tr('devUnlockAll');
+        document.getElementById('btn-overlay-newgame').textContent = tr('newGameBtn');
         if (typeof renderTipsBtn === 'function') renderTipsBtn();
         document.getElementById('btn-game-menu').textContent = tr('gameMenuBtn');
         document.getElementById('game-menu-title').textContent = tr('gameMenuBtn');
@@ -4906,8 +5189,9 @@
             name: pf.name,
             amount: pf.amount,
             payDay: state.day + 1 + Math.floor(Math.random() * 2),
-            willPay: Math.random() < 0.65
+            willPay: Math.random() < (pf.isZe ? 0.65 : 0.85)
           });
+          if (pf.isZe) state.fiadoOpen = true; // word gets around: others may ask for fiado now
           addFloatingText(layout.seatXs[pf.seatIdx] || W * 0.5, layout.coasterY - 26, tr('fiadoTab', { amount: pf.amount }), COLORS.gold);
         }
         state.pendingFiado = null;
@@ -5049,6 +5333,7 @@
         state.heldBottle = null; state.pouringLiquid = null; state.spacePouring = false; updateBottleUI();
       });
       document.getElementById('btn-overlay-restart').addEventListener('click', () => resetGame(state.phase === 'won', state.phase === 'lost'));
+      document.getElementById('btn-overlay-newgame').addEventListener('click', () => resetGame(false));
 
       document.getElementById('btn-tune-toggle').addEventListener('click', () => {
         document.getElementById('tune-panel').classList.toggle('open');
@@ -5130,11 +5415,33 @@
         state.hasCashier = true;
         state.hasServer = true;
         state.hasWasher = true;
+        state.hasRotisserie = true;
+        state.hasTv = true;
         resetGame(true, false);
         addFloatingText(W * 0.5, H * 0.25, tr('allUnlocked', { day: state.day }), COLORS.gold);
       }
 
       document.getElementById('btn-dev-advance-day').addEventListener('click', advanceDayAndUnlockAll);
+      // Dev (v5.0): unlock every shop upgrade without changing the day.
+      function unlockAllUpgrades() {
+        state.unlockedChapa = true;
+        state.unlockedVitrine = true;
+        state.pourSlots = 4;
+        state.seatAllowanceLevel = 3;
+        state.hasPoison = true;
+        state.hasCashier = true;
+        state.hasServer = true;
+        state.hasWasher = true;
+        state.hasRotisserie = true;
+        state.hasTv = true;
+        if (!state.poisonPos) state.poisonPos = { x: layout.cx + layout.counterW - 72, y: layout.cy + layout.counterH * 0.52 };
+        computeLayout();
+        updateHUD();
+        updateBottleUI();
+        if (state.phase === 'won') renderShop();
+        addFloatingText(W * 0.5, H * 0.25, tr('allUpgrades'), COLORS.gold);
+      }
+      document.getElementById('btn-dev-unlock-all').addEventListener('click', unlockAllUpgrades);
       ['A', 'B', 'C'].forEach((id) => document.getElementById(`btn-scn-${id.toLowerCase()}`).addEventListener('click', () => startScenario(id)));
       document.getElementById('btn-social-debug').addEventListener('click', (e) => {
         state.socialDebug = !state.socialDebug;
@@ -5153,7 +5460,7 @@
         if (state.copFearTimer > 0) state.copFearTimer -= dt;
 
         // Staff Automation: Hired Cashier auto-collects cash from counter
-        if (state.hasCashier && state.moneyDrops.length > 0) {
+        if (autoOn('cashier') && state.moneyDrops.length > 0) {
           state.cashierTimer += dt;
           if (state.cashierTimer >= 1.8) {
             state.cashierTimer = 0;
@@ -5172,7 +5479,7 @@
 
         // Staff Automation: the hired garçom keeps the counter clean (Gabe, 2026-12-19): one job every few seconds,
         // dirty cups/plates to the SINK (the ones blocking a stool first), then stains (fly-covered first). He doesn't wash.
-        if (state.hasServer) {
+        if (autoOn('server')) {
           state.serverTimer += dt;
           if (state.serverTimer >= SERVER_JOB_SEC) {
             const busy = (g) => g === state.draggingGlass || Math.hypot(g.vx, g.vy) >= 16 || state.seats.some((s) => s && (s.drinkGlass === g || s.foodGlass === g));
@@ -5203,7 +5510,7 @@
         }
 
         // Staff Automation: the dishwasher scrubs whatever is in the SINK.
-        if (state.hasWasher && state.sinkQueue.length > 0) {
+        if (autoOn('washer') && state.sinkQueue.length > 0) {
           state.washerTimer += dt;
           if (state.washerTimer >= WASHER_JOB_SEC) {
             state.washerTimer = 0;
@@ -5215,6 +5522,17 @@
           }
         } else {
           state.washerTimer = 0;
+        }
+        if (autoOn('rotisserie') && !state.walk) {
+          state.chickenTimer -= dt;
+          if (state.chickenTimer <= 0) {
+            state.chickenTimer = chickenEvery() * (0.75 + Math.random() * 0.5);
+            state.score += CHICKEN_PRICE;
+            popCashBadge();
+            sound.playCoin(false);
+            addParticles(layout.rotisserieX, layout.rotisserieY, COLORS.gold, 8, 80);
+            addFloatingText(layout.rotisserieX, layout.rotisserieY - 44, tr('chickenSold', { n: CHICKEN_PRICE }), COLORS.ok);
+          }
         }
         for (const t of state.staffTrails) t.t -= dt;
         state.staffTrails = state.staffTrails.filter((t) => t.t > 0);
@@ -5380,14 +5698,14 @@
             continue;
           }
           if (seat && !seat.asleep) {
-            const isDrunkard = seat.char.arch === 'deadbeat' || seat.char.arch === 'joker' || seat.char.arch === 'cachaceiro';
+            const isDrunkard = seat.char.arch === 'deadbeat' || seat.char.arch === 'joker' || seat.char.arch === 'cachaceiro' || seat.drunkLevel > 0;
             const isNormalLady = isLadyClient(seat);
             const roachIn = filthNow(i, seat);
             if (seat.leaving) continue;
             const dayFilthScale = 1 + Math.max(0, state.day - 1) * 0.15;
             const filthPenalty = isDrunkard ? 0 : ((isNormalLady ? 2.6 : 1.15) * dayFilthScale);
             const grossPenalty = (roachIn || seat.disgusted) ? filthPenalty : 0;
-            if (!state.walk) seat.patience -= (1 + grossPenalty) * (seat.socialPat || 1) * dt;
+            if (!state.walk) seat.patience -= (1 + grossPenalty) * (seat.socialPat || 1) * tvCalm() * dt;
             if (seat.patience <= 0 && seat.complaintsLeft > 0) {
               seat.complaintsLeft -= 1;
               seat.complaints += 1;
@@ -5408,7 +5726,7 @@
           }
           const waiter = state.waitingAtSeat[i];
           if (waiter) {
-            waiter.patience -= dt;
+            waiter.patience -= dt * tvCalm();
             if (waiter.patience <= 0) {
               state.waitingAtSeat[i] = null;
               state.walkouts += 1;
@@ -5889,23 +6207,32 @@
             if (seat.asleep) {
               ctx.font = '900 10px Inter, sans-serif'; ctx.fillStyle = COLORS.danger; ctx.textAlign = 'center';
               ctx.fillText(tr('slapPrompt'), sx, fy - 30);
-            } else if (seat.char.arch === 'deadbeat') {
-              ctx.font = '900 9.5px Inter, sans-serif'; ctx.fillStyle = COLORS.danger; ctx.textAlign = 'center';
-              ctx.fillText(tr('fiadoSlap'), sx, fy - 30);
             } else {
+              const isFiadoAsk = !!seat.fiado && !seat.noFiado;
               const by = fy - (layout.bubbleDY || 42);
               const txt = `${seat.drinkDone ? '✓' : seat.recipe.name}${seat.food ? ` + ${seat.foodDone ? '✓' : seat.food}` : ''}${seat.bread ? ` + ${seat.breadDone ? '✓' : tr('breadOrder', { n: seat.breadCount })}` : ''}`;
               ctx.font = '800 8.5px Inter, sans-serif';
               const bw = Math.max(116, ctx.measureText(txt).width + 18);
-              ctx.fillStyle = '#fff'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+              ctx.fillStyle = isFiadoAsk ? '#fff0ee' : '#fff'; ctx.strokeStyle = isFiadoAsk ? COLORS.danger : COLORS.ink; ctx.lineWidth = 2;
               roundRect(ctx, sx - bw / 2, by - 14, bw, 22, 9); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
+              ctx.fillStyle = isFiadoAsk ? COLORS.danger : COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
               ctx.fillText(txt, sx, by + 1);
+              let tagY = by - 24;
+              if (isFiadoAsk) {
+                // A gamble: red order plus a FIADO (!) tag (Gabe, 2026-12-19).
+                ctx.font = '900 8.5px Inter, sans-serif';
+                const fw = ctx.measureText(tr('fiadoAsk')).width + 14;
+                ctx.fillStyle = COLORS.danger; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
+                roundRect(ctx, sx - fw / 2, by - 36, fw, 17, 6); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#fff';
+                ctx.fillText(tr('fiadoAsk'), sx, by - 24);
+                tagY -= 20;
+              }
               if (seat.disgusted) {
                 ctx.fillStyle = '#ffe5e5'; ctx.strokeStyle = COLORS.danger; ctx.lineWidth = 1.6;
-                roundRect(ctx, sx - 24, by - 36, 48, 17, 6); ctx.fill(); ctx.stroke();
+                roundRect(ctx, sx - 24, tagY - 12, 48, 17, 6); ctx.fill(); ctx.stroke();
                 ctx.fillStyle = COLORS.danger; ctx.font = '900 8.5px Inter, sans-serif';
-                ctx.fillText(tr('eww'), sx, by - 24);
+                ctx.fillText(tr('eww'), sx, tagY);
               }
             }
           }
@@ -6022,7 +6349,7 @@
         ctx.fillStyle = '#48bb78'; ctx.font = '900 8px monospace'; ctx.textAlign = 'center';
         ctx.fillText('R$', cashierX, cashierY - cashierH / 2 + 17);
         ctx.fillStyle = '#e2e8f0'; ctx.font = '800 7px Inter, sans-serif';
-        ctx.fillText(state.hasCashier ? tr('auto') : tr('cashier'), cashierX, cashierY + cashierH / 2 - 3);
+        ctx.fillText(autoOn('cashier') ? tr('auto') : tr('cashier'), cashierX, cashierY + cashierH / 2 - 3);
 
         const mlx = layout.refillLeiteX, mly = layout.refillLeiteY;
         ctx.fillStyle = COLORS.leite; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
@@ -6435,6 +6762,8 @@
         }
         drawBackground();
         drawCounter();
+        drawTv(); // wall/door objects sit under the clients and their order bubbles
+        drawRotisserie();
         drawSeatsAndCoasters();
         drawSocialLinks();
         drawQueue();
@@ -6449,26 +6778,144 @@
         drawHeldTool();
         drawLayoutOverlay();
         drawGuide();
+        drawPauseLabel();
+        ctx.restore();
+      }
+
+      // v5.0 (Gabe): big PAUSE word whenever the shift is paused (not while rearranging stations or answering fiado).
+      function drawPauseLabel() {
+        if (state.phase !== 'paused' || state.layoutMode || state.pendingFiado) return;
+        ctx.save();
+        ctx.fillStyle = 'rgba(34, 29, 24, 0.28)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.font = '900 64px Inter, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 8; ctx.strokeStyle = COLORS.ink; ctx.fillStyle = '#fffcf5';
+        ctx.strokeText(tr('pauseBig'), W * 0.5, H * 0.42);
+        ctx.fillText(tr('pauseBig'), W * 0.5, H * 0.42);
+        ctx.restore();
+      }
+
+      // TV in the left corner (v5.0): football on screen while it's on; calms every client.
+      function drawTv() {
+        if (!state.hasTv) return;
+        const x = layout.tvX, y = layout.tvY, on = autoOn('tv') && state.phase !== 'setup';
+        const t = performance.now() / 1000;
+        ctx.save();
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x - 6, y - 24); ctx.lineTo(x - 14, y - 36); ctx.moveTo(x + 6, y - 24); ctx.lineTo(x + 16, y - 36); ctx.stroke();
+        ctx.fillStyle = '#4a3b2e';
+        roundRect(ctx, x - 30, y - 24, 60, 46, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = on ? '#2f8a3e' : '#1d1f22';
+        roundRect(ctx, x - 24, y - 19, 42, 34, 5); ctx.fill();
+        if (on) {
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 1;
+          ctx.strokeRect(x - 21, y - 16, 36, 28);
+          ctx.beginPath(); ctx.moveTo(x - 3, y - 16); ctx.lineTo(x - 3, y + 12); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x - 3, y - 2, 5, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(x - 3 + Math.sin(t * 1.7) * 14, y - 2 + Math.cos(t * 2.3) * 9, 2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,' + (0.05 + 0.05 * Math.sin(t * 20)) + ')';
+          ctx.fillRect(x - 24, y - 19, 42, 34);
+        }
+        ctx.fillStyle = '#c9b79c';
+        ctx.beginPath(); ctx.arc(x + 23, y - 8, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x + 23, y + 3, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = COLORS.ink; ctx.font = '900 8px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tr('perDay', { n: autoDef('tv').daily }), x, y + 33);
+        ctx.restore();
+      }
+
+      // Rotisserie "TV de cachorro" by the door (v5.0): chickens turn on spits; sells by itself while it's on.
+      function drawRotisserie() {
+        if (!state.hasRotisserie) return;
+        const x = layout.rotisserieX, y = layout.rotisserieY, on = autoOn('rotisserie');
+        const t = performance.now() / 1000;
+        ctx.save();
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+        ctx.fillStyle = '#9aa3ab';
+        roundRect(ctx, x - 32, y - 34, 64, 66, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = on ? '#ffcf7a' : '#5b5f63';
+        roundRect(ctx, x - 26, y - 28, 52, 46, 4); ctx.fill();
+        if (on) {
+          const g = ctx.createRadialGradient(x, y - 5, 4, x, y - 5, 30);
+          g.addColorStop(0, 'rgba(255,140,40,0.55)'); g.addColorStop(1, 'rgba(255,140,40,0)');
+          ctx.fillStyle = g; ctx.fillRect(x - 26, y - 28, 52, 46);
+        }
+        for (let r = 0; r < 3; r++) {
+          const sy = y - 19 + r * 14;
+          ctx.strokeStyle = '#555'; ctx.lineWidth = 1.2;
+          ctx.beginPath(); ctx.moveTo(x - 25, sy); ctx.lineTo(x + 25, sy); ctx.stroke();
+          for (let c = 0; c < 2; c++) {
+            const cx2 = x - 11 + c * 22, rot = on ? t * 2.2 + r + c : 0;
+            ctx.save(); ctx.translate(cx2, sy); ctx.rotate(Math.sin(rot) * 0.35);
+            ctx.fillStyle = on ? '#b8651f' : '#8a6a4a'; ctx.strokeStyle = '#5a2f0e'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.ellipse(0, 0, 8, 5.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+        }
+        ctx.fillStyle = COLORS.danger; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.5;
+        roundRect(ctx, x - 30, y + 20, 60, 13, 4); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fff'; ctx.font = '900 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText('FRANGO R$' + CHICKEN_PRICE, x, y + 29.5);
         ctx.restore();
       }
 
       let lastTs = performance.now();
       const openStoreBtn = document.getElementById('btn-open-store');
       const setupBanner = document.getElementById('setup-banner');
+      const setupCard = document.getElementById('setup-card');
+      const setupAuto = document.getElementById('setup-auto');
+      let setupAutoSig = '';
       openStoreBtn.addEventListener('click', openStore);
+      function renderSetupAuto() {
+        const owned = AUTO_SYSTEMS.filter((a) => state[a.own]);
+        const sig = state.lang + '|' + state.score + '|' + owned.map((a) => a.key + (autoOn(a.key) ? 1 : 0)).join(',');
+        if (sig === setupAutoSig) return;
+        setupAutoSig = sig;
+        setupAuto.innerHTML = '';
+        if (!owned.length) return;
+        const title = document.createElement('div');
+        title.className = 'auto-title'; title.textContent = tr('autoTitle');
+        const chips = document.createElement('div');
+        chips.className = 'auto-chips';
+        for (const a of owned) {
+          const b = document.createElement('button');
+          const on = autoOn(a.key);
+          b.className = 'auto-chip' + (on ? ' on' : '');
+          b.textContent = `${on ? '✓' : '✗'} ${tr(a.label)} ${tr('perDay', { n: a.daily })}`;
+          b.addEventListener('click', () => {
+            if (state.phase !== 'setup') return;
+            if (!autoOn(a.key) && autoCostToday() + a.daily > state.score) {
+              addFloatingText(W * 0.5, H * 0.2, tr('cantAfford'), COLORS.danger);
+              sound.playGrunt();
+              return;
+            }
+            state.autoOff[a.key] = autoOn(a.key);
+            sound.playClink();
+            renderSetupAuto();
+          });
+          chips.appendChild(b);
+        }
+        const cost = document.createElement('div');
+        cost.className = 'auto-cost'; cost.textContent = tr('autoCost', { n: autoCostToday() });
+        setupAuto.append(title, chips, cost);
+      }
       function syncOpenStoreBtn() {
         const show = state.phase === 'setup';
-        openStoreBtn.classList.toggle('hidden', !show);
         // Layout toggle only shows as "Done" while rearranging mid-shift; the menu opens layout mode.
         document.getElementById('btn-layout-toggle').classList.toggle('hidden', show || !state.layoutMode);
-        setupBanner.classList.toggle('hidden', !show);
+        setupCard.classList.toggle('hidden', !show);
         if (show) {
-          const top = Math.round(layout.cy + layout.counterH * (H <= 520 ? 0.26 : 0.42)); // logical px: the button is zoomed by uiScale
-          openStoreBtn.style.top = top + 'px';
-          // Instructions sit right above the button (Gabe, 2026-12-19: the canvas line was hard to read).
-          setupBanner.style.top = Math.round(top - openStoreBtn.offsetHeight / 2 - 8) + 'px';
-          const txt = tr('setupBanner', { day: state.day });
-          if (setupBanner.textContent !== txt) setupBanner.textContent = txt;
+          // One pop-up box (v5.0): day + weekday, instructions, today's on/off systems, Open button. Sits above the pour zone.
+          // Bottom edge sits just above the pour zone so the stations stay free to drag (logical px; the card is zoomed by uiScale).
+          const bottom = Math.round(Math.max(layout.cy + 40, (layout.spawnY || layout.cy + layout.counterH) - 40));
+          setupCard.style.top = bottom + 'px';
+          const setT = (id, t) => { const el = document.getElementById(id); if (el.textContent !== t) el.textContent = t; };
+          setT('setup-title', tr('setupTitle', { day: state.day, wd: tr('wdl' + dayOfWeek()) }));
+          setT('setup-banner', tr('setupBanner', { day: state.day }).replace(/^[^:：]*[:：]\s*/, ''));
+          setT('setup-hint', tr(isWeekend() ? 'setupWeekend' : 'setupWeekday'));
+          renderSetupAuto();
         }
       }
       function loop(ts) {
