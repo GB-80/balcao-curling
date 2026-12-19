@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v5.0-phase1</title>
+  <title>Balcão Curling v5.1-caramelo</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -1309,6 +1309,9 @@
           noFiado: 'NO FIADO!',
           fiadoTab: 'FIADO R${amount}',
           pauseBig: "PAUSE",
+          dogWhine: "Auuu...",
+          dogFed: "Good boy!",
+          dogHere: "CARAMELO",
           wd0: "MON",
           wd1: "TUE",
           wd2: "WED",
@@ -1624,6 +1627,9 @@
           noFiado: 'SEM FIADO!',
           fiadoTab: 'FIADO R${amount}',
           pauseBig: "PAUSA",
+          dogWhine: "Auuu...",
+          dogFed: "Bom garoto!",
+          dogHere: "CARAMELO",
           wd0: "SEG",
           wd1: "TER",
           wd2: "QUA",
@@ -1939,6 +1945,9 @@
           noFiado: 'Fiado不可!',
           fiadoTab: 'Fiado R${amount}',
           pauseBig: "一時停止",
+          dogWhine: "クゥーン…",
+          dogFed: "いい子だ!",
+          dogHere: "CARAMELO",
           wd0: "月",
           wd1: "火",
           wd2: "水",
@@ -2254,6 +2263,9 @@
           noFiado: '不赊账!',
           fiadoTab: 'Fiado R${amount}',
           pauseBig: "暂停",
+          dogWhine: "呜呜…",
+          dogFed: "好狗狗!",
+          dogHere: "CARAMELO",
           wd0: "周一",
           wd1: "周二",
           wd2: "周三",
@@ -2835,7 +2847,7 @@
         if (isWeekend()) return morning ? 0.4 : 0.25;
         return morning ? 0.8 : 0.4;
       }
-      // Automated systems cost money every day they run, so each one is an on/off toggle on the setup card.
+      // Automated systems are on/off toggles on the setup card; staff cost a salary each day they work (TV and rotisserie are free).
       // own: the state flag set when bought. daily: R$ charged when the store opens, only for those switched on.
       const ROTISSERIE_COST = 300;
       const TV_COST = 180;
@@ -2847,8 +2859,8 @@
         { key: 'cashier', own: 'hasCashier', daily: 15, label: 'autoCashier' },
         { key: 'server', own: 'hasServer', daily: 20, label: 'autoServer' },
         { key: 'washer', own: 'hasWasher', daily: 15, label: 'autoWasher' },
-        { key: 'rotisserie', own: 'hasRotisserie', daily: 50, label: 'autoRotisserie' },
-        { key: 'tv', own: 'hasTv', daily: 10, label: 'autoTv' }
+        { key: 'rotisserie', own: 'hasRotisserie', daily: 0, label: 'autoRotisserie' }, // no running cost (Gabe); the dog is the catch
+        { key: 'tv', own: 'hasTv', daily: 0, label: 'autoTv' }
       ];
       const autoDef = (k) => AUTO_SYSTEMS.find((a) => a.key === k);
       function autoOn(k) { const a = autoDef(k); return !!state[a.own] && !state.autoOff[k]; }
@@ -2856,6 +2868,16 @@
       function tvCalm() { return autoOn('tv') ? TV_CALM : 1; }
       function chickenEvery() { return isWeekend() ? CHICKEN_EVERY_WEEKEND : CHICKEN_EVERY_WEEKDAY; }
       // Fiado spreads (Gabe): once you give Zé fiado, other clients may ask too. Never the Doutores or the end-game classes.
+      // Caramelo (v5.1, Gabe): on days the rotisserie runs, a street dog often turns up next to it and sometimes
+      // cries and begs. Feed him one pão from the basket (drag it onto him) and he leaves. Effects on clients: TBD with Gabe.
+      const DOG_CHANCE = 0.75;      // chance per visit slot that he comes
+      const DOG_RETURN_CHANCE = 0.3; // after being fed, chance he comes back later that day
+      const DOG_BEG_EVERY = [8, 14]; // seconds between begging bouts
+      const DOG_BEG_SEC = 3;
+      function scheduleDog(minS, maxS, chance) {
+        state.dogAt = Math.random() < chance ? state.elapsed + minS + Math.random() * (maxS - minS) : -1;
+      }
+      function dogSpot() { return { x: Math.max(30, layout.rotisserieX - 62), y: layout.rotisserieY + 16 }; }
       const FIADO_NEVER = ['boss', 'maraja', 'patricinha'];
       const FIADO_SPREAD_CHANCE = 0.15;
       const FORNADA_SEC = 10;
@@ -3241,6 +3263,23 @@
           }
         },
         playSmack() { this.playSlap(); },
+        playWhine() {
+          // Dog cry: two short falling whistles.
+          const ac = this.ensure(); if (!ac) return;
+          const t0 = ac.currentTime;
+          for (let k = 0; k < 2; k++) {
+            const o = ac.createOscillator(), g = ac.createGain();
+            const t = t0 + k * 0.32;
+            o.type = 'sine';
+            o.frequency.setValueAtTime(1150, t);
+            o.frequency.exponentialRampToValueAtTime(620, t + 0.26);
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.09, t + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+            o.connect(g); g.connect(ac.destination);
+            o.start(t); o.stop(t + 0.3);
+          }
+        },
         playGrunt() {
           const ac = this.ensure(); if (!ac) return;
           const now = ac.currentTime;
@@ -3288,6 +3327,8 @@
         hasTv: false,
         autoOff: {},
         chickenTimer: 0,
+        dog: null,
+        dogAt: -1,
         fiadoOpen: false,
         phase1Done: false,
         washerTimer: 0,
@@ -4038,7 +4079,7 @@
         const allowCost = state.seatAllowanceLevel < 3 ? ALLOWANCE_COSTS[state.seatAllowanceLevel + 1] : 0;
         addItem(tr('shopAllow', { n: state.seatAllowanceLevel }), tr('shopAllowD'), allowCost, state.seatAllowanceLevel >= 3, () => { state.seatAllowanceLevel += 1; });
         addItem(tr('shopPoison'), tr('shopPoisonD'), POISON_COST, state.hasPoison, () => { state.hasPoison = true; });
-        const perDay = (k) => ' · ' + tr('perDay', { n: autoDef(k).daily });
+        const perDay = (k) => (autoDef(k).daily ? ' · ' + tr('perDay', { n: autoDef(k).daily }) : '');
         addItem(tr('shopCashier'), tr('shopCashierD') + perDay('cashier'), CASHIER_HIRE_COST, state.hasCashier, () => { state.hasCashier = true; });
         addItem(tr('shopServer'), tr('shopServerD') + perDay('server'), SERVER_HIRE_COST, state.hasServer, () => { state.hasServer = true; });
         addItem(tr('shopWasher'), tr('shopWasherD') + perDay('washer'), WASHER_HIRE_COST, state.hasWasher, () => { state.hasWasher = true; });
@@ -4118,6 +4159,8 @@
         state.serverTimer = 0;
         state.washerTimer = 0;
         state.chickenTimer = 0;
+        state.dog = null;
+        state.dogAt = -1;
         state.staffTrails = [];
         document.getElementById('btn-overlay-newgame')?.classList.add('hidden');
         const layoutBtn = document.getElementById('btn-layout-toggle');
@@ -4233,6 +4276,8 @@
           addFloatingText(W * 0.5, H * 0.2, tr('dailyCosts', { n: dayCost }), COLORS.danger);
         }
         state.chickenTimer = chickenEvery() * 0.4;
+        state.dog = null;
+        if (autoOn('rotisserie')) scheduleDog(getShiftDuration() * 0.12, getShiftDuration() * 0.5, DOG_CHANCE); else state.dogAt = -1;
         state.phase = 'playing';
         sound.playShutter();
         spawnOrder(0, CHARACTERS[0]);
@@ -4528,6 +4573,16 @@
           state.draggingFromBasket = false;
           if (Math.hypot(pos.x - layout.basketX, pos.y - layout.basketY) <= 32) { requestFornada(); return; }
           if (state.bread <= 0) { addFloatingText(layout.basketX, layout.basketY - 40, tr('noBread'), COLORS.danger); return; }
+          const dog = state.dog;
+          if (dog && dog.state !== 'leave' && Math.hypot(pos.x - dog.x, pos.y - dog.y) <= 44) {
+            // Feed the caramelo: one pão and he trots off.
+            state.bread -= 1;
+            dog.state = 'leave'; dog.beg = 0;
+            sound.playWipe();
+            addFloatingText(dog.x, dog.y - 34, tr('dogFed'), COLORS.ok);
+            scheduleDog(40, 90, DOG_RETURN_CHANCE);
+            return;
+          }
           // One pão per drag, dropped into a paper bag on the counter.
           let bag = null, bd = 36;
           for (const g of state.glasses) { const d = Math.hypot(pos.x - g.x, pos.y - g.y); if (g.kind === 'bag' && d <= bd) { bag = g; bd = d; } }
@@ -5575,6 +5630,35 @@
             sound.playCoin(false);
             addParticles(layout.rotisserieX, layout.rotisserieY, COLORS.gold, 8, 80);
             addFloatingText(layout.rotisserieX, layout.rotisserieY - 44, tr('chickenSold', { n: CHICKEN_PRICE }), COLORS.ok);
+          }
+        }
+        if (!state.walk) {
+          if (!state.dog && state.dogAt >= 0 && state.elapsed >= state.dogAt && autoOn('rotisserie')) {
+            const sp = dogSpot();
+            state.dog = { x: W + 30, y: sp.y, state: 'arrive', beg: 0, next: DOG_BEG_EVERY[0] * 0.5, t: 0 };
+            state.dogAt = -1;
+          }
+          const d = state.dog;
+          if (d) {
+            d.t += dt;
+            const sp = dogSpot();
+            if (d.state === 'arrive') {
+              d.x = Math.max(sp.x, d.x - 160 * dt); d.y = sp.y;
+              if (d.x <= sp.x) d.state = 'sit';
+            } else if (d.state === 'sit') {
+              d.x = sp.x; d.y = sp.y;
+              if (d.beg > 0) d.beg -= dt;
+              d.next -= dt;
+              if (d.next <= 0) {
+                d.beg = DOG_BEG_SEC;
+                d.next = DOG_BEG_EVERY[0] + Math.random() * (DOG_BEG_EVERY[1] - DOG_BEG_EVERY[0]);
+                sound.playWhine();
+                addFloatingText(d.x, d.y - 34, tr('dogWhine'), COLORS.gold);
+              }
+            } else if (d.state === 'leave') {
+              d.x += 200 * dt;
+              if (d.x > W + 40) state.dog = null;
+            }
           }
         }
         for (const t of state.staffTrails) t.t -= dt;
@@ -6807,6 +6891,7 @@
         drawCounter();
         drawTv(); // wall/door objects sit under the clients and their order bubbles
         drawRotisserie();
+        drawDog();
         drawSeatsAndCoasters();
         drawSocialLinks();
         drawQueue();
@@ -6864,12 +6949,48 @@
         ctx.fillStyle = '#c9b79c';
         ctx.beginPath(); ctx.arc(x + 23, y - 8, 3, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(x + 23, y + 3, 3, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = COLORS.ink; ctx.font = '900 8px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(tr('perDay', { n: autoDef('tv').daily }), x, y + 33);
         ctx.restore();
       }
 
       // Rotisserie "TV de cachorro" by the door (v5.0): chickens turn on spits; sells by itself while it's on.
+      function drawDog() {
+        const d = state.dog; if (!d) return;
+        const t = performance.now() / 1000;
+        const face = d.state === 'leave' ? 1 : -1; // looks left at the counter, right when leaving
+        ctx.save();
+        ctx.translate(d.x, d.y);
+        ctx.scale(face, 1);
+        const walk = d.state !== 'sit' ? Math.sin(t * 18) * 2 : 0;
+        ctx.strokeStyle = '#4a2a10'; ctx.lineWidth = 1.5;
+        // tail
+        ctx.beginPath(); ctx.moveTo(-14, 4); ctx.quadraticCurveTo(-24, -6 + Math.sin(t * (d.beg > 0 ? 4 : 12)) * 5, -20, -14); ctx.stroke();
+        // body + legs
+        ctx.fillStyle = '#c8873e';
+        ctx.beginPath(); ctx.ellipse(-4, 6, 15, 10, d.state === 'sit' ? -0.5 : 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillRect(4, 10 + walk, 4, 9); ctx.strokeRect(4, 10 + walk, 4, 9);
+        ctx.fillRect(-12, 10 - walk, 4, 9); ctx.strokeRect(-12, 10 - walk, 4, 9);
+        // head (tilted when begging)
+        ctx.save(); ctx.translate(9, -8); if (d.beg > 0) ctx.rotate(-0.35);
+        ctx.fillStyle = '#d4954d';
+        ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#9a5a22';
+        ctx.beginPath(); ctx.ellipse(-6, -6, 3.5, 6, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(6, -6, 3.5, 6, 0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f1d7b0'; ctx.beginPath(); ctx.ellipse(5, 3, 5, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1b120b';
+        ctx.beginPath(); ctx.arc(8.5, 2, 1.6, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-1, -2, 1.4, 0, Math.PI * 2); ctx.arc(4, -2, 1.4, 0, Math.PI * 2); ctx.fill();
+        if (d.beg > 0) { ctx.fillStyle = '#7fc4ff'; ctx.beginPath(); ctx.ellipse(-1, 3 + (t * 8 % 4), 1.3, 2, 0, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+        ctx.restore();
+        if (d.state === 'sit') {
+          ctx.save();
+          ctx.fillStyle = d.beg > 0 ? COLORS.danger : 'rgba(34,29,24,0.6)'; ctx.font = '900 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(tr('dogHere'), d.x, d.y + 30);
+          ctx.restore();
+        }
+      }
+
       function drawRotisserie() {
         if (!state.hasRotisserie) return;
         const x = layout.rotisserieX, y = layout.rotisserieY, on = autoOn('rotisserie');
@@ -6926,7 +7047,7 @@
           const b = document.createElement('button');
           const on = autoOn(a.key);
           b.className = 'auto-chip' + (on ? ' on' : '');
-          b.textContent = `${on ? '✓' : '✗'} ${tr(a.label)} ${tr('perDay', { n: a.daily })}`;
+          b.textContent = `${on ? '✓' : '✗'} ${tr(a.label)}${a.daily ? ' ' + tr('perDay', { n: a.daily }) : ''}`;
           b.addEventListener('click', () => {
             if (state.phase !== 'setup') return;
             if (!autoOn(a.key) && autoCostToday() + a.daily > state.score) {
