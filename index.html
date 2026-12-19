@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v5.5-fiado-noprompt</title>
+  <title>Balcão Curling v5.6-credits-lang</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -180,6 +180,13 @@
       flex-wrap: wrap;
     }
 
+    #lang-select {
+      padding: 6px 10px; border: 2px solid var(--ink); border-radius: 8px; background: #fff;
+      color: var(--ink); font-size: 13px; font-weight: 800; cursor: pointer; font-family: inherit;
+    }
+    #dev-credits.hidden { display: none; }
+    #dev-credits { padding: 2px 4px 6px; text-align: left; }
+    #dev-credits .music-credit { margin: 4px 0 0; font-size: 10px; opacity: 0.85; }
     .lang-btn {
       padding: 5px 10px;
       border: 1.5px solid var(--ink);
@@ -880,6 +887,14 @@
           <button id="btn-reset-tutorials">Reset tutorials</button>
         </div>
         <div class="tune-toggles">
+          <button id="btn-dev-credits">Credits</button>
+        </div>
+        <div id="dev-credits" class="hidden">
+          <p class="music-credit" id="dev-music-credit">Music: “Cafe_bistro_song1” by bainmack (Freesound), CC BY 4.0</p>
+          <p class="music-credit" id="dev-door-credit">Door: “Old metal garage door opening” by Nkone_M (Freesound), CC BY-NC 3.0</p>
+          <p class="music-credit" id="dev-sounds-credit">Slap, flies, dog whimper and Bonita guitar: recorded/made by Gabe</p>
+        </div>
+        <div class="tune-toggles">
           <button id="btn-scn-a">Scenario A: Polícia</button>
           <button id="btn-scn-b">Scenario B: Manhã</button>
           <button id="btn-scn-c">Scenario C: Triângulo</button>
@@ -930,10 +945,12 @@
         <h2>Balcão Curling</h2>
         <p id="start-desc">Pour the drink, press Space (on PC) to drop the bottle, slide it to the right seat, grab the cash to the cashier, and keep the counter clean.</p>
         <div class="lang-row" id="lang-row">
-          <button class="lang-btn active" data-lang="en">EN</button>
-          <button class="lang-btn" data-lang="pt">PT</button>
-          <button class="lang-btn" data-lang="ja">日本語</button>
-          <button class="lang-btn" data-lang="zh">中文</button>
+          <select id="lang-select" aria-label="Language">
+            <option value="en">English</option>
+            <option value="pt">Português</option>
+            <option value="ja">日本語</option>
+            <option value="zh">中文</option>
+          </select>
         </div>
         <div class="start-btns">
           <button class="primary-btn" id="btn-start">Start</button>
@@ -942,8 +959,6 @@
         <div class="start-btns" style="margin-top: 10px;">
           <button class="hud-btn" id="btn-tips">Tips: OFF</button>
         </div>
-        <p class="music-credit" id="start-music-credit">Music: “Cafe_bistro_song1” by bainmack (Freesound), CC BY 4.0</p>
-        <p class="music-credit" id="start-door-credit">Door: “Old metal garage door opening” by Nkone_M (Freesound), CC BY-NC 3.0</p>
       </div>
     </div>
 
@@ -1362,6 +1377,9 @@
           keepPlaying: "Keep playing",
           newGameBtn: "New game",
           fiadoAsk: "FIADO (!)",
+          creditsBtn: "Credits",
+          soundsCredit: "Slap, flies, dog whimper and Bonita guitar: recorded/made by Gabe",
+          langLabel: "Language",
           devUnlockAll: "Unlock all upgrades",
           allUpgrades: "ALL UPGRADES UNLOCKED",
           stTv: "TV",
@@ -1680,6 +1698,9 @@
           keepPlaying: "Continuar jogando",
           newGameBtn: "Novo jogo",
           fiadoAsk: "FIADO (!)",
+          creditsBtn: "Créditos",
+          soundsCredit: "Tapa, moscas, choro do cachorro e violão da Bonita: gravados/feitos pelo Gabe",
+          langLabel: "Idioma",
           devUnlockAll: "Liberar todos os upgrades",
           allUpgrades: "TODOS OS UPGRADES LIBERADOS",
           stTv: "TV",
@@ -1998,6 +2019,9 @@
           keepPlaying: "プレイを続ける",
           newGameBtn: "ニューゲーム",
           fiadoAsk: "FIADO (!)",
+          creditsBtn: "クレジット",
+          soundsCredit: "ビンタ、ハエ、犬の鳴き声、Bonitaのギター：Gabe制作",
+          langLabel: "言語",
           devUnlockAll: "全アップグレード解放",
           allUpgrades: "全アップグレード解放!",
           stTv: "テレビ",
@@ -2316,6 +2340,9 @@
           keepPlaying: "继续玩",
           newGameBtn: "新游戏",
           fiadoAsk: "FIADO (!)",
+          creditsBtn: "制作人员",
+          soundsCredit: "巴掌、苍蝇、狗的呜咽和 Bonita 的吉他：Gabe 制作",
+          langLabel: "语言",
           devUnlockAll: "解锁全部升级",
           allUpgrades: "全部升级已解锁!",
           stTv: "电视",
@@ -5327,9 +5354,12 @@
         if (typeof renderTipsBtn === 'function') renderTipsBtn();
         document.getElementById('btn-game-menu').textContent = tr('gameMenuBtn');
         document.getElementById('game-menu-title').textContent = tr('gameMenuBtn');
-        document.getElementById('start-music-credit').textContent = tr('musicCredit');
+        document.getElementById('dev-music-credit').textContent = tr('musicCredit');
+        document.getElementById('dev-sounds-credit').textContent = tr('soundsCredit');
+        document.getElementById('btn-dev-credits').textContent = tr('creditsBtn');
+        document.getElementById('lang-select').setAttribute('aria-label', tr('langLabel'));
         document.getElementById('gm-music-credit').textContent = tr('musicCredit');
-        document.getElementById('start-door-credit').textContent = tr('doorCredit');
+        document.getElementById('dev-door-credit').textContent = tr('doorCredit');
         document.getElementById('gm-door-credit').textContent = tr('doorCredit');
         document.getElementById('gm-resume').textContent = tr('resumeBtn');
         document.getElementById('gm-layout').textContent = tr('layoutBtn');
@@ -5368,9 +5398,9 @@
         if (fiadoYes) fiadoYes.textContent = t.fiadoYes;
         const fiadoNo = document.getElementById('btn-fiado-no');
         if (fiadoNo) fiadoNo.textContent = t.fiadoNo;
-        document.querySelectorAll('#lang-row .lang-btn').forEach((btn) => {
-          btn.classList.toggle('active', btn.dataset.lang === lang);
-        });
+        const langSel = document.getElementById('lang-select');
+        if (langSel && langSel.value !== lang) langSel.value = lang;
+        updateHUD(); // weekday and goal labels follow the language
         updateBottleUI();
         renderTutorialStep();
         renderGuide();
@@ -5389,8 +5419,11 @@
           : I18N[state.lang].nextBtn;
       }
 
-      document.querySelectorAll('#lang-row .lang-btn').forEach((btn) => {
-        btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
+      document.getElementById('lang-select').addEventListener('change', (e) => applyLanguage(e.target.value));
+      document.getElementById('btn-dev-credits').addEventListener('click', (e) => {
+        const box = document.getElementById('dev-credits');
+        box.classList.toggle('hidden');
+        e.target.classList.toggle('on', !box.classList.contains('hidden'));
       });
       document.getElementById('btn-tutorial').addEventListener('click', () => {
         sound.ensure();
