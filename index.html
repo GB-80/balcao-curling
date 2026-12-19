@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v5.10-cop-pinga</title>
+  <title>Balcão Curling v5.11-sling-seq</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -582,6 +582,7 @@
       padding: 10px 16px 12px; box-shadow: 0 8px 22px rgba(34, 29, 24, 0.32);
     }
     #setup-card.hidden { display: none; }
+    #setup-card { cursor: grab; touch-action: none; user-select: none; }
     #setup-title { font-size: 18px; font-weight: 900; margin-bottom: 2px; }
     #setup-banner { font-size: 14px; font-weight: 800; line-height: 1.3; }
     #setup-hint { font-size: 12px; font-weight: 800; color: #8a5a2b; margin-top: 3px; }
@@ -1146,7 +1147,7 @@
           shopVitrine: 'Vitrine Display',
           shopVitrineD: 'Unlock Coxinha & Quibe',
           shopSlot: 'Slingshot Space ({n}/4)',
-          shopSlotD: 'Send cup & plate together',
+          shopSlotD: 'Fire the items in the pour zone one after another (2, then 4)',
           shopAllow: 'Seat Allowance ({n}/3)',
           shopAllowD: 'Bigger customer zone for cup + plate side by side',
           shopPoison: 'Cockroach Poison',
@@ -1344,6 +1345,7 @@
           pauseBig: "PAUSE",
           dogWhine: "Auuu...",
           dogFed: "Good boy!",
+          dogQuiet: "Quiet now.",
           dogHere: "CARAMELO",
           wd0: "MON",
           wd1: "TUE",
@@ -1473,7 +1475,7 @@
           shopVitrine: 'Vitrine',
           shopVitrineD: 'Libera Coxinha e Quibe',
           shopSlot: 'Espaço do Estilingue ({n}/4)',
-          shopSlotD: 'Envie copo e prato juntos',
+          shopSlotD: 'Dispara os itens da zona de preparo um atrás do outro (2, depois 4)',
           shopAllow: 'Zona do Cliente ({n}/3)',
           shopAllowD: 'Zona maior para copo e prato lado a lado',
           shopPoison: 'Veneno de Barata',
@@ -1671,6 +1673,7 @@
           pauseBig: "PAUSA",
           dogWhine: "Auuu...",
           dogFed: "Bom garoto!",
+          dogQuiet: "Ficou quietinho.",
           dogHere: "CARAMELO",
           wd0: "SEG",
           wd1: "TER",
@@ -1800,7 +1803,7 @@
           shopVitrine: 'Vitrine（ショーケース）',
           shopVitrineD: 'CoxinhaとQuibeを解放',
           shopSlot: 'スリングショット枠 ({n}/4)',
-          shopSlotD: 'カップと皿を同時に送れる',
+          shopSlotD: '注ぎゾーンの品を順番に連続発射（2個、のち4個）',
           shopAllow: '席の許容範囲 ({n}/3)',
           shopAllowD: 'カップと皿を並べられる広いお客ゾーン',
           shopPoison: 'ゴキブリ毒',
@@ -1998,6 +2001,7 @@
           pauseBig: "一時停止",
           dogWhine: "クゥーン…",
           dogFed: "いい子だ!",
+          dogQuiet: "おとなしくなった。",
           dogHere: "CARAMELO",
           wd0: "月",
           wd1: "火",
@@ -2127,7 +2131,7 @@
           shopVitrine: 'Vitrine 展示柜',
           shopVitrineD: '解锁 Coxinha 和 Quibe',
           shopSlot: '弹弓位 ({n}/4)',
-          shopSlotD: '杯子和盘子可同时送出',
+          shopSlotD: '调制区的物品依次连发（2个，之后4个）',
           shopAllow: '座位容差 ({n}/3)',
           shopAllowD: '更大的顾客区，杯子和盘子可并排',
           shopPoison: '蟑螂药',
@@ -2325,6 +2329,7 @@
           pauseBig: "暂停",
           dogWhine: "呜呜…",
           dogFed: "好狗狗!",
+          dogQuiet: "安静了。",
           dogHere: "CARAMELO",
           wd0: "周一",
           wd1: "周二",
@@ -2960,10 +2965,13 @@
         }
       }
 
-      const UPGRADE_COSTS = [0, 100, 150, 220];
+      const UPGRADE_COSTS = [0, 100, 220, 220, 0]; // v5.11: two upgrades, 1 -> 2 -> 4 items fired one after another
+      const SLING_SEQ_GAP = 0.28; // seconds between items in a sequence
       const ALLOWANCE_COSTS = [0, 70, 120, 180];
       const POISON_COST = 95;
       const MAX_POISONS = 3; // Gabe 2026-12-19: buy up to 3 baits, place each anywhere (layout mode)
+      // v5.11 (Gabe): the 3rd bait upgrade gives 3 traps with double the radius.
+      function baitRadius() { return (state.poisons || 0) >= 3 ? 88 : 44; }
       function baitSpots() {
         const out = [];
         for (let k = 0; k < Math.min(state.poisons || 0, MAX_POISONS); k++) out.push({ x: layout['poison' + k + 'X'], y: layout['poison' + k + 'Y'] });
@@ -3044,8 +3052,8 @@
       const ROTISSERIE_COST = 300;
       const TV_COST = 180;
       const CHICKEN_PRICE = 15;
-      const CHICKEN_EVERY_WEEKDAY = 90; // seconds between sales, about
-      const CHICKEN_EVERY_WEEKEND = 16;
+      const CHICKEN_EVERY_WEEKDAY = 32; // seconds between sales, about (v5.11: was 90, too rare to notice on weekdays)
+      const CHICKEN_EVERY_WEEKEND = 14;
       const TV_CALM = 0.8; // patience drains this much as fast while the TV is on
       const AUTO_SYSTEMS = [
         { key: 'cashier', own: 'hasCashier', daily: 15, label: 'autoCashier' },
@@ -3082,6 +3090,23 @@
         if (DOG_LOVERS.includes(seat.char.arch)) return DOG_LOVE;
         if (seat.char.arch === 'boss' && state.dog.beg > 0) return DOG_ANNOY;
         return 1;
+      }
+      // v5.11 (Gabe): any food works. Half the time he trots off, otherwise he stays and keeps quiet for a while.
+      function feedDogAt(x, y) {
+        const dog = state.dog;
+        if (!dog || dog.state === 'leave' || Math.hypot(x - dog.x, y - dog.y) > 44) return false;
+        dog.beg = 0;
+        sound.playWipe();
+        if (Math.random() < 0.5) {
+          dog.state = 'leave';
+          addFloatingText(dog.x, dog.y - 34, tr('dogFed'), COLORS.ok);
+          scheduleDog(40, 90, DOG_RETURN_CHANCE);
+        } else {
+          dog.quietUntil = state.elapsed + 35;
+          dog.next = Math.max(dog.next, 2);
+          addFloatingText(dog.x, dog.y - 34, tr('dogQuiet'), COLORS.ok);
+        }
+        return true;
       }
       function dogSpot() { return { x: Math.max(30, layout.rotisserieX - 62), y: layout.rotisserieY + 16 }; }
       const FIADO_NEVER = ['boss', 'maraja', 'patricinha'];
@@ -3647,6 +3672,8 @@
         platesLeft: MAX_PLATES,
         walkouts: 0,
         pourSlots: 1,
+        slingQueue: [],
+        seatCool: [],
         seats: [null, null],
         waitingAtSeat: [null, null],
         glasses: [],
@@ -3736,11 +3763,10 @@
         return state.day === 1 ? 7 : 4 + state.day * 4;
       }
 
+      // v5.11 (Gabe): walkouts only end the day from day 4, with a limit of 5.
+      function walkoutsOn() { return state.day >= 4 && !state.walk; }
       function getMaxWalkouts() {
-        if (state.day <= 1) return 6;
-        if (state.day === 2) return 5;
-        if (state.day === 3) return 4;
-        return MAX_WALKOUTS;
+        return walkoutsOn() ? 5 : Infinity;
       }
 
       function getAvailableFoods() {
@@ -4139,7 +4165,9 @@
 
       function pickCharacter() {
         // Pick a class by weight among the unlocked ones, then one of its characters.
+        const patriHere = state.seats.some((x) => x && x.char.arch === 'patricinha') || (state.queue || []).some((q) => q.char.arch === 'patricinha');
         const classes = Object.keys(ARCHETYPES).filter((k) => k !== 'joker' && state.day >= ARCHETYPES[k].fromDay
+          && !(k === 'patricinha' && patriHere) // v5.11 (Gabe): only one Patricinha at a time
           && !(state.copFearTimer > 0 && k === 'deadbeat') && CHARACTERS.some((c) => c.arch === k));
         const shift = getShift();
         const per = dayPeriod();
@@ -4168,11 +4196,21 @@
         state.queue = state.queue.filter((q) => q.wait > 0);
         while (state.queue.length && getOpenSeats(state.queue[0].char).length) spawnOrder(-1, state.queue.shift().char, true);
       }
+      function updateSlingQueue(dt) {
+        for (const q of state.slingQueue) {
+          q.wait -= dt;
+          if (q.wait <= 0 && state.glasses.includes(q.item) && state.draggingGlass !== q.item && Math.hypot(q.item.vx, q.item.vy) < 16) {
+            q.item.x = q.x; q.item.y = q.y; q.item.vx = q.vx; q.item.vy = q.vy;
+            sound.playSlide();
+          }
+        }
+        state.slingQueue = state.slingQueue.filter((q) => q.wait > 0 && state.glasses.includes(q.item));
+      }
       function getOpenSeats(char = null) {
         const openSeats = [];
         const dirtOk = !!char && char.arch === 'cachaceiro';
         for (let i = 0; i < state.numSeats; i++) {
-          if (!state.seats[i] && (dirtOk || !hasDirtyOnCoaster(i)) && !state.waitingAtSeat[i]) openSeats.push(i);
+          if (!state.seats[i] && !(state.seatCool[i] > 0) && (dirtOk || !hasDirtyOnCoaster(i)) && !state.waitingAtSeat[i]) openSeats.push(i);
         }
         return openSeats;
       }
@@ -4376,7 +4414,7 @@
         const platesStat = document.getElementById('hud-plates-stat');
         if (platesStat) platesStat.classList.toggle('hidden', !hasFoodUnlocked());
         document.getElementById('hud-plates').textContent = `${state.platesLeft}/${MAX_PLATES}`;
-        document.getElementById('hud-walkouts').textContent = `${state.walkouts}/${getMaxWalkouts()}`;
+        document.getElementById('hud-walkouts').textContent = walkoutsOn() ? `${state.walkouts}/${getMaxWalkouts()}` : '–';
       }
 
       function renderShop() {
@@ -4409,7 +4447,7 @@
         addItem(tr('shopChapa'), tr('shopChapaD'), UNLOCK_CHAPA_COST, state.unlockedChapa, () => { state.unlockedChapa = true; });
         addItem(tr('shopVitrine'), tr('shopVitrineD'), UNLOCK_VITRINE_COST, state.unlockedVitrine, () => { state.unlockedVitrine = true; });
         const slotCost = state.pourSlots < 4 ? UPGRADE_COSTS[state.pourSlots] : 0;
-        addItem(tr('shopSlot', { n: state.pourSlots }), tr('shopSlotD'), slotCost, state.pourSlots >= 4, () => { state.pourSlots += 1; });
+        addItem(tr('shopSlot', { n: state.pourSlots }), tr('shopSlotD'), slotCost, state.pourSlots >= 4, () => { state.pourSlots = state.pourSlots === 1 ? 2 : 4; });
         const allowCost = state.seatAllowanceLevel < 3 ? ALLOWANCE_COSTS[state.seatAllowanceLevel + 1] : 0;
         addItem(tr('shopAllow', { n: state.seatAllowanceLevel }), tr('shopAllowD'), allowCost, state.seatAllowanceLevel >= 3, () => { state.seatAllowanceLevel += 1; });
         addItem(`${tr('shopPoison')} (${state.poisons}/${MAX_POISONS})`, tr('shopPoisonD'), POISON_COST, state.poisons >= MAX_POISONS, () => { state.poisons += 1; });
@@ -4569,7 +4607,7 @@
         state.draggingFromBasket = false;
         state.draggingFromSacks = false;
         state.draggingIngredient = null;
-        state.nextRushAt = 0; state.lastPeriod = null; state.openWait = 0;
+        state.nextRushAt = 0; state.lastPeriod = null; state.openWait = 0; state.slingQueue = []; state.seatCool = []; state.seatWasTaken = null;
         state.flickTrail = [];
         updateBottleUI();
         const pauseBtn = document.getElementById('btn-pause');
@@ -4913,16 +4951,7 @@
           state.draggingFromBasket = false;
           if (Math.hypot(pos.x - layout.basketX, pos.y - layout.basketY) <= 32) { requestFornada(); return; }
           if (state.bread <= 0) { addFloatingText(layout.basketX, layout.basketY - 40, tr('noBread'), COLORS.danger); return; }
-          const dog = state.dog;
-          if (dog && dog.state !== 'leave' && Math.hypot(pos.x - dog.x, pos.y - dog.y) <= 44) {
-            // Feed the caramelo: one pão and he trots off.
-            state.bread -= 1;
-            dog.state = 'leave'; dog.beg = 0;
-            sound.playWipe();
-            addFloatingText(dog.x, dog.y - 34, tr('dogFed'), COLORS.ok);
-            scheduleDog(40, 90, DOG_RETURN_CHANCE);
-            return;
-          }
+          if (feedDogAt(pos.x, pos.y)) { state.bread -= 1; return; }
           if (isInsideChapa(pos.x, pos.y)) {
             // v5.8 (Gabe): the chapa takes a pão from the basket.
             if (state.chapa.hasBread) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaBusy'), COLORS.danger); return; }
@@ -4997,6 +5026,7 @@
 
         if (state.draggingFood) {
           state.draggingFood = false;
+          if (state.chapa.hasBread && state.chapa.done && !state.chapa.burned && feedDogAt(pos.x, pos.y)) { state.chapa = freshChapa(); return; }
           if (state.chapa.hasBread && state.chapa.done && !state.chapa.burned) {
             const foodType = chapaFoodType();
             for (const g of state.glasses) {
@@ -5017,6 +5047,7 @@
         if (state.draggingVitrineFood) {
           const food = state.draggingVitrineFood;
           state.draggingVitrineFood = null;
+          if (state.vitrine[food] > 0 && feedDogAt(pos.x, pos.y)) { state.vitrine[food] -= 1; return; }
           for (const g of state.glasses) {
             if (g.kind === 'plate' && !g.dirty && !g.foodType && Math.hypot(pos.x - g.x, pos.y - g.y) <= 38) {
               if (state.vitrine[food] > 0) {
@@ -5040,6 +5071,11 @@
           state.dragMode = null;
 
           if (mode === 'move' || mode === 'flick') {
+            if (g.kind === 'plate' && g.foodType && !g.dirty && feedDogAt(pos.x, pos.y)) {
+              g.foodType = null; g.dirty = true; g.dirtyAge = 0; g.x = pos.x - 50; g.y = Math.min(g.y, layout.cy + layout.counterH - 30); g.vx = 0; g.vy = 0;
+              return;
+            }
+            if (g.kind === 'bag' && g.count > 0 && feedDogAt(pos.x, pos.y)) { g.count -= 1; g.x = pos.x - 50; g.vx = 0; g.vy = 0; return; }
             if (g.kind === 'cup' && !g.dirty && totalFill(g) < 0.02 && Math.hypot(pos.x - layout.stackX, pos.y - layout.stackY) <= 38) {
               const idx = state.glasses.indexOf(g);
               if (idx >= 0) state.glasses.splice(idx, 1);
@@ -5107,11 +5143,12 @@
               const scale = (clamped / pull) * tune.launchMult;
               const lvx = dx * scale;
               const lvy = dy * scale;
-              const group = state.glasses.filter((item) => item === g || (isInsidePourRect(item.x, item.y) && Math.hypot(item.vx, item.vy) < 16));
-              for (const item of group) {
-                item.vx = lvx;
-                item.vy = lvy;
-              }
+              // v5.11 (Gabe): the dragged item flies first; the rest of the pour zone follows one by one from the same spot.
+              g.vx = lvx; g.vy = lvy;
+              const rest = state.glasses.filter((item) => item !== g && !item.dirty && isInsidePourRect(item.x, item.y) && Math.hypot(item.vx, item.vy) < 16)
+                .sort((a, b) => Math.hypot(a.x - g.x, a.y - g.y) - Math.hypot(b.x - g.x, b.y - g.y))
+                .slice(0, state.pourSlots - 1);
+              rest.forEach((item, k) => state.slingQueue.push({ item, wait: SLING_SEQ_GAP * (k + 1), x: state.dragStart.x, y: state.dragStart.y, vx: lvx, vy: lvy }));
               sound.playSlide();
             }
           }
@@ -6021,6 +6058,9 @@
               d.x = sp.x; d.y = sp.y;
               if (d.beg > 0) d.beg -= dt;
               d.next -= dt;
+              // v5.11 (Gabe): with a cachaceiro at the counter, or after a snack that kept him, he doesn't beg.
+              const dogCalm = state.seats.some((x) => x && x.char.arch === 'cachaceiro') || (d.quietUntil || 0) > state.elapsed;
+              if (dogCalm && d.next <= 0) d.next = 2;
               if (d.next <= 0) {
                 d.beg = DOG_BEG_SEC;
                 d.next = DOG_BEG_EVERY[0] + Math.random() * (DOG_BEG_EVERY[1] - DOG_BEG_EVERY[0]);
@@ -6274,7 +6314,7 @@
           p.y += p.vy * dt;
           if (p.x < layout.cx + 24 || p.x > layout.cx + layout.counterW - 24) p.vx *= -1;
           if (p.y < layout.cy + 24 || p.y > layout.cy + layout.counterH - 24) p.vy *= -1;
-          if (baitSpots().some((b) => Math.hypot(p.x - b.x, p.y - b.y) <= 44)) {
+          if (baitSpots().some((b) => Math.hypot(p.x - b.x, p.y - b.y) <= baitRadius())) {
             spawnStain(p.x, p.y, 'rgba(72, 130, 58, 0.48)', 11);
             addParticles(p.x, p.y, '#68d391', 8, 80);
             addFloatingText(p.x, p.y - 16, tr('poisoned'), COLORS.ok);
@@ -6292,6 +6332,13 @@
           sound.playRadio();
         }
         state.nightBlend += ((shiftNow === 'night' ? 1 : 0) - state.nightBlend) * Math.min(1, dt * 0.8);
+        // v5.11 (Gabe): a seat stays empty for 1 s after a client leaves before the next one sits.
+        for (let i = 0; i < state.numSeats; i++) {
+          if (state.seatCool[i] > 0) state.seatCool[i] -= dt;
+          if (state.seatWasTaken && state.seatWasTaken[i] && !state.seats[i]) state.seatCool[i] = 1;
+        }
+        state.seatWasTaken = state.seats.map(Boolean);
+        updateSlingQueue(dt);
         updateScenario(dt);
         updateQueue(dt);
         if (!state.walk) updateSocial(dt);
@@ -6550,7 +6597,7 @@
           ctx.strokeStyle = 'rgba(46, 139, 87, 0.45)';
           ctx.lineWidth = 1.5;
           ctx.setLineDash([4, 4]);
-          ctx.beginPath(); ctx.arc(pp.x, pp.y, 44, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(pp.x, pp.y, baitRadius(), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           ctx.setLineDash([]);
           ctx.fillStyle = '#2f855a';
           ctx.strokeStyle = COLORS.ink;
@@ -7443,6 +7490,24 @@
       const setupAuto = document.getElementById('setup-auto');
       let setupAutoSig = '';
       openStoreBtn.addEventListener('click', openStore);
+      // Drag the setup card by any spot that isn't a button (v5.11). Position kept for the session.
+      let setupCardPos = null, setupDrag = null;
+      setupCard.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        const r = setupCard.getBoundingClientRect(), z = uiScale || 1;
+        setupDrag = { dx: e.clientX / z - r.left / z, dy: e.clientY / z - r.top / z };
+        try { setupCard.setPointerCapture(e.pointerId); } catch (_) {}
+        e.preventDefault();
+      });
+      setupCard.addEventListener('pointermove', (e) => {
+        if (!setupDrag) return;
+        const z = uiScale || 1, r = setupCard.getBoundingClientRect();
+        const maxX = window.innerWidth / z - r.width / z, maxY = window.innerHeight / z - r.height / z;
+        setupCardPos = { x: Math.max(0, Math.min(maxX, e.clientX / z - setupDrag.dx)), y: Math.max(0, Math.min(maxY, e.clientY / z - setupDrag.dy)) };
+      });
+      const endSetupDrag = () => { setupDrag = null; };
+      setupCard.addEventListener('pointerup', endSetupDrag);
+      setupCard.addEventListener('pointercancel', endSetupDrag);
       function renderSetupAuto() {
         const owned = AUTO_SYSTEMS.filter((a) => state[a.own]);
         const sig = state.lang + '|' + state.score + '|' + owned.map((a) => a.key + (autoOn(a.key) ? 1 : 0)).join(',');
@@ -7484,15 +7549,17 @@
         if (show) {
           // One pop-up box (v5.0): day + weekday, instructions, today's on/off systems, Open button. Sits above the pour zone.
           // Bottom edge sits just above the pour zone so the stations stay free to drag (logical px; the card is zoomed by uiScale).
-          if (W <= 600 && H > W) {
-            // Portrait: the card hangs under the top HUD, above the counter, so every station on the counter stays draggable.
-            const hudBottom = (document.getElementById('top-left-hud')?.getBoundingClientRect().bottom || 60) / uiScale;
-            setupCard.style.transform = 'translate(-50%, 0)';
-            setupCard.style.top = Math.round(hudBottom + 6) + 'px';
+          // v5.11 (Gabe): the card sits at the top of the screen so the counter stays visible, and it can be dragged anywhere.
+          if (setupCardPos) {
+            setupCard.style.transform = 'none';
+            setupCard.style.left = setupCardPos.x + 'px';
+            setupCard.style.top = setupCardPos.y + 'px';
           } else {
-            const bottom = Math.round(Math.max(layout.cy + 40, (layout.spawnY || layout.cy + layout.counterH) - 40));
-            setupCard.style.transform = '';
-            setupCard.style.top = bottom + 'px';
+            const portrait = W <= 600 && H > W;
+            const hudBottom = portrait ? (document.getElementById('top-left-hud')?.getBoundingClientRect().bottom || 60) / uiScale : 0;
+            setupCard.style.transform = 'translate(-50%, 0)';
+            setupCard.style.left = '';
+            setupCard.style.top = Math.round(portrait ? hudBottom + 6 : 8) + 'px';
           }
           const setT = (id, t) => { const el = document.getElementById(id); if (el.textContent !== t) el.textContent = t; };
           setT('setup-title', tr('setupTitle', { day: state.day, wd: tr('wdl' + dayOfWeek()) }));
