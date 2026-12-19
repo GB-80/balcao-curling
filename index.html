@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v4.8-bread</title>
+  <title>Balcão Curling v4.9-scale</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -138,6 +138,8 @@
 
     /* Recipes & Fiado Pop-up Modals */
     #pour-controls { display: none !important; }
+    /* The HTML panels scale with the canvas (set from resize()); zoom also scales their top offsets, so JS sets logical px. */
+    #top-left-hud, #hud, #tune-drawer, #btn-open-store, #setup-banner, #guide-card, #game-menu .modal { zoom: var(--uiz, 1); }
     #game-menu {
       position: fixed; inset: 0; background: rgba(34, 29, 24, 0.5);
       display: flex; align-items: center; justify-content: center; z-index: 65; padding: 16px;
@@ -952,6 +954,7 @@
           <button class="hud-btn" id="gm-empty">Empty cup (D)</button>
           <button class="hud-btn" id="gm-drop">Put bottle down (Space)</button>
           <button class="hud-btn" id="gm-tips">Tips: OFF</button>
+          <button class="hud-btn" id="gm-restart-game">Restart game</button>
         </div>
       </div>
     </div>
@@ -1032,7 +1035,8 @@
           layoutBtn: 'Layout',
           pauseBtn: 'Pause',
           resumeBtn: 'Resume',
-          restartBtn: 'Restart',
+          restartBtn: 'Restart day',
+          restartGameBtn: 'Restart game',
           gameMenuBtn: 'Menu',
           emptyCupBtn: 'Empty cup (D)',
           dropBottleBtn: 'Put bottle down (Space)',
@@ -1118,6 +1122,9 @@
           newTag: 'NEW',
           complainA: "Hey! I've been waiting here!",
           complainB: 'Is anyone working today?!',
+          calmDown: 'Phew...',
+          boltBark: "Can't sit next to this!",
+          walkBark: 'Took too long!',
           shopWasher: 'Hire Dishwasher',
           shopWasherD: 'Scrubs whatever is in the SINK by himself',
           washerFloat: 'WASHED!',
@@ -1296,7 +1303,8 @@
           layoutBtn: 'Layout',
           pauseBtn: 'Pausar',
           resumeBtn: 'Retomar',
-          restartBtn: 'Reiniciar',
+          restartBtn: 'Reiniciar dia',
+          restartGameBtn: 'Reiniciar jogo',
           gameMenuBtn: 'Menu',
           emptyCupBtn: 'Esvaziar copo (D)',
           dropBottleBtn: 'Largar a garrafa (Espaço)',
@@ -1382,6 +1390,9 @@
           newTag: 'NOVO',
           complainA: 'Ô, tô esperando aqui!',
           complainB: 'Ninguém trabalha nessa padaria?!',
+          calmDown: 'Ufa...',
+          boltBark: 'Não fico do lado disso!',
+          walkBark: 'Demorou demais!',
           shopWasher: 'Contratar Lavador',
           shopWasherD: 'Lava sozinho a louça da PIA',
           washerFloat: 'LAVOU!',
@@ -1560,7 +1571,8 @@
           layoutBtn: '配置',
           pauseBtn: '一時停止',
           resumeBtn: '再開',
-          restartBtn: 'やり直す',
+          restartBtn: 'この日をやり直す',
+          restartGameBtn: '最初からやり直す',
           gameMenuBtn: 'メニュー',
           emptyCupBtn: 'カップを空にする (D)',
           dropBottleBtn: 'ボトルを置く (Space)',
@@ -1646,6 +1658,9 @@
           newTag: 'NEW',
           complainA: 'おい！ずっと待ってるんだけど！',
           complainB: '誰も働いてないのか？！',
+          calmDown: 'ふう…',
+          boltBark: 'こんな隣じゃ無理！',
+          walkBark: '遅すぎる！',
           shopWasher: '皿洗いを雇う',
           shopWasherD: 'シンクの食器を自動で洗う',
           washerFloat: '洗った！',
@@ -1824,7 +1839,8 @@
           layoutBtn: '布局',
           pauseBtn: '暂停',
           resumeBtn: '继续',
-          restartBtn: '重开',
+          restartBtn: '重开本日',
+          restartGameBtn: '重新开始游戏',
           gameMenuBtn: '菜单',
           emptyCupBtn: '倒空杯子 (D)',
           dropBottleBtn: '放下瓶子 (空格)',
@@ -1910,6 +1926,9 @@
           newTag: '新',
           complainA: '喂！我等半天了！',
           complainB: '这店里没人干活吗？！',
+          calmDown: '呼……',
+          boltBark: '受不了旁边这位！',
+          walkBark: '太慢了！',
           shopWasher: '雇洗碗工',
           shopWasherD: '自动洗净水槽里的餐具',
           washerFloat: '洗好了！',
@@ -2294,6 +2313,24 @@
         s.cue = { kind, bark: bark || null, t: 1.6, dir: cause === i || cause < 0 ? 0 : Math.sign(cause - i), sig: !!sig };
       }
       function socialLink(a, b, kind) { state.socialLinks.push({ a, b, kind, t: 1.4 }); }
+
+      const LEAVE_SEC = 1.6;
+      function roachThreat(i) {
+        const s = state.seats[i]; if (!s) return false;
+        const r = Math.max(filthRadius(s), 100);
+        return state.pests.some((p) => Math.hypot(p.x - layout.seatXs[i], p.y - layout.coasterY) <= r);
+      }
+      // kind: 'roachBolt' | 'roachWalk' | 'bolt' (a neighbour drove them off) | 'walk' (waited too long)
+      function startLeaving(i, kind, bark) {
+        const s = state.seats[i]; if (!s || s.leaving) return;
+        s.leaving = { kind, t: LEAVE_SEC };
+        const roach = kind === 'roachBolt' || kind === 'roachWalk';
+        const look = s.look || 0;
+        socialCue(i, roach || !look ? -1 : i + look, roach ? 'tell' : 'flee', bark);
+        if (s.cue) s.cue.t = LEAVE_SEC;
+        if (kind === 'bolt' && look && state.seats[i + look]) socialLink(i + look, i, 'flee');
+        sound.playGrunt();
+      }
 
       // A client who leaves because of a neighbour: pays half of what was served; a penalty bolt is half a walkout.
       function boltSeat(i, penalty) {
@@ -2819,7 +2856,7 @@
         }
       };
 
-      let W = 800, H = 600, dpr = 1;
+      let W = 800, H = 600, dpr = 1, uiScale = 1;
       let layout = {};
 
       const state = {
@@ -3190,13 +3227,24 @@
         dpr = Math.min(window.devicePixelRatio || 1, 2);
         // Size from the visible app box (not the large mobile viewport) so the bitmap is never stretched.
         const app = document.getElementById('app');
-        W = Math.max(1, Math.round(app.clientWidth || window.innerWidth));
-        H = Math.max(1, Math.round(app.clientHeight || window.innerHeight));
-        canvas.style.width = W + 'px';
-        canvas.style.height = H + 'px';
-        canvas.width = Math.floor(W * dpr);
-        canvas.height = Math.floor(H * dpr);
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const PW = Math.max(1, Math.round(app.clientWidth || window.innerWidth));
+        const PH = Math.max(1, Math.round(app.clientHeight || window.innerHeight));
+        // Scalable UI (Gabe, 2026-12-19): the game is laid out in a logical space that never gets smaller than a minimum
+        // size, then scaled to the screen. Small screens shrink everything evenly instead of overlapping; big ones grow.
+        const portrait = PW <= 600 && PH > PW;
+        const minW = portrait ? 400 : 880, minH = portrait ? 800 : 470;
+        const refW = portrait ? 430 : 1280, refH = portrait ? 900 : 720;
+        let ui = Math.min(PW / minW, PH / minH);
+        ui = ui < 1 ? Math.max(0.55, ui) : Math.min(1.6, Math.max(1, Math.min(PW / refW, PH / refH)));
+        uiScale = ui;
+        W = PW / ui;
+        H = PH / ui;
+        canvas.style.width = PW + 'px';
+        canvas.style.height = PH + 'px';
+        canvas.width = Math.floor(PW * dpr);
+        canvas.height = Math.floor(PH * dpr);
+        ctx.setTransform(dpr * ui, 0, 0, dpr * ui, 0, 0);
+        document.documentElement.style.setProperty('--uiz', String(ui));
         computeLayout();
       }
 
@@ -3315,7 +3363,7 @@
         const r = 17, gap = 42;
         // Portrait: the line sits under the top-left boxes instead of behind them (Gabe, 2026-12-19).
         const isPortrait = W <= 600 && H > W;
-        const hudBottom = isPortrait ? (document.getElementById('top-left-hud')?.getBoundingClientRect().bottom || 0) : 0;
+        const hudBottom = isPortrait ? (document.getElementById('top-left-hud')?.getBoundingClientRect().bottom || 0) / uiScale : 0; // screen px -> logical
         const y = Math.max(34, hudBottom + r + 10);
         const x0 = W * 0.5 - ((n - 1) * gap) / 2;
         state.queue.forEach((q, k) => {
@@ -4613,6 +4661,7 @@
         document.getElementById('btn-layout-reset').textContent = tr('resetLayoutBtn');
         document.getElementById('btn-pause').textContent = state.phase === 'paused' ? t.resumeBtn : t.pauseBtn;
         document.getElementById('btn-restart').textContent = t.restartBtn;
+        document.getElementById('gm-restart-game').textContent = t.restartGameBtn;
         document.getElementById('btn-menu-close').textContent = t.closeBtn;
         document.getElementById('btn-tut-prev').textContent = t.prevBtn;
         document.getElementById('btn-tut-next').textContent = t.nextBtn;
@@ -4792,7 +4841,9 @@
         else if (state.phase === 'paused') { state.phase = 'playing'; e.target.textContent = tr('pauseBtn'); e.target.classList.remove('active'); }
       });
 
-      document.getElementById('btn-restart').addEventListener('click', () => { closeGameMenu(false); resetGame(false); });
+      // Bar button restarts the current day (score back to the day's start); the Menu holds the full restart (Gabe, 2026-12-19).
+      document.getElementById('btn-restart').addEventListener('click', () => { closeGameMenu(false); resetGame(false, true); });
+      document.getElementById('gm-restart-game').addEventListener('click', () => { closeGameMenu(false); resetGame(false); });
 
       // ---------- In-game menu ----------
       const gameMenu = document.getElementById('game-menu');
@@ -5078,6 +5129,7 @@
           if (seat && seat.complainTimer > 0) seat.complainTimer = Math.max(0, seat.complainTimer - dt);
           if (seat && seat.freakCooldown > 0) seat.freakCooldown = Math.max(0, seat.freakCooldown - dt);
           if (seat && (seat.drinking || seat.eating)) {
+            if (seat.leaving) { seat.leaving = null; seat.cue = null; } // served in the nick of time: they stay
             if (seat.drinking) {
               seat.drinkTimer -= dt * (seat.socialSpeed || 1);
               if (seat.drinkTimer <= 0) {
@@ -5121,6 +5173,31 @@
             addFloatingText(layout.seatXs[i], layout.cy - 68, tr('noBread'), COLORS.danger);
             if (seat.drinkDone && seat.foodDone) { finishClientOrder(i, seat); if (state.phase !== 'playing') return; continue; }
           }
+          if (seat && !seat.asleep && seat.leaving) {
+            // Readable exit (Gabe, 2026-12-19): a client who is about to bolt or walk out reacts for LEAVE_SEC first, so the
+            // player sees why. Killing the roach during a roach freak-out calms them down.
+            const lv = seat.leaving;
+            lv.t -= dt;
+            seat.complainTimer = Math.max(seat.complainTimer, 0.2);
+            if (seat.cue) seat.cue.t = Math.max(seat.cue.t, 0.3);
+            if ((lv.kind === 'roachBolt' || lv.kind === 'roachWalk') && !roachThreat(i)) {
+              seat.leaving = null; seat.cue = null;
+              addFloatingText(layout.seatXs[i], layout.cy - 68, tr('calmDown'), COLORS.ok);
+              continue;
+            }
+            if (lv.t > 0) continue;
+            seat.leaving = null;
+            if (lv.kind === 'roachBolt' || lv.kind === 'bolt') {
+              boltSeat(i, true);
+            } else {
+              state.seats[i] = null;
+              state.walkouts += 1;
+              addFloatingText(layout.seatXs[i], layout.cy - 20, tr(lv.kind === 'roachWalk' ? 'freakedOut' : 'walkout'), COLORS.danger);
+              if (state.walkouts >= getMaxWalkouts()) endGame(false, 'Too many regulars walked out!');
+            }
+            if (state.phase !== 'playing') return;
+            continue;
+          }
           if (seat && !seat.asleep) {
             const isDrunkard = seat.char.arch === 'deadbeat' || seat.char.arch === 'joker' || seat.char.arch === 'cachaceiro';
             const isNormalLady = !!seat.char.lady && seat.char.arch !== 'cachaceiro' && seat.char.arch !== 'cop'; // female PM is not afraid of roaches
@@ -5139,22 +5216,14 @@
               seat.patience -= seat.maxPatience * 0.22;
               sound.playGrunt();
               addFloatingText(sx, layout.cy - 68, tr('ewwRoach'), COLORS.danger);
-              if (Math.random() < 0.22) {
-                state.seats[i] = null;
-                state.walkouts += 1;
-                addFloatingText(sx, layout.cy - 20, tr('freakedOut'), COLORS.danger);
-                if (state.walkouts >= getMaxWalkouts()) { endGame(false, 'Too many regulars walked out!'); return; }
-                continue;
-              }
+              if (Math.random() < 0.22) { startLeaving(i, 'roachWalk', 'Eita, barata!'); continue; }
             }
             const dayFilthScale = 1 + Math.max(0, state.day - 1) * 0.15;
             const filthPenalty = isDrunkard ? 0 : ((isNormalLady ? 2.6 : 1.15) * dayFilthScale);
             const grossPenalty = (roachIn || fliesIn) ? filthPenalty : 0;
             if (!state.walk) seat.patience -= (1 + grossPenalty) * (seat.socialPat || 1) * dt;
             if (seat.char.tags.includes('roachPhobic') && state.pests.some((p) => Math.hypot(p.x - sx, p.y - layout.coasterY) <= Math.max(fr, 100))) {
-              socialCue(i, -1, 'flee', 'Eita, barata!');
-              boltSeat(i, true);
-              if (state.phase !== 'playing') return;
+              startLeaving(i, 'roachBolt', 'Eita, barata!');
               continue;
             }
             if (seat.patience <= 0 && seat.complaintsLeft > 0) {
@@ -5167,15 +5236,12 @@
             }
             if (seat.patience <= 0 && (seat.socialPat || 1) > 1.01) {
               // Drained faster by a neighbour: a bolt (pays less, half a walkout), the player's pairing mistake.
-              boltSeat(i, true);
-              if (state.phase !== 'playing') return;
+              startLeaving(i, 'bolt', tr('boltBark'));
               continue;
             }
             if (seat.patience <= 0) {
-              state.seats[i] = null;
-              state.walkouts += 1;
-              addFloatingText(layout.seatXs[i], layout.cy - 20, tr('walkout'), COLORS.danger);
-              if (state.walkouts >= getMaxWalkouts()) { endGame(false, 'Too many regulars walked out!'); return; }
+              startLeaving(i, 'walk', tr('walkBark'));
+              continue;
             }
           }
           const waiter = state.waitingAtSeat[i];
@@ -5636,6 +5702,18 @@
           if (seat) {
             const fy = layout.cy - 40;
             const ratio = Math.max(0, seat.patience / seat.maxPatience);
+            if (seat.leaving && (seat.leaving.kind === 'roachBolt' || seat.leaving.kind === 'roachWalk') && state.pests.length) {
+              // Point from the face to the roach that set them off.
+              let pe = state.pests[0], best = Infinity;
+              for (const q of state.pests) { const d = Math.hypot(q.x - sx, q.y - cy); if (d < best) { best = d; pe = q; } }
+              ctx.save();
+              ctx.strokeStyle = COLORS.danger; ctx.lineWidth = 2.5; ctx.setLineDash([5, 5]);
+              ctx.lineDashOffset = -performance.now() * 0.05;
+              ctx.beginPath(); ctx.moveTo(sx, fy + 24); ctx.lineTo(pe.x, pe.y); ctx.stroke();
+              ctx.setLineDash([]);
+              ctx.beginPath(); ctx.arc(pe.x, pe.y, 20 + Math.sin(performance.now() * 0.02) * 3, 0, Math.PI * 2); ctx.stroke();
+              ctx.restore();
+            }
             drawCharacter(sx, fy, seat, ratio);
             drawSocialCues(sx, fy, seat);
             for (let k = 0; k < (seat.complaints || 0); k++) {
@@ -6223,7 +6301,7 @@
         document.getElementById('btn-layout-toggle').classList.toggle('hidden', show || !state.layoutMode);
         setupBanner.classList.toggle('hidden', !show);
         if (show) {
-          const top = Math.round(layout.cy + layout.counterH * (H <= 520 ? 0.26 : 0.42));
+          const top = Math.round(layout.cy + layout.counterH * (H <= 520 ? 0.26 : 0.42)); // logical px: the button is zoomed by uiScale
           openStoreBtn.style.top = top + 'px';
           // Instructions sit right above the button (Gabe, 2026-12-19: the canvas line was hard to read).
           setupBanner.style.top = Math.round(top - openStoreBtn.offsetHeight / 2 - 8) + 'px';
