@@ -2139,8 +2139,10 @@
         { id: 'doutorPaysClt', src: 'boss', tgt: 'clt', range: 1, shift: 'night', trigger: 'arrive', effect: 'tip', tip: 6, chance: 1, delay: 2, bark: 'Deixa comigo!' },
         { sig: true, id: 'zeBegs',        src: 'deadbeat', tgt: 'clt|boss', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 0.6, delay: 2, bark: 'Me arruma um trocado?' },
         { id: 'zeScaresPatri', src: 'deadbeat', tgt: 'patricinha', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 0.8, delay: 1.8, bark: 'Credo!' },
-        { id: 'bonitaSlows',   src: 'bonita', tgt: '*', range: 0, shift: 'any', trigger: 'near', effect: 'speed', mag: 0.7 },
-        { id: 'bonitaUpstages', src: 'bonita', tgt: 'patricinha', range: 0, shift: 'any', trigger: 'near', effect: 'patience', mag: 1.6 },
+        // Bonita is the joker (Gabe, 2026-12-19): while she's at the counter everyone's patience drains slower, automatically.
+        { id: 'bonitaSlows',   src: 'bonita', tgt: '*', range: 0, shift: 'any', trigger: 'near', effect: 'patience', mag: 0.6 },
+        // Patricinha still gets upstaged: 2.6 x 0.6 = about 1.56x drain for her.
+        { id: 'bonitaUpstages', src: 'bonita', tgt: 'patricinha', range: 0, shift: 'any', trigger: 'near', effect: 'patience', mag: 2.6 },
         { sig: true, id: 'marajaBonita',  src: 'maraja', tgt: 'bonita', range: 0, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 0.25, delay: 1.8, bark: 'Sai pra lá!',
           orElse: { effect: 'payAll', mag: 4, tip: 15, delay: 2, bark: 'A rodada é minha!' } },
         { sig: true, id: 'marajaPatri',   src: 'maraja', tgt: 'patricinha', range: 0, shift: 'night', trigger: 'arrive', effect: 'payAll', mag: 4, tip: 15, chance: 1, delay: 2, bark: 'A rodada é minha!' },
