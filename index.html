@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v5.8-chapa-names</title>
+  <title>Balcão Curling v5.9-day-clock</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -2535,10 +2535,38 @@
       // Eww radius in px around a client's spot on the counter (roaches, fly-covered stains, old dirty dishes). 0 = doesn't care.
       const FILTH_RADIUS = { regular: 90, cop: 100, clt: 110, bonita: 110, boss: 140, patricinha: 150, maraja: 165 };
       function filthRadius(seat) { return FILTH_RADIUS[seat.char.arch] || 0; }
+      // ---------- Day clock (v5.9, Gabe 2026-12-19): the shift runs 5:30 to 22:00, shown in 24 h time ----------
+      const DAY_START_MIN = 5 * 60 + 30, DAY_END_MIN = 22 * 60;
+      function clockMin() {
+        return DAY_START_MIN + (DAY_END_MIN - DAY_START_MIN) * Math.min(1, state.elapsed / getShiftDuration());
+      }
+      function formatClock(min) {
+        const m = Math.floor(min);
+        return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+      }
+      // Who comes in when (Gabe's timetable). w = class weight multiplier, spawn = gap between arrivals (lower = busier),
+      // drinks / foods = order weights (missing = 1), rush = the two rushes (burst of clients at the start, bread sells more).
+      const DAY_PERIODS = [
+        { key: 'dawn',        from: 330,  spawn: 1.3, w: { regular: 1.4, clt: 1.3, cop: 1.0, cachaceiro: 1.0, deadbeat: 0.6, boss: 0.5, bonita: 0.6, patricinha: 0.2, maraja: 0.2 }, drinks: { PINGADO: 2, 'MÉDIA': 2, PINGA: 0.3 } },
+        { key: 'morningRush', from: 360,  spawn: 0.6, rush: true, w: { clt: 2.2, regular: 1.4, boss: 1.3, cop: 1.0, cachaceiro: 0.4, deadbeat: 0.4, bonita: 0.8, patricinha: 0.3, maraja: 0.4 }, drinks: { PINGADO: 2.5, 'MÉDIA': 2, CAFÉ: 1, PINGA: 0.2 }, foods: { 'PÃO NA CHAPA': 3 } },
+        { key: 'midMorning',  from: 510,  spawn: 1.4, w: { regular: 2.4, cop: 1.0, deadbeat: 1.0, clt: 0.5, boss: 0.6, cachaceiro: 0.6, bonita: 0.7, patricinha: 0.6, maraja: 0.6 }, drinks: { PINGA: 0.4 } },
+        { key: 'lunch',       from: 690,  spawn: 0.85, food: 0.2, w: { clt: 2.0, boss: 1.8, cop: 1.3, regular: 0.8, deadbeat: 0.8, cachaceiro: 0.6, bonita: 1.0, patricinha: 1.2, maraja: 1.0 }, drinks: { PINGA: 0.5 }, foods: { 'MISTO QUENTE': 2, 'QUEIJO QUENTE': 1.5, COXINHA: 2, QUIBE: 2 } },
+        { key: 'afternoon',   from: 840,  spawn: 1.1, w: { patricinha: 2.0, deadbeat: 1.2, regular: 1.0, cachaceiro: 1.0, cop: 1.0, clt: 0.6, boss: 0.6, bonita: 0.8, maraja: 0.6 }, drinks: { PINGA: 0.8 }, foods: { COXINHA: 2, QUIBE: 2 } },
+        { key: 'eveningRush', from: 1020, spawn: 0.6, rush: true, w: { clt: 2.0, cachaceiro: 1.5, regular: 1.0, cop: 1.0, deadbeat: 1.0, patricinha: 1.0, boss: 0.8, bonita: 0.9, maraja: 0.8 }, drinks: { CAFÉ: 2, PINGA: 1.5 } },
+        { key: 'night',       from: 1170, spawn: 1.0, w: { cachaceiro: 2.0, maraja: 1.8, deadbeat: 1.6, patricinha: 1.4, cop: 1.0, bonita: 1.0, regular: 0.6, clt: 0.6, boss: 0.4 }, drinks: { PINGA: 2.0 } }
+      ];
+      function dayPeriod() {
+        if (state.walk || state.scenario) return DAY_PERIODS[1];
+        const m = clockMin();
+        let p = DAY_PERIODS[0];
+        for (const x of DAY_PERIODS) if (m >= x.from) p = x;
+        return p;
+      }
+      // Morning padaria until 17:00, then the boteco crowd (night pair rules).
       function getShift() {
         if (state.scenario) return state.scenario.shift;
         if (state.walk) return 'morning';
-        return state.elapsed < getShiftDuration() / 2 ? 'morning' : 'night';
+        return clockMin() < 17 * 60 ? 'morning' : 'night';
       }
 
       // ---------- Client pairing (MECHANICS pair table, Social Ecology page) ----------
@@ -2986,10 +3014,29 @@
       // Days of the week: day 1 is a Monday. Bread sells on weekday mornings, roast chicken on weekends.
       function dayOfWeek() { return (state.day - 1) % 7; }
       function isWeekend() { return dayOfWeek() >= 5; }
-      function breadChance() {
-        const morning = getShift() === 'morning';
-        if (isWeekend()) return morning ? 0.4 : 0.25;
-        return morning ? 0.8 : 0.4;
+      // v5.9 (Gabe): bread sells while it's hot, and a fornada should almost sell out before it cools (sometimes all of it).
+      // Hot = 2.5 h on the day clock after a fornada (the store opens with a fresh one). While hot, each arrival asks for
+      // enough pães to empty the basket over the arrivals still expected while it's hot; cold bread barely sells.
+      const BREAD_HOT_MIN = 150;
+      function breadHot() { return state.bread > 0 && clockMin() - state.breadBakedMin < BREAD_HOT_MIN; }
+      function avgArrivalSec() {
+        const base = tune.mode === 'hardcore' ? 6.55 : (state.day === 1 ? 10.75 : 8.75);
+        return base * dayPeriod().spawn;
+      }
+      function breadDemand() {
+        const per = dayPeriod();
+        const wk = isWeekend() ? 0.7 : 1;
+        if (!breadHot()) {
+          return { chance: (per.rush ? 0.3 : 0.15) * wk, count: () => 1 + Math.floor(Math.random() * 2) };
+        }
+        const minLeft = BREAD_HOT_MIN - (clockMin() - state.breadBakedMin);
+        const secLeft = minLeft / (DAY_END_MIN - DAY_START_MIN) * getShiftDuration();
+        const expected = 1 + secLeft / avgArrivalSec();
+        const owed = state.seats.reduce((sum, s) => sum + (s && s.bread && !s.breadDone ? s.breadCount : 0), 0);
+        const want = Math.max(0, state.bread - owed) * (0.85 + Math.random() * 0.3);
+        const perClient = want / expected;
+        const chance = Math.min(0.95, Math.max(0.3, perClient / 2.5)) * wk;
+        return { chance, count: () => Math.max(1, Math.min(6, Math.round(perClient / Math.max(0.3, chance) * (0.7 + Math.random() * 0.6)))) };
       }
       // Automated systems are on/off toggles on the setup card; staff cost a salary each day they work (TV and rotisserie are free).
       // own: the state flag set when bought. daily: R$ charged when the store opens, only for those switched on.
@@ -3294,13 +3341,13 @@
             if (pr && pr.catch) pr.catch(fail);
           } catch (e) { c.state = 'failed'; }
         },
-        playSlap() {
+        playSlap(vol = 1) {
           const ac = this.ensure(); if (!ac) return;
           if (this.slap.state === 'ready') {
             if (ac.currentTime - this.slap.last < 0.05) return; // never stacks if called twice in a frame
             this.slap.last = ac.currentTime;
             const src = ac.createBufferSource(); src.buffer = this.slap.buffer;
-            const g = ac.createGain(); g.gain.value = 0.9;
+            const g = ac.createGain(); g.gain.value = 0.9 * vol;
             src.connect(g); g.connect(ac.destination);
             src.start(0, this.slap.start); this.slap.plays += 1;
             return;
@@ -3403,7 +3450,7 @@
           const want = this.enabled && n > 0;
           const now = ac.currentTime;
           if (want) {
-            const level = Math.min(0.95, 0.55 + 0.1 * (n - 1)); // v5.7: was 0.12-0.32, buried ~12 dB under the shift music
+            const level = Math.min(0.66, 0.39 + 0.07 * (n - 1)); // v5.9 (Gabe): ~30% under v5.7 (0.55-0.95), background annoyance
             if (!f.src) {
               f.gain = ac.createGain(); f.gain.gain.setValueAtTime(0.0001, now); f.gain.connect(ac.destination);
               const src = ac.createBufferSource(); src.buffer = f.buffer; src.loop = true;
@@ -3467,7 +3514,7 @@
             osc.start(t); osc.stop(t + 0.12);
           }
         },
-        playSmack() { this.playSlap(); },
+        playSmack() { this.playSlap(0.7); }, // v5.9 (Gabe): bug smash ~30% quieter, a background annoyance
         loadSquish(ac) {
           const c = this.squish;
           if (c.state !== 'idle') return;
@@ -3484,11 +3531,11 @@
         // Roach squashed (tap or a sliding order). Falls back to the slap if the clip isn't ready.
         playSquish() {
           const ac = this.ensure(); if (!ac) return;
-          if (this.squish.state !== 'ready') { this.playSlap(); return; }
+          if (this.squish.state !== 'ready') { this.playSlap(0.7); return; }
           if (ac.currentTime - this.squish.last < 0.05) return;
           this.squish.last = ac.currentTime;
           const src = ac.createBufferSource(); src.buffer = this.squish.buffer;
-          const g = ac.createGain(); g.gain.value = 0.9;
+          const g = ac.createGain(); g.gain.value = 0.63; // v5.9: was 0.9
           src.connect(g); g.connect(ac.destination);
           src.start(); this.squish.plays += 1;
         },
@@ -4094,7 +4141,8 @@
         const classes = Object.keys(ARCHETYPES).filter((k) => k !== 'joker' && state.day >= ARCHETYPES[k].fromDay
           && !(state.copFearTimer > 0 && k === 'deadbeat') && CHARACTERS.some((c) => c.arch === k));
         const shift = getShift();
-        const wOf = (k) => ARCHETYPES[k].weight * ((SHIFT_WEIGHTS[k] || {})[shift] || 1) * (k === 'bonita' && dogSitting() ? DOG_BONITA_WEIGHT : 1);
+        const per = dayPeriod();
+        const wOf = (k) => ARCHETYPES[k].weight * (state.scenario ? ((SHIFT_WEIGHTS[k] || {})[shift] || 1) : (per.w[k] ?? 1)) * (k === 'bonita' && dogSitting() ? DOG_BONITA_WEIGHT : 1);
         let roll = Math.random() * classes.reduce((sum, k) => sum + wOf(k), 0);
         let cls = classes[classes.length - 1];
         for (const k of classes) { roll -= wOf(k); if (roll < 0) { cls = k; break; } }
@@ -4165,19 +4213,24 @@
 
         const A = archOf(char);
         const menu = A.drinks ? RECIPES.filter((r) => A.drinks.includes(r.name)) : RECIPES;
-        const rw = (r) => (r.name === 'PINGA' && !A.drinks ? SHIFT_PINGA_WEIGHT[getShift()] : 1);
+        const per = dayPeriod();
+        const rw = (r) => (per.drinks || {})[r.name] ?? 1;
         let rroll = Math.random() * menu.reduce((sum, r) => sum + rw(r), 0);
         let recipe = menu[menu.length - 1];
         for (const r of menu) { rroll -= rw(r); if (rroll < 0) { recipe = r; break; } }
 
         const availFoods = getAvailableFoods();
-        const comboChance = state.day === 1 ? 0.25 : 0.5;
+        const comboChance = (state.day === 1 ? 0.25 : 0.5) + (per.food || 0);
         let food = null;
         if (!A.noFood && availFoods.length > 0 && Math.random() < comboChance) {
-          food = availFoods[Math.floor(Math.random() * availFoods.length)];
+          const fw = (f) => (per.foods || {})[f] ?? 1;
+          let froll = Math.random() * availFoods.reduce((sum, f) => sum + fw(f), 0);
+          food = availFoods[availFoods.length - 1];
+          for (const f of availFoods) { froll -= fw(f); if (froll < 0) { food = f; break; } }
         }
 
-        const wantsBread = !A.noFood && Math.random() < breadChance();
+        const breadAsk = breadDemand();
+        const wantsBread = !A.noFood && Math.random() < breadAsk.chance;
 
         const patMult = tune.mode === 'hardcore' ? 0.8 : (state.day === 1 ? 1.55 : 1.4);
         // Early days are gentler (Gabe, 2026-12-19: day 1 felt rushed).
@@ -4195,7 +4248,7 @@
           food,
           foodDone: !food,
           bread: wantsBread,
-          breadCount: wantsBread ? BREAD_COUNTS[Math.floor(Math.random() * BREAD_COUNTS.length)] : 0,
+          breadCount: wantsBread ? breadAsk.count() : 0,
           breadDone: !wantsBread,
           breadPaid: false,
           patience: maxPat,
@@ -4310,7 +4363,7 @@
         const shiftDur = getShiftDuration();
         document.getElementById('hud-time').textContent = !state.timerEnabled
           ? 'FREE'
-          : (state.elapsed >= shiftDur ? 'CLOSED' : formatTime(shiftDur - state.elapsed));
+          : (state.elapsed >= shiftDur ? 'CLOSED' : formatClock(clockMin()));
         document.getElementById('hud-score').textContent = `R$ ${state.score}`;
         document.getElementById('hud-clients').textContent = `${state.served}/${getTargetClients()}`;
         document.getElementById('hud-cups').textContent = `${state.glassesLeft}/${MAX_GLASSES}`;
@@ -4505,11 +4558,12 @@
         state.vitrine = { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX };
         state.vitrineTimer = 0;
         state.bread = BREAD_MAX;
+        state.breadBakedMin = DAY_START_MIN; // the store opens with a fresh fornada
         state.fornadaTimer = 0;
         state.draggingFromBasket = false;
         state.draggingFromSacks = false;
         state.draggingIngredient = null;
-        state.nextRushAt = tune.rushEverySec * 0.8;
+        state.nextRushAt = 0; state.lastPeriod = null; state.openWait = 0;
         state.flickTrail = [];
         updateBottleUI();
         const pauseBtn = document.getElementById('btn-pause');
@@ -4555,8 +4609,7 @@
         if (autoOn('rotisserie')) scheduleDog(getShiftDuration() * 0.12, getShiftDuration() * 0.5, DOG_CHANCE); else state.dogAt = -1;
         state.phase = 'playing';
         sound.playShutter();
-        spawnOrder(0, CHARACTERS[0]);
-        if (state.numSeats > 1 && state.day === 1) spawnOrder(1, charByKey('beto'));
+        state.openWait = 2; // v5.9 (Gabe): 2 s after the door opens before the first client sits down
         updateHUD();
       }
 
@@ -6050,6 +6103,7 @@
           state.fornadaTimer = Math.max(0, state.fornadaTimer - dt);
           if (state.fornadaTimer === 0) {
             state.bread = BREAD_MAX;
+            state.breadBakedMin = clockMin();
             sound.playChapaReady();
             addParticles(layout.basketX, layout.basketY, COLORS.breadDone, 10, 90);
             addFloatingText(layout.basketX, layout.basketY - 40, tr('fornadaDone'), COLORS.ok);
@@ -6238,7 +6292,9 @@
         if (state.phase !== 'playing') return;
 
         const closingTime = !state.scenario && state.timerEnabled && state.elapsed >= getShiftDuration();
-        if (!closingTime && !state.scenario && tune.rushEverySec > 0 && state.elapsed >= state.nextRushAt) {
+        const perNow = dayPeriod();
+        if (perNow.key !== state.lastPeriod) { state.lastPeriod = perNow.key; if (perNow.rush) state.nextRushAt = state.elapsed; }
+        if (!closingTime && !state.scenario && !state.walk && perNow.rush && tune.rushEverySec > 0 && state.elapsed >= state.nextRushAt) {
           state.nextRushAt = state.elapsed + tune.rushEverySec;
           state.rushStarted = true;
           addFloatingText(layout.cx + layout.counterW * 0.5, layout.cy - 40, tr('rush'), COLORS.danger);
@@ -6247,6 +6303,12 @@
         }
         if (state.walk || state.scenario) {
           // Guided first shift: only Seu Pedro, no new customers. Scenarios spawn their own clients.
+        } else if (state.openWait > 0) {
+          state.openWait -= dt;
+          if (state.openWait <= 0) {
+            spawnOrder(0, CHARACTERS[0]);
+            if (state.numSeats > 1 && state.day === 1) spawnOrder(1, charByKey('beto'));
+          }
         } else if (!closingTime) {
           state.nextOrderTimer -= dt;
           if (state.nextOrderTimer <= 0) {
@@ -6256,9 +6318,9 @@
             }
             if (freeDirty.length > 0 && Math.random() < 0.35) spawnWaitingClient(freeDirty[0]);
             else spawnOrder();
-            state.nextOrderTimer = tune.mode === 'hardcore'
+            state.nextOrderTimer = (tune.mode === 'hardcore'
               ? 4.8 + Math.random() * 3.5
-              : (state.day === 1 ? 8.5 + Math.random() * 4.5 : 6.5 + Math.random() * 4.5);
+              : (state.day === 1 ? 8.5 + Math.random() * 4.5 : 6.5 + Math.random() * 4.5)) * perNow.spawn;
           }
         } else if (!state.seats.some(Boolean) && !state.waitingAtSeat.some(Boolean)) {
           endGame(true, `Shift closed! You served ${state.served} clients.`);
@@ -6709,6 +6771,17 @@
         ctx.beginPath(); ctx.ellipse(x, y, 30, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         ctx.strokeStyle = '#6b4220'; ctx.lineWidth = 1;
         for (let k = -2; k <= 2; k++) { ctx.beginPath(); ctx.moveTo(x + k * 10, y - 20); ctx.lineTo(x + k * 10, y + 20); ctx.stroke(); }
+        if (breadHot()) {
+          // v5.9: steam while the fornada is hot (sells more).
+          const t = performance.now() / 1000;
+          ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
+          for (let k = -1; k <= 1; k++) {
+            const sx0 = x + k * 10, ph = t * 2.2 + k;
+            ctx.beginPath(); ctx.moveTo(sx0, y - 14);
+            ctx.quadraticCurveTo(sx0 + Math.sin(ph) * 5, y - 22, sx0, y - 30 - Math.sin(ph * 0.7) * 2);
+            ctx.stroke();
+          }
+        }
         const shown = Math.min(state.bread, 4);
         for (let k = 0; k < shown; k++) {
           const bx = x + ((k % 2) ? 8 : -8), by = y + (k < 2 ? -4 : 6);
