@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v5.7-arc-names</title>
+  <title>Balcão Curling v5.8-chapa-names</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -1029,7 +1029,7 @@
             <span class="menu-sub">100% Pinga</span>
           </div>
           <div class="menu-card-row">
-            <div class="menu-item"><span>C/ LEITE</span><div class="menu-bar"><div class="seg-cafe" style="width:50%"></div><div class="seg-leite" style="width:50%"></div></div></div>
+            <div class="menu-item"><span>MÉDIA</span><div class="menu-bar"><div class="seg-cafe" style="width:50%"></div><div class="seg-leite" style="width:50%"></div></div></div>
             <span class="menu-sub">50% Café / 50% Leite</span>
           </div>
           <div class="menu-card-row">
@@ -1109,12 +1109,12 @@
           drinksTitle: 'Drinks',
           sandwichesTitle: 'Sandwiches (Chapa Grill)',
           sandwichesLockedTitle: 'Sandwiches (Chapa Grill — Locked)',
-          sandwichesLockedDesc: 'Unlock the Chapa in the shop to make Pão, Queijo & Misto.',
+          sandwichesLockedDesc: 'Unlock the Chapa in the shop to make Pão na chapa, Queijo quente & Misto quente.',
           snacksTitle: 'Snacks (Vitrine Display)',
           dragToPlate: 'Drag onto an empty plate',
-          breadOnly: 'Bread only (cook & plate)',
-          breadCheese: 'Bread + Cheese',
-          breadCheeseHam: 'Bread + Cheese + Ham',
+          breadOnly: 'Pão from the basket, toasted',
+          breadCheese: 'Pão + Queijo',
+          breadCheeseHam: 'Pão + Queijo + Presunto',
           fiadoTitle: 'Fiado?',
           fiadoYes: 'Yes',
           fiadoNo: 'No',
@@ -1142,7 +1142,7 @@
           layoutBanner: 'LAYOUT MODE: Drag station blocks to rearrange, then tap Done',
           owned: 'OWNED',
           shopChapa: 'Chapa Grill',
-          shopChapaD: 'Unlock Pão, Queijo Quente & Misto',
+          shopChapaD: 'Unlock Pão na chapa, Queijo quente & Misto quente',
           shopVitrine: 'Vitrine Display',
           shopVitrineD: 'Unlock Coxinha & Quibe',
           shopSlot: 'Slingshot Space ({n}/4)',
@@ -1167,6 +1167,12 @@
           stSink: 'SINK',
           stPlates: 'PLATES',
           stChapa: 'CHAPA',
+          stQueijo: 'QUEIJO',
+          stPresunto: 'PRESUNTO',
+          chapaNeedPao: 'DRAG A PÃO HERE',
+          chapaBusy: 'CHAPA BUSY',
+          queijoFirst: 'QUEIJO FIRST',
+          alreadyOn: 'ALREADY ON',
           stVitrine: 'VITRINE',
           layoutHint: 'DRAG ANY STATION BLOCK',
           layoutBusy: 'TOO CLOSE!',
@@ -1274,7 +1280,7 @@
           i_rush_t: "Rush!",
           i_rush_b: "Every seat fills at once. Serve fast and keep the counter clean.",
           i_chapa_t: "The Chapa",
-          i_chapa_b: "Tap the Chapa for bread, again for cheese, again for ham. When it dings, drag it onto a plate. Don't let it burn!",
+          i_chapa_b: "Drag a pão from the basket onto the Chapa. For queijo quente, drag QUEIJO on top; for misto quente, then PRESUNTO. When it dings, drag it onto a plate. Don't let it burn!",
           i_vitrine_t: "The Vitrine",
           i_vitrine_b: "Drag a coxinha or quibe from the Vitrine onto an empty plate.",
           tipsOn: 'Tips: ON',
@@ -1430,10 +1436,10 @@
           drinksTitle: 'Bebidas',
           sandwichesTitle: 'Lanches (Chapa)',
           sandwichesLockedTitle: 'Lanches (Chapa — Bloqueada)',
-          sandwichesLockedDesc: 'Desbloqueie a Chapa na loja para fazer Pão, Queijo & Misto.',
+          sandwichesLockedDesc: 'Desbloqueie a Chapa na loja para fazer Pão na chapa, Queijo quente e Misto quente.',
           snacksTitle: 'Salgados (Vitrine)',
           dragToPlate: 'Arraste para um prato vazio',
-          breadOnly: 'Só pão (assar e servir)',
+          breadOnly: 'Pão da cesta, na chapa',
           breadCheese: 'Pão + Queijo',
           breadCheeseHam: 'Pão + Queijo + Presunto',
           fiadoTitle: 'Fiado?',
@@ -1463,7 +1469,7 @@
           layoutBanner: 'MODO LAYOUT: Arraste as estações para reorganizar e clique em Pronto',
           owned: 'COMPRADO',
           shopChapa: 'Chapa',
-          shopChapaD: 'Libera Pão, Queijo Quente e Misto',
+          shopChapaD: 'Libera Pão na chapa, Queijo quente e Misto quente',
           shopVitrine: 'Vitrine',
           shopVitrineD: 'Libera Coxinha e Quibe',
           shopSlot: 'Espaço do Estilingue ({n}/4)',
@@ -1488,6 +1494,12 @@
           stSink: 'PIA',
           stPlates: 'PRATOS',
           stChapa: 'CHAPA',
+          stQueijo: 'QUEIJO',
+          stPresunto: 'PRESUNTO',
+          chapaNeedPao: 'ARRASTE UM PÃO AQUI',
+          chapaBusy: 'CHAPA OCUPADA',
+          queijoFirst: 'PRIMEIRO O QUEIJO',
+          alreadyOn: 'JÁ TEM',
           stVitrine: 'VITRINE',
           layoutHint: 'ARRASTE QUALQUER ESTAÇÃO',
           layoutBusy: 'PERTO DEMAIS!',
@@ -1595,7 +1607,7 @@
           i_rush_t: "Movimento!",
           i_rush_b: "Todos os lugares enchem de uma vez. Sirva rápido e mantenha o balcão limpo.",
           i_chapa_t: "A Chapa",
-          i_chapa_b: "Toque na Chapa para o pão, de novo para o queijo, de novo para o presunto. Quando apitar, arraste para um prato. Não deixe queimar!",
+          i_chapa_b: "Arraste um pão da cesta para a Chapa. Para queijo quente, arraste o QUEIJO por cima; para misto quente, depois o PRESUNTO. Quando apitar, arraste para um prato. Não deixe queimar!",
           i_vitrine_t: "A Vitrine",
           i_vitrine_b: "Arraste uma coxinha ou um quibe da Vitrine para um prato vazio.",
           tipsOn: 'Dicas: SIM',
@@ -1751,10 +1763,10 @@
           drinksTitle: 'ドリンク',
           sandwichesTitle: 'サンド (Chapa)',
           sandwichesLockedTitle: 'サンド (Chapa — 未解放)',
-          sandwichesLockedDesc: 'ショップでChapaを解放するとPão、Queijo、Mistoが作れます。',
+          sandwichesLockedDesc: 'ショップでChapaを解放するとPão na chapa、Queijo quente、Misto quenteが作れます。',
           snacksTitle: 'スナック (Vitrine)',
           dragToPlate: '空のお皿へドラッグ',
-          breadOnly: 'パンのみ（焼いて提供）',
+          breadOnly: 'かごのパンを鉄板で焼く',
           breadCheese: 'パン＋チーズ',
           breadCheeseHam: 'パン＋チーズ＋ハム',
           fiadoTitle: 'Fiado?',
@@ -1784,7 +1796,7 @@
           layoutBanner: '配置モード：各ブロックをドラッグして移動し「完了」を押してください',
           owned: '購入済み',
           shopChapa: 'Chapa（鉄板）',
-          shopChapaD: 'Pão・Queijo Quente・Mistoを解放',
+          shopChapaD: 'Pão na chapa・Queijo quente・Misto quenteを解放',
           shopVitrine: 'Vitrine（ショーケース）',
           shopVitrineD: 'CoxinhaとQuibeを解放',
           shopSlot: 'スリングショット枠 ({n}/4)',
@@ -1809,6 +1821,12 @@
           stSink: 'シンク',
           stPlates: '皿',
           stChapa: 'CHAPA',
+          stQueijo: 'QUEIJO',
+          stPresunto: 'PRESUNTO',
+          chapaNeedPao: 'ここにパンをドラッグ',
+          chapaBusy: 'Chapa使用中',
+          queijoFirst: '先にQUEIJO',
+          alreadyOn: 'もう入ってる',
           stVitrine: 'VITRINE',
           layoutHint: 'ブロックをドラッグ',
           layoutBusy: '近すぎます！',
@@ -1916,7 +1934,7 @@
           i_rush_t: "ラッシュ！",
           i_rush_b: "全席が一度に埋まります。素早く出して、カウンターをきれいに。",
           i_chapa_t: "Chapa",
-          i_chapa_b: "Chapaをタップでパン、もう一度でチーズ、もう一度でハム。鳴ったら皿へドラッグ。焦がさないで！",
+          i_chapa_b: "かごからパンをChapaへドラッグ。Queijo quenteはQUEIJOを上に、Misto quenteはさらにPRESUNTOを。鳴ったら皿へドラッグ。焦がさないで！",
           i_vitrine_t: "Vitrine",
           i_vitrine_b: "Vitrineからコシーニャかキビを空の皿へドラッグ。",
           tipsOn: 'ヒント：ON',
@@ -2072,10 +2090,10 @@
           drinksTitle: '饮品',
           sandwichesTitle: '三明治 (Chapa)',
           sandwichesLockedTitle: '三明治 (Chapa — 未解锁)',
-          sandwichesLockedDesc: '在商店解锁 Chapa 后即可制作 Pão、Queijo 和 Misto。',
+          sandwichesLockedDesc: '在商店解锁 Chapa 后即可制作 Pão na chapa、Queijo quente 和 Misto quente。',
           snacksTitle: '小吃 (Vitrine)',
           dragToPlate: '拖到空盘子上',
-          breadOnly: '仅面包（烤好装盘）',
+          breadOnly: '篮子里的面包，铁板烤',
           breadCheese: '面包 + 奶酪',
           breadCheeseHam: '面包 + 奶酪 + 火腿',
           fiadoTitle: 'Fiado?',
@@ -2105,7 +2123,7 @@
           layoutBanner: '布局模式：拖动设备方块重新排列，然后点击完成',
           owned: '已拥有',
           shopChapa: 'Chapa 铁板',
-          shopChapaD: '解锁 Pão、Queijo Quente 和 Misto',
+          shopChapaD: '解锁 Pão na chapa、Queijo quente 和 Misto quente',
           shopVitrine: 'Vitrine 展示柜',
           shopVitrineD: '解锁 Coxinha 和 Quibe',
           shopSlot: '弹弓位 ({n}/4)',
@@ -2130,6 +2148,12 @@
           stSink: '水槽',
           stPlates: '盘子',
           stChapa: 'CHAPA',
+          stQueijo: 'QUEIJO',
+          stPresunto: 'PRESUNTO',
+          chapaNeedPao: '把面包拖到这里',
+          chapaBusy: 'Chapa 占用中',
+          queijoFirst: '先放 QUEIJO',
+          alreadyOn: '已经放了',
           stVitrine: 'VITRINE',
           layoutHint: '拖动任意设备方块',
           layoutBusy: '太近了！',
@@ -2237,7 +2261,7 @@
           i_rush_t: "高峰！",
           i_rush_b: "所有座位一下子坐满。快点服务，保持吧台干净。",
           i_chapa_t: "Chapa",
-          i_chapa_b: "点 Chapa 放面包，再点加奶酪，再点加火腿。响了就拖到盘子上。别烤焦！",
+          i_chapa_b: "从篮子拖一个面包到 Chapa。Queijo quente 再拖 QUEIJO 上去；Misto quente 再拖 PRESUNTO。响了就拖到盘子上。别烤焦！",
           i_vitrine_t: "Vitrine",
           i_vitrine_b: "从 Vitrine 把 coxinha 或 quibe 拖到空盘子上。",
           tipsOn: '提示：开',
@@ -2392,7 +2416,7 @@
       const RECIPES = [
         { name: 'CAFÉ', cafe: 1.0, leite: 0.0, pinga: 0.0 },
         { name: 'PINGA', cafe: 0.0, leite: 0.0, pinga: 1.0 },
-        { name: 'CAFÉ C/ LEITE', cafe: 0.5, leite: 0.5, pinga: 0.0 },
+        { name: 'MÉDIA', cafe: 0.5, leite: 0.5, pinga: 0.0 },
         { name: 'PINGADO', cafe: 0.8, leite: 0.2, pinga: 0.0 }
       ];
 
@@ -2485,9 +2509,9 @@
         deadbeat:   { weight: 2, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 3, sec: 2.7 }, eat: { bites: 4, sec: 2.8 } },
         boss:       { weight: 1, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 6,  maxErr: 0.24, sip: { sips: 3, sec: 2.4 }, eat: { bites: 3, sec: 3.1 } },
         cachaceiro: { weight: 3, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 3, sec: 2.4 }, eat: { bites: 3, sec: 2.8 }, drinks: ['PINGA'], pingas: 3, noFood: true },
-        clt:        { weight: 2, fromDay: 2, patience: 0.8,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 1.8 }, eat: { bites: 2, sec: 2.2 }, drinks: ['CAFÉ', 'PINGADO', 'CAFÉ C/ LEITE'] },
+        clt:        { weight: 2, fromDay: 2, patience: 0.8,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 1.8 }, eat: { bites: 2, sec: 2.2 }, drinks: ['CAFÉ', 'PINGADO', 'MÉDIA'] },
         bonita:     { weight: 1, fromDay: 3, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 2.6 }, eat: { bites: 3, sec: 2.9 } },
-        patricinha: { weight: 1, fromDay: 5, patience: 0.8,  payMul: 1, payBonus: 4,  maxErr: 0.24, sip: { sips: 2, sec: 2.4 }, eat: { bites: 3, sec: 2.9 }, drinks: ['CAFÉ C/ LEITE', 'PINGADO'] },
+        patricinha: { weight: 1, fromDay: 5, patience: 0.8,  payMul: 1, payBonus: 4,  maxErr: 0.24, sip: { sips: 2, sec: 2.4 }, eat: { bites: 3, sec: 2.9 }, drinks: ['MÉDIA', 'PINGADO'] },
         maraja:     { weight: 1, fromDay: 5, patience: 1.0,  payMul: 1, payBonus: 10, maxErr: 0.36, sip: { sips: 2, sec: 2.4 }, eat: { bites: 3, sec: 2.8 } }
       };
       ARCHETYPES.joker = ARCHETYPES.cachaceiro; // legacy key, no character uses it
@@ -2939,9 +2963,9 @@
       const VITRINE_RESTOCK_SEC = 14;
 
       const FOODS = {
-        'PÃO':     { pay: 8,  station: 'chapa',   shape: 'bread' },
-        'QUEIJO':  { pay: 10, station: 'chapa',   shape: 'queijo' },
-        'MISTO':   { pay: 12, station: 'chapa',   shape: 'misto' },
+        'PÃO NA CHAPA':  { pay: 8,  station: 'chapa',   shape: 'bread' },
+        'QUEIJO QUENTE': { pay: 10, station: 'chapa',   shape: 'queijo' },
+        'MISTO QUENTE':  { pay: 12, station: 'chapa',   shape: 'misto' },
         'COXINHA': { pay: 10, station: 'vitrine', shape: 'coxinha' },
         'QUIBE':   { pay: 10, station: 'vitrine', shape: 'quibe' }
       };
@@ -3631,6 +3655,7 @@
         bread: BREAD_MAX,
         fornadaTimer: 0,
         draggingFromBasket: false,
+        draggingIngredient: null,
         draggingFromSacks: false,
         nextRushAt: 0,
         flickTrail: [],
@@ -3642,6 +3667,8 @@
         return state.unlockedChapa || state.unlockedVitrine;
       }
 
+      // v5.8: what's on the chapa decides the order name (pão na chapa, queijo quente, misto quente).
+      function chapaFoodType() { return state.chapa.hasHam ? 'MISTO QUENTE' : (state.chapa.hasCheese ? 'QUEIJO QUENTE' : 'PÃO NA CHAPA'); }
       function freshChapa() {
         return { hasBread: false, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false };
       }
@@ -3670,7 +3697,7 @@
 
       function getAvailableFoods() {
         const list = [];
-        if (state.unlockedChapa) list.push('PÃO', 'QUEIJO', 'MISTO');
+        if (state.unlockedChapa) list.push('PÃO NA CHAPA', 'QUEIJO QUENTE', 'MISTO QUENTE');
         if (state.unlockedVitrine) list.push('COXINHA', 'QUIBE');
         return list;
       }
@@ -3767,7 +3794,11 @@
           { key: 'sacks', label: 'sacksStack', r: 26 }
         ];
         if (hasFoodUnlocked()) list.push({ key: 'plateStack', label: 'stPlates', r: 30 });
-        if (state.unlockedChapa) list.push({ key: 'chapa', label: 'stChapa', r: 46 });
+        if (state.unlockedChapa) {
+          list.push({ key: 'chapa', label: 'stChapa', r: 46 });
+          // v5.8 (Gabe): queijo and presunto stacks beside the chapa; drag them onto the pão.
+          list.push({ key: 'queijo', label: 'stQueijo', r: 20 }, { key: 'presunto', label: 'stPresunto', r: 20 });
+        }
         if (state.unlockedVitrine) list.push({ key: 'vitrine', label: 'stVitrine', r: 46 });
         if (state.hasRotisserie) list.push({ key: 'rotisserie', label: 'stRotisserie', r: 34 });
         if (state.hasTv) list.push({ key: 'tv', label: 'stTv', r: 30 });
@@ -3832,10 +3863,14 @@
             sinkH: 58,
             sinkX: cx + counterW * 0.86,
             sinkY: row2Y,
-            chapaX: cx + counterW * 0.28,
+            chapaX: cx + counterW * 0.20,
             chapaY: row3Y,
-            chapaW: Math.min(130, counterW * 0.42),
+            chapaW: Math.min(110, counterW * 0.30),
             chapaH: 58,
+            queijoX: cx + counterW * 0.42,
+            queijoY: row3Y - 15,
+            presuntoX: cx + counterW * 0.42,
+            presuntoY: row3Y + 17,
             vitrineX: cx + counterW * 0.72,
             vitrineY: row3Y,
             vitrineW: Math.min(130, counterW * 0.42),
@@ -3883,7 +3918,7 @@
           { key: 'leite', w: 54 },
           { key: 'pinga', w: 54 }
         ];
-        if (state.unlockedChapa) groupItems.push({ key: 'chapa', w: cw });
+        if (state.unlockedChapa) groupItems.push({ key: 'chapa', w: cw }, { key: 'ing', w: 40 });
         if (state.unlockedVitrine) groupItems.push({ key: 'vitrine', w: vw });
         const totalGroupW = groupItems.reduce((sum, item) => sum + item.w, 0) + groupGap * (groupItems.length - 1);
         let gx = midX - totalGroupW * 0.5;
@@ -3925,6 +3960,10 @@
           chapaY: stationY,
           chapaW: cw,
           chapaH: isShort ? 56 : 70,
+          queijoX: groupPos.ing ?? (midX + bStep * 3),
+          queijoY: stationY - (isShort ? 15 : 18),
+          presuntoX: groupPos.ing ?? (midX + bStep * 3),
+          presuntoY: stationY + (isShort ? 15 : 18),
           vitrineX: groupPos.vitrine ?? (midX + bStep * 3.5),
           vitrineY: stationY,
           vitrineW: vw,
@@ -4469,6 +4508,7 @@
         state.fornadaTimer = 0;
         state.draggingFromBasket = false;
         state.draggingFromSacks = false;
+        state.draggingIngredient = null;
         state.nextRushAt = tune.rushEverySec * 0.8;
         state.flickTrail = [];
         updateBottleUI();
@@ -4824,6 +4864,15 @@
             scheduleDog(40, 90, DOG_RETURN_CHANCE);
             return;
           }
+          if (isInsideChapa(pos.x, pos.y)) {
+            // v5.8 (Gabe): the chapa takes a pão from the basket.
+            if (state.chapa.hasBread) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaBusy'), COLORS.danger); return; }
+            state.bread -= 1;
+            state.chapa = freshChapa();
+            state.chapa.hasBread = true;
+            sound.playClink();
+            return;
+          }
           // One pão per drag, dropped into a paper bag on the counter.
           let bag = null, bd = 36;
           for (const g of state.glasses) { const d = Math.hypot(pos.x - g.x, pos.y - g.y); if (g.kind === 'bag' && d <= bd) { bag = g; bd = d; } }
@@ -4834,6 +4883,26 @@
           bag.rejectedBy = null;
           sound.playWipe();
           addFloatingText(bag.x, bag.y - 26, `${bag.count}`, COLORS.gold);
+          return;
+        }
+
+        if (state.draggingIngredient) {
+          const ing = state.draggingIngredient;
+          state.draggingIngredient = null;
+          if (!isInsideChapa(pos.x, pos.y)) return;
+          const c = state.chapa;
+          if (!c.hasBread) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaNeedPao'), COLORS.danger); return; }
+          if (c.burned) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('burned'), COLORS.danger); return; }
+          if (ing === 'queijo') {
+            if (c.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('alreadyOn'), COLORS.gold); return; }
+            c.hasCheese = true;
+          } else {
+            if (!c.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('queijoFirst'), COLORS.danger); return; }
+            if (c.hasHam) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('alreadyOn'), COLORS.gold); return; }
+            c.hasHam = true;
+          }
+          sound.playClink();
+          addFloatingText(layout.chapaX, layout.chapaY - 30, chapaFoodType(), COLORS.gold);
           return;
         }
 
@@ -4851,7 +4920,7 @@
         if (state.draggingFromPlateStack) {
           state.draggingFromPlateStack = false;
           if (isInsideChapa(pos.x, pos.y) && state.chapa.hasBread && state.chapa.done && !state.chapa.burned) {
-            const foodType = state.chapa.hasHam ? 'MISTO' : (state.chapa.hasCheese ? 'QUEIJO' : 'PÃO');
+            const foodType = chapaFoodType();
             state.chapa = freshChapa();
             const p = createGlass(layout.spawnX, layout.spawnY, 'plate', foodType);
             p.heat = FOOD_HEAT_SEC;
@@ -4870,7 +4939,7 @@
         if (state.draggingFood) {
           state.draggingFood = false;
           if (state.chapa.hasBread && state.chapa.done && !state.chapa.burned) {
-            const foodType = state.chapa.hasHam ? 'MISTO' : (state.chapa.hasCheese ? 'QUEIJO' : 'PÃO');
+            const foodType = chapaFoodType();
             for (const g of state.glasses) {
               if (g.kind === 'plate' && !g.dirty && !g.foodType && Math.hypot(pos.x - g.x, pos.y - g.y) <= 38) {
                 g.foodType = foodType;
@@ -5128,10 +5197,18 @@
           return;
         }
 
+        if (state.unlockedChapa) {
+          for (const ing of ['queijo', 'presunto']) {
+            if (Math.hypot(pos.x - layout[ing + 'X'], pos.y - layout[ing + 'Y']) <= 20 + touchPad) {
+              state.draggingIngredient = ing; // v5.8: drag a slice onto the pão on the chapa
+              return;
+            }
+          }
+        }
+
         if (isInsideChapa(pos.x, pos.y)) {
           if (!state.chapa.hasBread) {
-            state.chapa = { hasBread: true, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false };
-            sound.playClink();
+            addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaNeedPao'), COLORS.gold);
             return;
           }
           if (state.chapa.burned) {
@@ -5144,18 +5221,7 @@
             state.draggingFood = true;
             return;
           }
-          if (!state.chapa.hasCheese) {
-            state.chapa.hasCheese = true;
-            sound.playClink();
-            addFloatingText(layout.chapaX, layout.chapaY - 30, '+CHEESE (QUEIJO)', COLORS.gold);
-            return;
-          }
-          if (!state.chapa.hasHam) {
-            state.chapa.hasHam = true;
-            sound.playClink();
-            addFloatingText(layout.chapaX, layout.chapaY - 30, '+HAM (MISTO)', COLORS.gold);
-            return;
-          }
+          return;
         }
 
         if (Math.hypot(pos.x - layout.clothX, pos.y - layout.clothY) <= 28 + touchPad) {
@@ -5329,7 +5395,7 @@
           return;
         }
         if (state.phase === 'playing') releaseDrag(pos);
-        else { state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.draggingFromBasket = false; state.draggingFromSacks = false; }
+        else { state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.draggingFromBasket = false; state.draggingFromSacks = false; state.draggingIngredient = null; }
         updateBottleUI();
       };
       window.addEventListener('pointerup', endPointer);
@@ -5396,13 +5462,13 @@
         if (!foodSec) return;
         let html = '';
         if (state.unlockedChapa) {
-          html += `<div class="menu-section-title">Sandwiches (Chapa Grill)</div><div class="menu-grid">
-            <div class="menu-card-row"><div class="menu-item"><span>PÃO</span><span>R$8</span></div><span class="menu-sub">Bread only (cook & plate)</span></div>
-            <div class="menu-card-row"><div class="menu-item"><span>QUEIJO</span><span>R$10</span></div><span class="menu-sub">Bread + Cheese</span></div>
-            <div class="menu-card-row"><div class="menu-item"><span>MISTO</span><span>R$12</span></div><span class="menu-sub">Bread + Cheese + Ham</span></div>
+          html += `<div class="menu-section-title">${tr('sandwichesTitle')}</div><div class="menu-grid">
+            <div class="menu-card-row"><div class="menu-item"><span>PÃO NA CHAPA</span><span>R$8</span></div><span class="menu-sub">${tr('breadOnly')}</span></div>
+            <div class="menu-card-row"><div class="menu-item"><span>QUEIJO QUENTE</span><span>R$10</span></div><span class="menu-sub">${tr('breadCheese')}</span></div>
+            <div class="menu-card-row"><div class="menu-item"><span>MISTO QUENTE</span><span>R$12</span></div><span class="menu-sub">${tr('breadCheeseHam')}</span></div>
           </div>`;
         } else {
-          html += `<div class="menu-section-title">Sandwiches (Chapa Grill — Locked)</div><p style="margin:0 0 8px;font-size:11px;color:#6b5d4d;text-align:left;">Unlock the Chapa Grill in the shop to make Pão, Queijo Quente & Misto.</p>`;
+          html += `<div class="menu-section-title">${tr('sandwichesLockedTitle')}</div><p style="margin:0 0 8px;font-size:11px;color:#6b5d4d;text-align:left;">${tr('sandwichesLockedDesc')}</p>`;
         }
         if (state.unlockedVitrine) {
           html += `<div class="menu-section-title">Snacks (Vitrine Display)</div><div class="menu-grid">
@@ -6764,9 +6830,11 @@
           }
           ctx.fillStyle = '#fff'; ctx.font = '800 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
           ctx.fillText(
-            state.chapa.burned ? tr('trash') : (state.chapa.done ? tr('drag') : (!state.chapa.hasBread ? 'CHAPA (PÃO)' : (!state.chapa.hasCheese ? '+QUEIJO' : (!state.chapa.hasHam ? '+MISTO' : tr('cooking'))))),
+            state.chapa.burned ? tr('trash') : (state.chapa.done ? tr('drag') : (!state.chapa.hasBread ? 'CHAPA (+PÃO)' : tr('cooking'))),
             chapaX, chapaY + chapaH / 2 - 5
           );
+          drawIngredientStack(layout.queijoX, layout.queijoY, COLORS.cheese, tr('stQueijo'));
+          drawIngredientStack(layout.presuntoX, layout.presuntoY, COLORS.ham, tr('stPresunto'));
         }
 
         if (state.unlockedVitrine) {
@@ -6854,6 +6922,19 @@
           if (shape === 'queijo' || shape === 'misto') { ctx.fillStyle = cold ? '#a0aec0' : COLORS.cheese; ctx.fillRect(x - 10, y - 5, 20, 5); }
           if (shape === 'misto') { ctx.fillStyle = cold ? '#94a3b8' : COLORS.ham; ctx.fillRect(x - 10, y, 20, 4); }
         }
+      }
+
+      // v5.8: a small stack of queijo or presunto slices beside the chapa.
+      function drawIngredientStack(x, y, color, label) {
+        ctx.save();
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
+        for (let k = 0; k < 3; k++) {
+          ctx.fillStyle = color;
+          roundRect(ctx, x - 14 + k, y - 8 - k * 3, 28, 14, 3); ctx.fill(); ctx.stroke();
+        }
+        ctx.fillStyle = COLORS.ink; ctx.font = '800 7px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(label, x, y + 15);
+        ctx.restore();
       }
 
       // Paper bag of pão francês (top view): brown paper, folded rim, two rolls peeking out.
@@ -6949,12 +7030,16 @@
           ctx.beginPath(); ctx.ellipse(state.pointer.x, state.pointer.y, 10, 7, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
         if (state.draggingFromSacks) drawBreadBag(state.pointer.x, state.pointer.y, 0.95, 0);
+        if (state.draggingIngredient) {
+          ctx.fillStyle = state.draggingIngredient === 'queijo' ? COLORS.cheese : COLORS.ham; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
+          roundRect(ctx, state.pointer.x - 14, state.pointer.y - 7, 28, 14, 3); ctx.fill(); ctx.stroke();
+        }
         if (state.draggingFromPlateStack) {
           ctx.fillStyle = 'rgba(253,251,247,0.9)'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(state.pointer.x, state.pointer.y, 21, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
         if (state.draggingFood) {
-          drawFoodItem(state.pointer.x, state.pointer.y, state.chapa.hasHam ? 'MISTO' : (state.chapa.hasCheese ? 'QUEIJO' : 'PÃO'));
+          drawFoodItem(state.pointer.x, state.pointer.y, chapaFoodType());
         }
         if (state.draggingVitrineFood) {
           drawFoodItem(state.pointer.x, state.pointer.y, state.draggingVitrineFood);
