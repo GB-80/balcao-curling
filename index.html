@@ -575,7 +575,15 @@
       background: var(--ok);
       box-shadow: 0 6px 18px rgba(34, 29, 24, 0.35);
     }
-    #btn-open-store.hidden { display: none; }
+    #btn-open-store.hidden, #setup-banner.hidden { display: none; }
+    #setup-banner {
+      position: fixed; left: 50%; transform: translate(-50%, -100%); z-index: 45;
+      width: max-content; max-width: min(560px, calc(100vw - 24px)); text-align: center;
+      background: #fffcf5; color: var(--ink); border: 3px solid var(--ink); border-radius: 12px;
+      padding: 8px 14px; font-size: 16px; font-weight: 800; line-height: 1.3;
+      box-shadow: 0 6px 16px rgba(34, 29, 24, 0.25);
+    }
+    @media (max-height: 520px) { #setup-banner { font-size: 13px; padding: 5px 10px; } }
     @media (max-height: 520px) {
       #btn-open-store { font-size: 14px; padding: 8px 18px; }
     }
@@ -949,6 +957,7 @@
     </div>
 
     <!-- Setup phase: place the stations, then open the store -->
+    <div id="setup-banner" class="hidden"></div>
     <button class="primary-btn hidden" id="btn-open-store">Open the store</button>
 
     <!-- Recipes & Sandwiches Pop-up Modal -->
@@ -2198,6 +2207,9 @@
       };
       // Recipe weights for classes that may order anything: pinga is rare at breakfast, common at night.
       const SHIFT_PINGA_WEIGHT = { morning: 0.5, night: 2.0 };
+      // Eww radius in px around a client's spot on the counter (roaches, fly-covered stains, old dirty dishes). 0 = doesn't care.
+      const FILTH_RADIUS = { regular: 90, cop: 100, clt: 110, bonita: 110, boss: 140, patricinha: 150, maraja: 165 };
+      function filthRadius(seat) { return FILTH_RADIUS[seat.char.arch] || 0; }
       function getShift() {
         if (state.scenario) return state.scenario.shift;
         if (state.walk) return 'morning';
@@ -5017,12 +5029,14 @@
             const isDrunkard = seat.char.arch === 'deadbeat' || seat.char.arch === 'joker' || seat.char.arch === 'cachaceiro';
             const isNormalLady = !!seat.char.lady && seat.char.arch !== 'cachaceiro' && seat.char.arch !== 'cop'; // female PM is not afraid of roaches
             const sx = layout.seatXs[i];
-            const sy = layout.cy + 10;
-            const roachClose = isNormalLady && state.pests.some((p) => Math.hypot(p.x - sx, p.y - sy) <= 82);
-            // The male CLT also makes a disgusted face (no extra penalty): a working man minds a dirty place.
-            const squeamish = isNormalLady || seat.char.arch === 'clt';
-            const roachNear = squeamish && state.pests.some((p) => Math.hypot(p.x - sx, p.y - sy) <= 82);
-            seat.disgusted = squeamish && (roachNear || hasFlies);
+            // Eww radius (Gabe, 2026-12-19): filth only bothers a client inside their own radius around their spot on the
+            // counter; higher-tier clients have a larger one, drunks don't care.
+            const fr = filthRadius(seat);
+            const inR = (x, y) => Math.hypot(x - sx, y - layout.coasterY) <= fr;
+            const roachIn = fr > 0 && state.pests.some((p) => inR(p.x, p.y));
+            const fliesIn = fr > 0 && (state.puddles.some((p) => p.hasFlies && inR(p.x, p.y)) || state.glasses.some((g) => g.dirty && g.dirtyAge > 8 && inR(g.x, g.y)));
+            const roachClose = isNormalLady && roachIn;
+            seat.disgusted = roachIn || fliesIn;
             if (roachClose && seat.freakCooldown <= 0) {
               seat.freakCooldown = 2.6;
               seat.complainTimer = 0.65;
@@ -5039,9 +5053,9 @@
             }
             const dayFilthScale = 1 + Math.max(0, state.day - 1) * 0.15;
             const filthPenalty = isDrunkard ? 0 : ((isNormalLady ? 2.6 : 1.15) * dayFilthScale);
-            const grossPenalty = (state.pest || hasFlies || roachClose) ? filthPenalty : 0;
+            const grossPenalty = (roachIn || fliesIn) ? filthPenalty : 0;
             if (!state.walk) seat.patience -= (1 + grossPenalty) * (seat.socialPat || 1) * dt;
-            if (seat.char.tags.includes('roachPhobic') && state.pests.some((p) => Math.hypot(p.x - sx, p.y - sy) <= 82)) {
+            if (seat.char.tags.includes('roachPhobic') && state.pests.some((p) => Math.hypot(p.x - sx, p.y - layout.coasterY) <= Math.max(fr, 100))) {
               socialCue(i, -1, 'flee', 'Eita, barata!');
               boltSeat(i, true);
               if (state.phase !== 'playing') return;
@@ -5499,6 +5513,14 @@
           }
 
           const seat = state.seats[i];
+          if (seat && seat.disgusted && !seat.asleep) {
+            // Show the eww radius while something gross is inside it.
+            const fr = filthRadius(seat);
+            ctx.save();
+            ctx.fillStyle = 'rgba(192,57,43,0.07)'; ctx.strokeStyle = 'rgba(192,57,43,0.55)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]);
+            ctx.beginPath(); ctx.arc(sx, cy, fr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
           if (seat) {
             const fy = layout.cy - 40;
             const ratio = Math.max(0, seat.patience / seat.maxPatience);
@@ -6008,9 +6030,10 @@
         ctx.lineWidth = 3;
         ctx.font = '900 14px Inter, sans-serif';
         ctx.textAlign = 'center';
-        const banner = state.phase === 'setup' ? tr('setupBanner', { day: state.day }) : tr('layoutBanner');
-        ctx.strokeText(banner, W * 0.5, 76);
-        ctx.fillText(banner, W * 0.5, 76);
+        if (state.phase !== 'setup') {
+          ctx.strokeText(tr('layoutBanner'), W * 0.5, 76);
+          ctx.fillText(tr('layoutBanner'), W * 0.5, 76);
+        }
         const known = state.phase === 'setup' ? state.knownStations : null;
         for (const st of getStationList()) {
           const sx = layout[st.key + 'X'];
@@ -6066,13 +6089,22 @@
 
       let lastTs = performance.now();
       const openStoreBtn = document.getElementById('btn-open-store');
+      const setupBanner = document.getElementById('setup-banner');
       openStoreBtn.addEventListener('click', openStore);
       function syncOpenStoreBtn() {
         const show = state.phase === 'setup';
         openStoreBtn.classList.toggle('hidden', !show);
         // Layout toggle only shows as "Done" while rearranging mid-shift; the menu opens layout mode.
         document.getElementById('btn-layout-toggle').classList.toggle('hidden', show || !state.layoutMode);
-        if (show) openStoreBtn.style.top = Math.round(layout.cy + layout.counterH * (H <= 520 ? 0.26 : 0.42)) + 'px';
+        setupBanner.classList.toggle('hidden', !show);
+        if (show) {
+          const top = Math.round(layout.cy + layout.counterH * (H <= 520 ? 0.26 : 0.42));
+          openStoreBtn.style.top = top + 'px';
+          // Instructions sit right above the button (Gabe, 2026-12-19: the canvas line was hard to read).
+          setupBanner.style.top = Math.round(top - openStoreBtn.offsetHeight / 2 - 8) + 'px';
+          const txt = tr('setupBanner', { day: state.day });
+          if (setupBanner.textContent !== txt) setupBanner.textContent = txt;
+        }
       }
       function loop(ts) {
         const dt = Math.min(0.05, (ts - lastTs) / 1000);
