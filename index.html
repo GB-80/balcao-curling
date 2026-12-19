@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v5.3.1-bonita-rare</title>
+  <title>Balcão Curling v5.4-cops-baits</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -661,6 +661,18 @@
       text-align: left;
     }
 
+    @media (orientation: landscape) {
+      /* Gabe 2026-12-19: two columns so every upgrade is visible without scrolling */
+      #overlay .modal { max-width: min(860px, calc(100vw - 32px)); }
+      #shop-items { display: grid; grid-template-columns: 1fr 1fr; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      #overlay .modal { padding: 10px 16px; max-height: 94vh; }
+      #overlay .modal h2 { font-size: 16px; margin-bottom: 2px; }
+      #overlay .modal p { margin-bottom: 6px; font-size: 12px; }
+      #shop-items { gap: 5px; margin-bottom: 8px; }
+      #shop-items .shop-row { padding: 4px 8px; }
+    }
     .shop-row {
       display: flex;
       align-items: center;
@@ -2514,6 +2526,7 @@
         { sig: true, id: 'zeBegs',        src: 'deadbeat', tgt: 'clt|boss', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 0.6, delay: 2, bark: 'Me arruma um trocado?' },
         { id: 'zeScaresPatri', src: 'deadbeat', tgt: 'patricinha', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 0.8, delay: 1.8, bark: 'Credo!' },
         // Bonita is the joker (Gabe, 2026-12-19): while she's at the counter everyone's patience drains slower, automatically.
+        { id: 'pmOnDuty',      src: 'cop', tgt: 'cop', range: 1, shift: 'any', trigger: 'near', effect: 'noPinga', bark: 'Tô de serviço!' }, // Gabe 2026-12-19: paired cops won't drink pinga
         { id: 'bonitaSlows',   src: 'bonita', tgt: '*', range: 0, shift: 'any', trigger: 'near', effect: 'patience', mag: 0.6 },
         // Patricinha still gets upstaged: 2.6 x 0.6 = about 1.56x drain for her.
         { id: 'bonitaUpstages', src: 'bonita', tgt: 'patricinha', range: 0, shift: 'any', trigger: 'near', effect: 'patience', mag: 2.6 },
@@ -2523,7 +2536,7 @@
         { sig: true, id: 'marajaFZe',     src: 'maraja+f', tgt: 'deadbeat|cop+m', range: 1, shift: 'night', trigger: 'arrive', effect: 'flee', penalty: false, chance: 0.5, delay: 1.8, bark: 'Xô!',
           orElse: { effect: 'tip', tip: 8, delay: 2, bark: 'Deixa comigo!' } }
       ];
-      const SOCIAL_COLORS = { flee: '#c0392b', pinga: '#d4a017', tip: '#2e8b57', payAll: '#2e8b57', patience: '#c0392b', speed: '#2f6f9f', priority: '#8e44ad' };
+      const SOCIAL_COLORS = { flee: '#c0392b', pinga: '#d4a017', tip: '#2e8b57', payAll: '#2e8b57', patience: '#c0392b', calm: '#2e8b57', speed: '#2f6f9f', priority: '#8e44ad', noPinga: '#2f6f9f' };
 
       function tagMatch(char, expr) {
         if (expr === '*') return true;
@@ -2539,7 +2552,10 @@
         const s = state.seats[i]; if (!s) return;
         s.cue = { kind, bark: bark || null, t: 1.6, dir: cause === i || cause < 0 ? 0 : Math.sign(cause - i), sig: !!sig };
       }
-      function socialLink(a, b, kind) { state.socialLinks.push({ a, b, kind, t: 1.4 }); }
+      // keep: the arc stays while both clients are still seated and the target is still being served (Gabe, 2026-12-19).
+      function socialLink(a, b, kind, keep = false) {
+        state.socialLinks.push({ a, b, kind, t: 1.4, keep, ua: state.seats[a] && state.seats[a].uid, ub: state.seats[b] && state.seats[b].uid });
+      }
 
       const LEAVE_SEC = 1.6;
       function roachThreat(i) {
@@ -2615,7 +2631,7 @@
         const kind = r.effect;
         state.socialLog.push(`${Math.round(state.elapsed)}s ${r.id}: ${src.char.key} > ${tgt.char.key} ${kind}`);
         if (state.socialLog.length > 40) state.socialLog.shift();
-        socialLink(si, ti, kind);
+        socialLink(si, ti, kind, kind !== 'flee');
         if (kind === 'flee') {
           if (!socialActive(tgt)) return;
           boltSeat(ti, !!r.penalty);
@@ -2639,13 +2655,20 @@
         } else if (kind === 'payAll') {
           state.seats.forEach((s, k) => { if (s && k !== si) s.socialTip = (s.socialTip || 0) + (r.mag || 0); });
           src.socialTip = (src.socialTip || 0) + (r.tip || 0);
-          state.seats.forEach((s, k) => { if (s && k !== si) socialLink(si, k, 'payAll'); });
+          state.seats.forEach((s, k) => { if (s && k !== si) socialLink(si, k, 'payAll', true); });
           sound.playCoin(true);
         }
       }
 
       function updateSocial(dt) {
-        for (const l of state.socialLinks) l.t -= dt;
+        for (const l of state.socialLinks) {
+          if (l.keep) {
+            const A = state.seats[l.a], B = state.seats[l.b];
+            if (A && B && A.uid === l.ua && B.uid === l.ub && socialActive(B)) continue; // still going on
+            l.keep = false; l.t = Math.min(l.t, 0.5);
+          }
+          l.t -= dt;
+        }
         state.socialLinks = state.socialLinks.filter((l) => l.t > 0);
         for (const s of state.seats) if (s && s.cue) { s.cue.t -= dt; if (s.cue.t <= 0) s.cue = null; }
         // Fire delayed effects whose source and target are both still seated.
@@ -2662,6 +2685,8 @@
         state.socialTick = 0.25;
         // Recompute continuous effects from scratch (never accumulate).
         for (const s of state.seats) if (s) { s.socialPat = 1; s.socialSpeed = 1; s.socialRules = []; s.look = 0; }
+        state.nearLinks = [];
+        const nearSeen = new Set();
         for (let i = 0; i < state.numSeats; i++) {
           for (let j = 0; j < state.numSeats; j++) {
             if (i === j) continue;
@@ -2672,6 +2697,18 @@
               if (r.trigger === 'near') {
                 if (r.effect === 'patience') b.socialPat *= r.mag;
                 else if (r.effect === 'speed') b.socialSpeed *= r.mag;
+                else if (r.effect === 'noPinga' && !b.drinkDone && b.recipe.name === 'PINGA') {
+                  // On duty next to a colleague: the pinga order turns into a café.
+                  b.recipe = RECIPES.find((x) => x.name === 'CAFÉ') || b.recipe;
+                  b.pingasLeft = 1;
+                  socialCue(j, i, 'noPinga', r.bark);
+                }
+                // Continuous pairings keep their arc on screen while they last (Gabe, 2026-12-19).
+                if (r.effect !== 'priority') {
+                  const kind = r.effect === 'patience' && r.mag < 1 ? 'calm' : r.effect;
+                  const key = i + '>' + j + '>' + kind;
+                  if (!nearSeen.has(key)) { nearSeen.add(key); state.nearLinks.push({ a: i, b: j, kind, t: 1 }); }
+                }
                 if (r.effect !== 'priority') { b.socialRules.push(r.id); if (!b.look) b.look = Math.sign(i - j); }
               } else {
                 const key = `${a.uid}>${b.uid}>${r.id}`;
@@ -2703,20 +2740,20 @@
             src.patience -= src.maxPatience * r.mag;
             src.complainTimer = 0.65;
             socialCue(si, ti, 'priority', r.bark, !!r.sig);
-            socialLink(si, ti, 'priority');
+            socialLink(si, ti, 'priority', true);
             sound.playGrunt();
           }
         }
       }
 
       function drawSocialLinks() {
-        for (const l of state.socialLinks) {
+        for (const l of state.socialLinks.concat(state.nearLinks || [])) {
           if (!state.seats[l.a] && !state.seats[l.b] && l.kind !== 'flee') continue;
           const ax = layout.seatXs[l.a], bx = layout.seatXs[l.b];
           if (ax === undefined || bx === undefined) continue;
           const y = layout.cy - 40, lift = 26 + Math.abs(l.a - l.b) * 8;
           ctx.save();
-          ctx.globalAlpha = Math.min(1, l.t / 0.5);
+          ctx.globalAlpha = l.keep ? 1 : Math.min(1, l.t / 0.5);
           ctx.strokeStyle = SOCIAL_COLORS[l.kind] || COLORS.ink; ctx.lineWidth = 2.5; ctx.setLineDash([6, 5]);
           ctx.beginPath(); ctx.moveTo(ax, y - 22); ctx.quadraticCurveTo((ax + bx) / 2, y - 22 - lift, bx, y - 22); ctx.stroke();
           ctx.setLineDash([]);
@@ -2796,6 +2833,12 @@
       const UPGRADE_COSTS = [0, 100, 150, 220];
       const ALLOWANCE_COSTS = [0, 70, 120, 180];
       const POISON_COST = 95;
+      const MAX_POISONS = 3; // Gabe 2026-12-19: buy up to 3 baits, place each anywhere (layout mode)
+      function baitSpots() {
+        const out = [];
+        for (let k = 0; k < Math.min(state.poisons || 0, MAX_POISONS); k++) out.push({ x: layout['poison' + k + 'X'], y: layout['poison' + k + 'Y'] });
+        return out;
+      }
       const CASHIER_HIRE_COST = 140;
       const SERVER_HIRE_COST = 200;
       const WASHER_HIRE_COST = 160;
@@ -3399,7 +3442,7 @@
         unlockedChapa: false,
         unlockedVitrine: false,
         seatAllowanceLevel: 0,
-        hasPoison: false,
+        poisons: 0, // roach baits owned (0-3), placed as stations poison0..poison2
         hasCashier: false,
         hasServer: false,
         hasWasher: false,
@@ -3478,7 +3521,7 @@
         shakeMag: 0,
         tallyInterval: null,
         copFearTimer: 0,
-        uidCounter: 0, bolts: 0, socialTick: 0, socialQueue: [], socialLinks: [], socialRolled: new Set(), scenario: null, socialDebug: false, socialLog: [], queue: [], lastShift: 'morning', nightBlend: 0,
+        uidCounter: 0, bolts: 0, socialTick: 0, socialQueue: [], socialLinks: [], nearLinks: [], socialRolled: new Set(), scenario: null, socialDebug: false, socialLog: [], queue: [], lastShift: 'morning', nightBlend: 0,
         vitrine: { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX },
         vitrineTimer: 0,
         bread: BREAD_MAX,
@@ -3624,6 +3667,7 @@
         if (state.unlockedVitrine) list.push({ key: 'vitrine', label: 'stVitrine', r: 46 });
         if (state.hasRotisserie) list.push({ key: 'rotisserie', label: 'stRotisserie', r: 34 });
         if (state.hasTv) list.push({ key: 'tv', label: 'stTv', r: 30 });
+        for (let k = 0; k < Math.min(state.poisons || 0, MAX_POISONS); k++) list.push({ key: 'poison' + k, label: 'bait', r: 24 });
         return list;
       }
 
@@ -3696,9 +3740,12 @@
             cutawayY: cy + counterH - 42,
             // v5.0: TV on the left wall, rotisserie by the door (right). Both draggable in layout.
             tvX: cx + 34,
-            tvY: cy - 86,
+            tvY: cy + 40,
             rotisserieX: cx + counterW - 40,
-            rotisserieY: cy - 86
+            rotisserieY: cy + 40,
+            poison0X: cx + counterW * 0.82, poison0Y: cy + counterH * 0.45,
+            poison1X: cx + counterW * 0.18, poison1Y: cy + counterH * 0.45,
+            poison2X: cx + counterW * 0.5, poison2Y: cy + counterH * 0.3
           };
           applyCustomOffsets();
           return;
@@ -3790,7 +3837,10 @@
           tvX: Math.max(40, cx - 4),
           tvY: cy + 14,
           rotisserieX: Math.min(W - 40, cx + counterW + 4),
-          rotisserieY: cy + 14
+          rotisserieY: cy + 14,
+          poison0X: cx + counterW - 72, poison0Y: cy + counterH * 0.52,
+          poison1X: cx + 72, poison1Y: cy + counterH * 0.52,
+          poison2X: cx + counterW * 0.5, poison2Y: cy + counterH * 0.36
         };
         applyCustomOffsets();
       }
@@ -4158,7 +4208,7 @@
         addItem(tr('shopSlot', { n: state.pourSlots }), tr('shopSlotD'), slotCost, state.pourSlots >= 4, () => { state.pourSlots += 1; });
         const allowCost = state.seatAllowanceLevel < 3 ? ALLOWANCE_COSTS[state.seatAllowanceLevel + 1] : 0;
         addItem(tr('shopAllow', { n: state.seatAllowanceLevel }), tr('shopAllowD'), allowCost, state.seatAllowanceLevel >= 3, () => { state.seatAllowanceLevel += 1; });
-        addItem(tr('shopPoison'), tr('shopPoisonD'), POISON_COST, state.hasPoison, () => { state.hasPoison = true; });
+        addItem(`${tr('shopPoison')} (${state.poisons}/${MAX_POISONS})`, tr('shopPoisonD'), POISON_COST, state.poisons >= MAX_POISONS, () => { state.poisons += 1; });
         const perDay = (k) => (autoDef(k).daily ? ' · ' + tr('perDay', { n: autoDef(k).daily }) : '');
         addItem(tr('shopCashier'), tr('shopCashierD') + perDay('cashier'), CASHIER_HIRE_COST, state.hasCashier, () => { state.hasCashier = true; });
         addItem(tr('shopServer'), tr('shopServerD') + perDay('server'), SERVER_HIRE_COST, state.hasServer, () => { state.hasServer = true; });
@@ -4215,7 +4265,7 @@
           state.unlockedChapa = false;
           state.unlockedVitrine = false;
           state.seatAllowanceLevel = 0;
-          state.hasPoison = false;
+          state.poisons = 0;
           state.hasCashier = false;
           state.hasServer = false;
           state.hasWasher = false;
@@ -4267,7 +4317,6 @@
         }
         state.numSeats = getNumSeats();
         computeLayout();
-        state.poisonPos = { x: layout.cx + layout.counterW - 72, y: layout.cy + layout.counterH * 0.52 };
         state.phase = 'setup';
         state.elapsed = 0;
         state.dayStartScore = state.score;
@@ -4307,7 +4356,7 @@
         state.nextOrderTimer = state.day === 1 ? 8.5 : 6.0;
         state.shakeTime = 0;
         state.copFearTimer = 0;
-        state.queue = []; state.bolts = 0; state.socialTick = 0; state.socialQueue = []; state.socialLinks = []; state.socialRolled = new Set(); state.scenario = null; state.lastShift = 'morning'; state.nightBlend = 0;
+        state.queue = []; state.bolts = 0; state.socialTick = 0; state.socialQueue = []; state.socialLinks = []; state.nearLinks = []; state.socialRolled = new Set(); state.scenario = null; state.lastShift = 'morning'; state.nightBlend = 0;
         state.vitrine = { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX };
         state.vitrineTimer = 0;
         state.bread = BREAD_MAX;
@@ -5589,7 +5638,7 @@
         state.unlockedVitrine = true;
         state.pourSlots = 4;
         state.seatAllowanceLevel = 3;
-        state.hasPoison = true;
+        state.poisons = MAX_POISONS;
         state.hasCashier = true;
         state.hasServer = true;
         state.hasWasher = true;
@@ -5606,13 +5655,12 @@
         state.unlockedVitrine = true;
         state.pourSlots = 4;
         state.seatAllowanceLevel = 3;
-        state.hasPoison = true;
+        state.poisons = MAX_POISONS;
         state.hasCashier = true;
         state.hasServer = true;
         state.hasWasher = true;
         state.hasRotisserie = true;
         state.hasTv = true;
-        if (!state.poisonPos) state.poisonPos = { x: layout.cx + layout.counterW - 72, y: layout.cy + layout.counterH * 0.52 };
         computeLayout();
         updateHUD();
         updateBottleUI();
@@ -5981,7 +6029,7 @@
           p.y += p.vy * dt;
           if (p.x < layout.cx + 24 || p.x > layout.cx + layout.counterW - 24) p.vx *= -1;
           if (p.y < layout.cy + 24 || p.y > layout.cy + layout.counterH - 24) p.vy *= -1;
-          if (state.hasPoison && state.poisonPos && Math.hypot(p.x - state.poisonPos.x, p.y - state.poisonPos.y) <= 44) {
+          if (baitSpots().some((b) => Math.hypot(p.x - b.x, p.y - b.y) <= 44)) {
             spawnStain(p.x, p.y, 'rgba(72, 130, 58, 0.48)', 11);
             addParticles(p.x, p.y, '#68d391', 8, 80);
             addFloatingText(p.x, p.y - 16, tr('poisoned'), COLORS.ok);
@@ -6243,8 +6291,7 @@
           }
         }
 
-        if (state.hasPoison && state.poisonPos) {
-          const pp = state.poisonPos;
+        for (const pp of baitSpots()) {
           ctx.save();
           ctx.fillStyle = 'rgba(72, 187, 120, 0.16)';
           ctx.strokeStyle = 'rgba(46, 139, 87, 0.45)';
@@ -7154,8 +7201,16 @@
         if (show) {
           // One pop-up box (v5.0): day + weekday, instructions, today's on/off systems, Open button. Sits above the pour zone.
           // Bottom edge sits just above the pour zone so the stations stay free to drag (logical px; the card is zoomed by uiScale).
-          const bottom = Math.round(Math.max(layout.cy + 40, (layout.spawnY || layout.cy + layout.counterH) - 40));
-          setupCard.style.top = bottom + 'px';
+          if (W <= 600 && H > W) {
+            // Portrait: the card hangs under the top HUD, above the counter, so every station on the counter stays draggable.
+            const hudBottom = (document.getElementById('top-left-hud')?.getBoundingClientRect().bottom || 60) / uiScale;
+            setupCard.style.transform = 'translate(-50%, 0)';
+            setupCard.style.top = Math.round(hudBottom + 6) + 'px';
+          } else {
+            const bottom = Math.round(Math.max(layout.cy + 40, (layout.spawnY || layout.cy + layout.counterH) - 40));
+            setupCard.style.transform = '';
+            setupCard.style.top = bottom + 'px';
+          }
           const setT = (id, t) => { const el = document.getElementById(id); if (el.textContent !== t) el.textContent = t; };
           setT('setup-title', tr('setupTitle', { day: state.day, wd: tr('wdl' + dayOfWeek()) }));
           setT('setup-banner', tr('setupBanner', { day: state.day }).replace(/^[^:：]*[:：]\s*/, ''));
