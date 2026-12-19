@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v5.9-day-clock</title>
+  <title>Balcão Curling v5.10-cop-pinga</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -2533,7 +2533,8 @@
       // Recipe weights for classes that may order anything: pinga is rare at breakfast, common at night.
       const SHIFT_PINGA_WEIGHT = { morning: 0.5, night: 2.0 };
       // Eww radius in px around a client's spot on the counter (roaches, fly-covered stains, old dirty dishes). 0 = doesn't care.
-      const FILTH_RADIUS = { regular: 90, cop: 100, clt: 110, bonita: 110, boss: 140, patricinha: 150, maraja: 165 };
+      // v5.10 (Gabe): a normal client sees 100 px; pensionistas are old (60%), Doutores see more (110%).
+      const FILTH_RADIUS = { regular: 60, cop: 100, clt: 110, bonita: 110, boss: 110, patricinha: 150, maraja: 165 };
       function filthRadius(seat) { return FILTH_RADIUS[seat.char.arch] || 0; }
       // ---------- Day clock (v5.9, Gabe 2026-12-19): the shift runs 5:30 to 22:00, shown in 24 h time ----------
       const DAY_START_MIN = 5 * 60 + 30, DAY_END_MIN = 22 * 60;
@@ -4142,14 +4143,17 @@
           && !(state.copFearTimer > 0 && k === 'deadbeat') && CHARACTERS.some((c) => c.arch === k));
         const shift = getShift();
         const per = dayPeriod();
-        const wOf = (k) => ARCHETYPES[k].weight * (state.scenario ? ((SHIFT_WEIGHTS[k] || {})[shift] || 1) : (per.w[k] ?? 1)) * (k === 'bonita' && dogSitting() ? DOG_BONITA_WEIGHT : 1);
+        // v5.10 (Gabe): while a male cop is on a pinga, the female officer is a bit likelier to walk in (any seat, no need to be beside him).
+        const copDrinking = state.seats.some((x) => x && x.char.arch === 'cop' && x.char.sex === 'm' && x.recipe.name === 'PINGA' && (!x.drinkDone || x.drinking) && !x.asleep);
+        const wOf = (k) => (k === 'cop' && copDrinking ? 1.5 : 1) * ARCHETYPES[k].weight * (state.scenario ? ((SHIFT_WEIGHTS[k] || {})[shift] || 1) : (per.w[k] ?? 1)) * (k === 'bonita' && dogSitting() ? DOG_BONITA_WEIGHT : 1);
         let roll = Math.random() * classes.reduce((sum, k) => sum + wOf(k), 0);
         let cls = classes[classes.length - 1];
         for (const k of classes) { roll -= wOf(k); if (roll < 0) { cls = k; break; } }
         const pool = CHARACTERS.filter((c) => c.arch === cls);
         // Avoid twins: prefer someone who isn't already seated or in line.
         const here = new Set(state.seats.filter(Boolean).map((x) => x.char.key).concat((state.queue || []).map((q) => q.char.key)));
-        const fresh = pool.filter((c) => !here.has(c.key));
+        let fresh = pool.filter((c) => !here.has(c.key));
+        if (cls === 'cop' && copDrinking && fresh.some((c) => c.sex === 'f')) fresh = fresh.filter((c) => c.sex === 'f');
         const from = fresh.length ? fresh : pool;
         return from[Math.floor(Math.random() * from.length)];
       }
@@ -4218,6 +4222,8 @@
         let rroll = Math.random() * menu.reduce((sum, r) => sum + rw(r), 0);
         let recipe = menu[menu.length - 1];
         for (const r of menu) { rroll -= rw(r); if (rroll < 0) { recipe = r; break; } }
+        // v5.10 (Gabe): the male cop orders pinga half the time, any hour.
+        if (char.arch === 'cop' && char.sex === 'm' && Math.random() < 0.5) recipe = RECIPES.find((x) => x.name === 'PINGA');
 
         const availFoods = getAvailableFoods();
         const comboChance = (state.day === 1 ? 0.25 : 0.5) + (per.food || 0);
