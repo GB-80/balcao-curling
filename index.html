@@ -555,6 +555,21 @@
       #guide-card .primary-btn { padding: 4px 12px; font-size: 11px; }
     }
 
+    #btn-open-store {
+      position: fixed;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 45;
+      font-size: 18px;
+      padding: 14px 30px;
+      background: var(--ok);
+      box-shadow: 0 6px 18px rgba(34, 29, 24, 0.35);
+    }
+    #btn-open-store.hidden { display: none; }
+    @media (max-height: 520px) {
+      #btn-open-store { font-size: 14px; padding: 8px 18px; }
+    }
+
     #overlay, #start-screen {
       position: fixed;
       inset: 0;
@@ -905,6 +920,9 @@
       </div>
     </div>
 
+    <!-- Setup phase: place the stations, then open the store -->
+    <button class="primary-btn hidden" id="btn-open-store">Open the store</button>
+
     <!-- Recipes & Sandwiches Pop-up Modal -->
     <div id="menu-modal" class="hidden">
       <div class="modal">
@@ -1038,7 +1056,7 @@
           shopCashier: 'Hire Cashier',
           shopCashierD: 'Auto-collects cash from the counter to the register',
           shopServer: 'Hire Server',
-          shopServerD: 'Auto-delivers ready plated food to matching customers',
+          shopServerD: 'Takes dirty cups and plates to the SINK and wipes stains',
           stCups: 'CUPS',
           stPour: 'POUR ZONE',
           stCashier: 'CASHIER',
@@ -1055,6 +1073,23 @@
           layoutHint: 'DRAG ANY STATION BLOCK',
           layoutBusy: 'TOO CLOSE!',
           serverFloat: 'SERVER!',
+          openStore: 'Open the store',
+          setupBanner: 'DAY {day}: drag the stations where you want them, then open the store',
+          newTag: 'NEW',
+          complainA: "Hey! I've been waiting here!",
+          complainB: 'Is anyone working today?!',
+          shopWasher: 'Hire Dishwasher',
+          shopWasherD: 'Scrubs whatever is in the SINK by himself',
+          washerFloat: 'WASHED!',
+          breadStack: 'PÃES',
+          fornadaPrice: 'FORNADA R${n}',
+          fornadaBaking: 'FORNADA...',
+          fornadaDone: 'FRESH BREAD! (FORNADA)',
+          noBread: 'Out of pão?!',
+          breadFloor: 'PÃO ON THE FLOOR!',
+          wantsBread: 'WANTS PÃES',
+          noBreadWanted: 'NO PÃES',
+          gotBread: 'PÃES ✓',
           cashierFloat: 'CASHIER +R${n}',
           resetLayoutBtn: 'Reset layout',
           layoutResetDone: 'LAYOUT RESET',
@@ -1263,7 +1298,7 @@
           shopCashier: 'Contratar Caixa',
           shopCashierD: 'Recolhe o dinheiro do balcão para o caixa automaticamente',
           shopServer: 'Contratar Garçom',
-          shopServerD: 'Entrega sozinho a comida pronta ao cliente certo',
+          shopServerD: 'Leva copos e pratos sujos para a PIA e limpa as manchas',
           stCups: 'COPOS',
           stPour: 'ÁREA DE SERVIR',
           stCashier: 'CAIXA',
@@ -1280,6 +1315,23 @@
           layoutHint: 'ARRASTE QUALQUER ESTAÇÃO',
           layoutBusy: 'PERTO DEMAIS!',
           serverFloat: 'GARÇOM!',
+          openStore: 'Abrir a padaria',
+          setupBanner: 'DIA {day}: arraste as estações para onde quiser e abra a padaria',
+          newTag: 'NOVO',
+          complainA: 'Ô, tô esperando aqui!',
+          complainB: 'Ninguém trabalha nessa padaria?!',
+          shopWasher: 'Contratar Lavador',
+          shopWasherD: 'Lava sozinho a louça da PIA',
+          washerFloat: 'LAVOU!',
+          breadStack: 'PÃES',
+          fornadaPrice: 'FORNADA R${n}',
+          fornadaBaking: 'FORNADA...',
+          fornadaDone: 'SAIU A FORNADA!',
+          noBread: 'Acabou o pão?!',
+          breadFloor: 'PÃO NO CHÃO!',
+          wantsBread: 'QUER PÃES',
+          noBreadWanted: 'NÃO QUERO PÃO',
+          gotBread: 'PÃES ✓',
           cashierFloat: 'CAIXA +R${n}',
           resetLayoutBtn: 'Resetar layout',
           layoutResetDone: 'LAYOUT RESETADO',
@@ -1488,7 +1540,7 @@
           shopCashier: 'レジ係を雇う',
           shopCashierD: 'カウンターの現金を自動でレジに回収',
           shopServer: '給仕を雇う',
-          shopServerD: 'できた料理を合うお客に自動で届ける',
+          shopServerD: '汚れたカップと皿をシンクへ運び、こぼれを拭く',
           stCups: 'カップ',
           stPour: '注ぎ場',
           stCashier: 'レジ',
@@ -1505,6 +1557,23 @@
           layoutHint: 'ブロックをドラッグ',
           layoutBusy: '近すぎます！',
           serverFloat: '給仕！',
+          openStore: '店を開ける',
+          setupBanner: '{day}日目：設備を好きな場所にドラッグして、店を開けよう',
+          newTag: 'NEW',
+          complainA: 'おい！ずっと待ってるんだけど！',
+          complainB: '誰も働いてないのか？！',
+          shopWasher: '皿洗いを雇う',
+          shopWasherD: 'シンクの食器を自動で洗う',
+          washerFloat: '洗った！',
+          breadStack: 'PÃES',
+          fornadaPrice: 'FORNADA R${n}',
+          fornadaBaking: 'FORNADA...',
+          fornadaDone: '焼きたて！(FORNADA)',
+          noBread: 'Pãoないの？！',
+          breadFloor: 'Pãoが床に！',
+          wantsBread: 'PÃESが欲しい',
+          noBreadWanted: 'Pãoはいらない',
+          gotBread: 'PÃES ✓',
           cashierFloat: 'レジ +R${n}',
           resetLayoutBtn: '配置リセット',
           layoutResetDone: '配置をリセット',
@@ -1713,7 +1782,7 @@
           shopCashier: '雇收银员',
           shopCashierD: '自动把吧台上的现金收进收银机',
           shopServer: '雇服务员',
-          shopServerD: '自动把做好的食物送给对应顾客',
+          shopServerD: '把脏杯子和盘子送到水槽，并擦掉污渍',
           stCups: '杯子',
           stPour: '倒饮区',
           stCashier: '收银',
@@ -1730,6 +1799,23 @@
           layoutHint: '拖动任意设备方块',
           layoutBusy: '太近了！',
           serverFloat: '服务员！',
+          openStore: '开店',
+          setupBanner: '第{day}天：把设备拖到你想要的位置，然后开店',
+          newTag: '新',
+          complainA: '喂！我等半天了！',
+          complainB: '这店里没人干活吗？！',
+          shopWasher: '雇洗碗工',
+          shopWasherD: '自动洗净水槽里的餐具',
+          washerFloat: '洗好了！',
+          breadStack: 'PÃES',
+          fornadaPrice: 'FORNADA R${n}',
+          fornadaBaking: 'FORNADA...',
+          fornadaDone: '面包出炉！(FORNADA)',
+          noBread: 'Pão 卖完了？！',
+          breadFloor: 'Pão 掉地上了！',
+          wantsBread: '要 PÃES',
+          noBreadWanted: '不要 Pão',
+          gotBread: 'PÃES ✓',
           cashierFloat: '收银 +R${n}',
           resetLayoutBtn: '重置布局',
           layoutResetDone: '布局已重置',
@@ -3288,6 +3374,7 @@
           state.pourSlots = 1;
           state.score = 0;
           state.fiadoTabs = [];
+          state.knownStations = null;
         }
         state.layoutMode = false;
         state.draggingStationKey = null;
@@ -3322,7 +3409,7 @@
         state.numSeats = getNumSeats();
         computeLayout();
         state.poisonPos = { x: layout.cx + layout.counterW - 72, y: layout.cy + layout.counterH * 0.52 };
-        state.phase = 'playing';
+        state.phase = 'setup';
         state.elapsed = 0;
         state.dayStartScore = state.score;
         state.served = 0;
@@ -3367,14 +3454,40 @@
         state.nextRushAt = tune.rushEverySec * 0.8;
         state.flickTrail = [];
         updateBottleUI();
-        spawnOrder(0, CHARACTERS[0]);
-        if (state.numSeats > 1 && state.day === 1) spawnOrder(1, charByKey('beto'));
         const pauseBtn = document.getElementById('btn-pause');
         pauseBtn.textContent = tr('pauseBtn');
         pauseBtn.classList.remove('active');
         document.getElementById('overlay').classList.add('hidden');
         updateHUD();
         renderGuide();
+        enterSetup();
+      }
+
+      // Setup phase (Gabe, 2026-12-19): every day starts with the counter frozen and the stations editable.
+      // Nothing moves and no client comes in until the player presses "Open the store".
+      function enterSetup() {
+        state.phase = 'setup';
+        state.layoutMode = true;
+        state.draggingStationKey = null;
+        document.getElementById('btn-layout-reset')?.classList.remove('hidden');
+      }
+      function leaveLayoutUI() {
+        state.layoutMode = false;
+        state.draggingStationKey = null;
+        const lt = document.getElementById('btn-layout-toggle');
+        if (lt) { lt.textContent = tr('layoutBtn'); lt.classList.remove('active'); }
+        document.getElementById('btn-layout-reset')?.classList.add('hidden');
+      }
+      function openStore() {
+        if (state.phase !== 'setup') return;
+        leaveLayoutUI();
+        saveLayoutOffsets();
+        state.knownStations = getStationList().map((st) => st.key);
+        state.phase = 'playing';
+        sound.playRadio();
+        spawnOrder(0, CHARACTERS[0]);
+        if (state.numSeats > 1 && state.day === 1) spawnOrder(1, charByKey('beto'));
+        updateHUD();
       }
 
       function getCanvasPos(e) {
@@ -4089,6 +4202,7 @@
         else if (e.key === 'c' || e.key === 'C') { state.holdingClothKey = true; updateBottleUI(); }
         else if (e.key === 'd' || e.key === 'D') emptyActiveGlass();
         else if (e.key === 'Escape') { state.heldBottle = null; state.pouringLiquid = null; updateBottleUI(); }
+        else if (e.key === 'Enter' && state.phase === 'setup') openStore();
       });
 
       window.addEventListener('keyup', (e) => {
@@ -4153,6 +4267,7 @@
         const t = I18N[lang];
         document.getElementById('start-desc').textContent = t.startDesc;
         document.getElementById('btn-start').textContent = t.startBtn;
+        document.getElementById('btn-open-store').textContent = tr('openStore');
         document.getElementById('btn-tutorial').textContent = t.tutorialBtn;
         const cashLabels = document.querySelectorAll('#cash-badge .cash-label');
         if (cashLabels[0]) cashLabels[0].textContent = t.cashLabel;
@@ -4283,7 +4398,7 @@
       document.getElementById('btn-dump').addEventListener('click', emptyActiveGlass);
 
       document.getElementById('btn-layout-toggle').addEventListener('click', (e) => {
-        if (state.phase === 'menu' || state.phase === 'won' || state.phase === 'lost') return;
+        if (state.phase === 'menu' || state.phase === 'won' || state.phase === 'lost' || state.phase === 'setup') return;
         if (state.pendingFiado || state.intro) return;
         state.layoutMode = !state.layoutMode;
         state.draggingStationKey = null;
@@ -5471,8 +5586,10 @@
         ctx.lineWidth = 3;
         ctx.font = '900 14px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.strokeText(tr('layoutBanner'), W * 0.5, 76);
-        ctx.fillText(tr('layoutBanner'), W * 0.5, 76);
+        const banner = state.phase === 'setup' ? tr('setupBanner', { day: state.day }) : tr('layoutBanner');
+        ctx.strokeText(banner, W * 0.5, 76);
+        ctx.fillText(banner, W * 0.5, 76);
+        const known = state.phase === 'setup' ? state.knownStations : null;
         for (const st of getStationList()) {
           const sx = layout[st.key + 'X'];
           const sy = layout[st.key + 'Y'];
@@ -5488,6 +5605,15 @@
           ctx.fillStyle = COLORS.ink;
           ctx.font = '900 8px Inter, sans-serif';
           ctx.fillText(tr(st.label), sx, sy - st.r * 0.85 - 5);
+          if (known && !known.includes(st.key)) {
+            // Bought since the last shift: point it out so it gets placed.
+            const tx = sx + st.r - 4, ty = sy - st.r * 0.85;
+            ctx.fillStyle = COLORS.danger; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+            roundRect(ctx, tx - 16, ty - 8, 32, 15, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff'; ctx.font = '900 8px Inter, sans-serif';
+            ctx.fillText(tr('newTag'), tx, ty + 3);
+            ctx.font = '900 8px Inter, sans-serif';
+          }
         }
         ctx.restore();
       }
@@ -5515,9 +5641,18 @@
       }
 
       let lastTs = performance.now();
+      const openStoreBtn = document.getElementById('btn-open-store');
+      openStoreBtn.addEventListener('click', openStore);
+      function syncOpenStoreBtn() {
+        const show = state.phase === 'setup';
+        openStoreBtn.classList.toggle('hidden', !show);
+        document.getElementById('btn-layout-toggle').classList.toggle('hidden', show);
+        if (show) openStoreBtn.style.top = Math.round(layout.cy + layout.counterH * (H <= 520 ? 0.26 : 0.42)) + 'px';
+      }
       function loop(ts) {
         const dt = Math.min(0.05, (ts - lastTs) / 1000);
         lastTs = ts;
+        syncOpenStoreBtn();
         update(dt);
         render();
         requestAnimationFrame(loop);
@@ -5608,6 +5743,8 @@
 
       function startWalkthrough() {
         resetGame(false);
+        leaveLayoutUI(); // the guided shift starts straight away; the layout phase comes after it
+        state.phase = 'playing';
         state.seats = Array(state.numSeats).fill(null);
         state.waitingAtSeat = Array(state.numSeats).fill(null);
         spawnOrder(0, CHARACTERS[0]);
@@ -5761,12 +5898,13 @@
       resetGame(false);
       applyLanguage('en');
       state.phase = 'menu';
+      leaveLayoutUI();
       document.getElementById('btn-start').addEventListener('click', () => {
         sound.ensure();
         sound.startBgm();
         document.getElementById('start-screen').classList.add('hidden');
-        state.phase = 'playing';
         if (!storeGet(WALK_DONE_KEY)) startWalkthrough();
+        else enterSetup();
       });
       requestAnimationFrame(loop);
     })();
