@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v5.11-sling-seq</title>
+  <title>Balcão Curling v6.0-economy-1994</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -582,6 +582,15 @@
       padding: 10px 16px 12px; box-shadow: 0 8px 22px rgba(34, 29, 24, 0.32);
     }
     #setup-card.hidden { display: none; }
+    #day-summary { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; margin: 6px 0 10px; font-size: 12px; text-align: left; }
+    #day-summary.hidden { display: none; }
+    #btn-overlay-newgame { display: none !important; } /* v6.0: New game moved to the Dev Menu */
+    #day-summary .sum-col { min-width: 150px; }
+    #day-summary .sum-h { font-weight: 900; font-size: 11px; text-transform: uppercase; color: #6b5d4d; border-bottom: 2px solid #d3c6b2; margin-bottom: 3px; }
+    #day-summary .sum-row { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; }
+    #day-summary .sum-row.neg span:last-child { color: var(--danger); }
+    #day-summary .sum-row.tot { font-weight: 900; border-top: 1px solid #d3c6b2; margin-top: 2px; }
+    #day-summary .sum-net { width: 100%; text-align: center; font-weight: 900; font-size: 13px; }
     #setup-card { cursor: grab; touch-action: none; user-select: none; }
     #setup-title { font-size: 18px; font-weight: 900; margin-bottom: 2px; }
     #setup-banner { font-size: 14px; font-weight: 800; line-height: 1.3; }
@@ -886,6 +895,7 @@
           <button id="btn-dev-advance-day" class="on">Advance Day + Unlock All</button>
           <button id="btn-dev-unlock-all" class="on">Unlock all upgrades</button>
           <button id="btn-reset-tutorials">Reset tutorials</button>
+          <button id="btn-dev-new-game">New game</button>
         </div>
         <div class="tune-toggles">
           <button id="btn-dev-credits">Credits</button>
@@ -1048,6 +1058,7 @@
       <div class="modal">
         <h2 id="overlay-title">Day 1 Complete!</h2>
         <p id="overlay-msg">You served all clients.</p>
+        <div id="day-summary" class="hidden"></div>
         <div id="shop-items"></div>
         <button class="primary-btn" id="btn-overlay-restart">Start Day 2</button>
         <button class="primary-btn hidden" id="btn-overlay-newgame" style="background: var(--blue); margin-left: 6px;">New game</button>
@@ -1119,7 +1130,7 @@
           fiadoTitle: 'Fiado?',
           fiadoYes: 'Yes',
           fiadoNo: 'No',
-          fiadoPrompt: '{name} wants to put R$ {amount} on a fiado tab. They might pay you back in a few days.',
+          fiadoPrompt: '{name} wants to put {$amount} on a fiado tab. They might pay you back in a few days.',
           dayComplete: 'Day {day} Complete!',
           shiftOver: 'Shift Over',
           startNextDay: 'Start Day {day}',
@@ -1190,7 +1201,7 @@
           shopWasherD: 'Scrubs whatever is in the SINK by himself',
           washerFloat: 'WASHED!',
           breadStack: 'PÃES',
-          fornadaPrice: 'FORNADA R${n}',
+          fornadaPrice: 'FORNADA {$n}',
           fornadaBaking: 'FORNADA...',
           fornadaDone: 'FRESH BREAD! (FORNADA)',
           noBread: 'Out of pão?!',
@@ -1202,18 +1213,18 @@
           breadOrder: '{n} PÃES',
           needBag: 'PUT IT IN A PAPER BAG (SACOS)',
           bagFull: 'BAG FULL',
-          cashierFloat: 'CASHIER +R${n}',
+          cashierFloat: 'CASHIER +{$n}',
           resetLayoutBtn: 'Reset layout',
           layoutResetDone: 'LAYOUT RESET',
           oriLandscape: 'LANDSCAPE',
           oriPortrait: 'PORTRAIT',
           scrubFloat: 'SCRUB!',
           cleanPlus: 'CLEAN +1!',
-          perfectCash: 'PERFECT +R${amount}',
-          plainCash: '+R${amount}',
+          perfectCash: 'PERFECT +{$amount}',
+          plainCash: '+{$amount}',
           noItem: 'NO {item}',
           shatter2: 'SHATTER x2!',
-          fiadoPaid: '{name} PAID FIADO +R${amount}!',
+          fiadoPaid: '{name} PAID FIADO +{$amount}!',
           fiadoSkipped: '{name} SKIPPED TAB...',
           walkSkip: "Skip tutorial",
           walkNext: "Next",
@@ -1313,7 +1324,7 @@
           sipping: 'SIPPING...',
           plusPatience: '+PATIENCE',
           passedOut: 'PASSED OUT! (R$0)',
-          leftCash: 'LEFT R${amount}',
+          leftCash: 'LEFT {$amount}',
           walkout: 'WALKOUT!',
           shiftMorning: 'Morning: padaria',
           shiftNight: 'Night: boteco',
@@ -1331,7 +1342,7 @@
           emptied: 'EMPTIED',
           brewing: 'BREWING...',
           freshCafe: 'FRESH CAFÉ!',
-          needCash: 'NEED R${amount}',
+          needCash: 'NEED {$amount}',
           readyPlate: 'READY! PLATE IT',
           burned: 'BURNED!',
           trashed: 'TRASHED!',
@@ -1339,9 +1350,9 @@
           rush: 'RUSH!',
           heyNotDone: 'HEY! NOT DONE!',
           serverTag: 'SERVER!',
-          cashierCollect: 'CASHIER +R${amount}',
+          cashierCollect: 'CASHIER +{$amount}',
           noFiado: 'NO FIADO!',
-          fiadoTab: 'FIADO R${amount}',
+          fiadoTab: 'FIADO {$amount}',
           pauseBig: "PAUSE",
           dogWhine: "Auuu...",
           dogFed: "Good boy!",
@@ -1365,8 +1376,8 @@
           setupWeekday: "Weekday: bread sells best in the morning.",
           setupWeekend: "Weekend: roast chicken sells, less bread.",
           autoTitle: "Run today (tap to switch on/off)",
-          autoCost: "Costs today: R$ {n}",
-          perDay: "R$ {n}/day",
+          autoCost: "Costs today: {$n}",
+          perDay: "{$n}/day",
           autoCashier: "Cashier",
           autoServer: "Garçom",
           autoWasher: "Dishwasher",
@@ -1374,14 +1385,29 @@
           autoTv: "TV",
           shopRotisserie: "TV de cachorro (rotisserie)",
           shopRotisserieD: "Sells roast chicken by the door by itself. Strong on weekends.",
-          shopTv: "TV in the corner",
-          shopTvD: "Football on the TV calms every client (patience lasts longer).",
-          chickenSold: "FRANGO +R${n}",
-          dailyCosts: "Daily costs -R${n}",
+          shopTv: "Fix Grandpa's TV",
+          sumEarnings: 'Earnings',
+          sumExpenses: 'Expenses',
+          sumDrinks: 'Drinks',
+          sumFood: 'Food',
+          sumBread: 'Pães',
+          sumFrango: 'Frango',
+          sumTips: 'Tips',
+          sumBonus: 'Bonuses',
+          sumOther: 'Other',
+          sumSalaries: 'Salaries',
+          sumRefills: 'Café & leite',
+          sumFornadas: 'Fornadas',
+          sumTotal: 'Total',
+          sumNet: 'Day net:',
+          tvBroken: 'BROKEN',
+          shopTvD: "Grandpa's old TV in the corner is broken. Fixed, football calms every client (patience lasts longer).",
+          chickenSold: "FRANGO +{$n}",
+          dailyCosts: "Daily costs -{$n}",
           cantAfford: "Not enough cash",
-          goalLabel: "Goal R$ {n}",
+          goalLabel: "Goal {$n}",
           phaseDoneT: "Phase 1 complete!",
-          phaseDoneB: "You made R$ {goal} in {days} days. The boteco is on its feet.",
+          phaseDoneB: "You made {$goal} in {days} days. The boteco is on its feet.",
           keepPlaying: "Keep playing",
           newGameBtn: "New game",
           fiadoAsk: "FIADO (!)",
@@ -1447,7 +1473,7 @@
           fiadoTitle: 'Fiado?',
           fiadoYes: 'Sim',
           fiadoNo: 'Não',
-          fiadoPrompt: '{name} quer colocar R$ {amount} no fiado. Talvez pague em alguns dias.',
+          fiadoPrompt: '{name} quer colocar {$amount} no fiado. Talvez pague em alguns dias.',
           dayComplete: 'Dia {day} Concluído!',
           shiftOver: 'Fim de Turno',
           startNextDay: 'Iniciar Dia {day}',
@@ -1518,7 +1544,7 @@
           shopWasherD: 'Lava sozinho a louça da PIA',
           washerFloat: 'LAVOU!',
           breadStack: 'PÃES',
-          fornadaPrice: 'FORNADA R${n}',
+          fornadaPrice: 'FORNADA {$n}',
           fornadaBaking: 'FORNADA...',
           fornadaDone: 'SAIU A FORNADA!',
           noBread: 'Acabou o pão?!',
@@ -1530,18 +1556,18 @@
           breadOrder: '{n} PÃES',
           needBag: 'COLOQUE NUM SACO (SACOS)',
           bagFull: 'SACO CHEIO',
-          cashierFloat: 'CAIXA +R${n}',
+          cashierFloat: 'CAIXA +{$n}',
           resetLayoutBtn: 'Resetar layout',
           layoutResetDone: 'LAYOUT RESETADO',
           oriLandscape: 'PAISAGEM',
           oriPortrait: 'RETRATO',
           scrubFloat: 'ESFREGA!',
           cleanPlus: 'LIMPO +1!',
-          perfectCash: 'PERFEITO +R${amount}',
-          plainCash: '+R${amount}',
+          perfectCash: 'PERFEITO +{$amount}',
+          plainCash: '+{$amount}',
           noItem: 'SEM {item}',
           shatter2: 'QUEBROU x2!',
-          fiadoPaid: '{name} PAGOU O FIADO +R${amount}!',
+          fiadoPaid: '{name} PAGOU O FIADO +{$amount}!',
           fiadoSkipped: '{name} NÃO PAGOU O FIADO...',
           walkSkip: "Pular tutorial",
           walkNext: "Próximo",
@@ -1641,7 +1667,7 @@
           sipping: 'BEBENDO...',
           plusPatience: '+PACIÊNCIA',
           passedOut: 'APAGOU! (R$0)',
-          leftCash: 'DEIXOU R${amount}',
+          leftCash: 'DEIXOU {$amount}',
           walkout: 'FOI EMBORA!',
           shiftMorning: 'Manhã: padaria',
           shiftNight: 'Noite: boteco',
@@ -1659,7 +1685,7 @@
           emptied: 'ESVAZIADO',
           brewing: 'PASSANDO...',
           freshCafe: 'CAFÉ FRESCO!',
-          needCash: 'PRECISA R${amount}',
+          needCash: 'PRECISA {$amount}',
           readyPlate: 'PRONTO! NO PRATO',
           burned: 'QUEIMOU!',
           trashed: 'NO LIXO!',
@@ -1667,9 +1693,9 @@
           rush: 'HORA DO RUSH!',
           heyNotDone: 'EI! NÃO ACABEI!',
           serverTag: 'GARÇOM!',
-          cashierCollect: 'CAIXA +R${amount}',
+          cashierCollect: 'CAIXA +{$amount}',
           noFiado: 'SEM FIADO!',
-          fiadoTab: 'FIADO R${amount}',
+          fiadoTab: 'FIADO {$amount}',
           pauseBig: "PAUSA",
           dogWhine: "Auuu...",
           dogFed: "Bom garoto!",
@@ -1693,8 +1719,8 @@
           setupWeekday: "Dia útil: pão vende mais de manhã.",
           setupWeekend: "Fim de semana: frango assado vende, menos pão.",
           autoTitle: "Ligar hoje (toque para ligar/desligar)",
-          autoCost: "Custos de hoje: R$ {n}",
-          perDay: "R$ {n}/dia",
+          autoCost: "Custos de hoje: {$n}",
+          perDay: "{$n}/dia",
           autoCashier: "Caixa",
           autoServer: "Garçom",
           autoWasher: "Lavador",
@@ -1702,14 +1728,29 @@
           autoTv: "TV",
           shopRotisserie: "TV de cachorro (frango assado)",
           shopRotisserieD: "Vende frango assado na porta sozinha. Forte no fim de semana.",
-          shopTv: "TV no canto",
-          shopTvD: "Futebol na TV acalma todo mundo (a paciência dura mais).",
-          chickenSold: "FRANGO +R${n}",
-          dailyCosts: "Custos do dia -R${n}",
+          shopTv: "Consertar a TV do Vovô",
+          sumEarnings: 'Ganhos',
+          sumExpenses: 'Despesas',
+          sumDrinks: 'Bebidas',
+          sumFood: 'Comida',
+          sumBread: 'Pães',
+          sumFrango: 'Frango',
+          sumTips: 'Gorjetas',
+          sumBonus: 'Bônus',
+          sumOther: 'Outros',
+          sumSalaries: 'Salários',
+          sumRefills: 'Café e leite',
+          sumFornadas: 'Fornadas',
+          sumTotal: 'Total',
+          sumNet: 'Saldo do dia:',
+          tvBroken: 'QUEBRADA',
+          shopTvD: "A TV velha do vovô no canto está quebrada. Consertada, o futebol acalma todo mundo (a paciência dura mais).",
+          chickenSold: "FRANGO +{$n}",
+          dailyCosts: "Custos do dia -{$n}",
           cantAfford: "Sem dinheiro",
-          goalLabel: "Meta R$ {n}",
+          goalLabel: "Meta {$n}",
           phaseDoneT: "Fase 1 completa!",
-          phaseDoneB: "Você fez R$ {goal} em {days} dias. O boteco está de pé.",
+          phaseDoneB: "Você fez {$goal} em {days} dias. O boteco está de pé.",
           keepPlaying: "Continuar jogando",
           newGameBtn: "Novo jogo",
           fiadoAsk: "FIADO (!)",
@@ -1775,7 +1816,7 @@
           fiadoTitle: 'Fiado?',
           fiadoYes: 'はい',
           fiadoNo: 'いいえ',
-          fiadoPrompt: '{name} が R$ {amount} をツケ(Fiado)にしたいと言っています。数日後に払うかもしれません。',
+          fiadoPrompt: '{name} が {$amount} をツケ(Fiado)にしたいと言っています。数日後に払うかもしれません。',
           dayComplete: '{day}日目 クリア！',
           shiftOver: 'シフト終了',
           startNextDay: '{day}日目へ',
@@ -1846,7 +1887,7 @@
           shopWasherD: 'シンクの食器を自動で洗う',
           washerFloat: '洗った！',
           breadStack: 'PÃES',
-          fornadaPrice: 'FORNADA R${n}',
+          fornadaPrice: 'FORNADA {$n}',
           fornadaBaking: 'FORNADA...',
           fornadaDone: '焼きたて！(FORNADA)',
           noBread: 'Pãoないの？！',
@@ -1858,18 +1899,18 @@
           breadOrder: '{n} PÃES',
           needBag: '紙袋(SACOS)に入れて',
           bagFull: '袋がいっぱい',
-          cashierFloat: 'レジ +R${n}',
+          cashierFloat: 'レジ +{$n}',
           resetLayoutBtn: '配置リセット',
           layoutResetDone: '配置をリセット',
           oriLandscape: '横向き',
           oriPortrait: '縦向き',
           scrubFloat: 'こすって!',
           cleanPlus: 'きれい +1!',
-          perfectCash: 'パーフェクト +R${amount}',
-          plainCash: '+R${amount}',
+          perfectCash: 'パーフェクト +{$amount}',
+          plainCash: '+{$amount}',
           noItem: '{item}なし',
           shatter2: '割れた x2!',
-          fiadoPaid: '{name}がFiadoを返済 +R${amount}!',
+          fiadoPaid: '{name}がFiadoを返済 +{$amount}!',
           fiadoSkipped: '{name}はFiadoを踏み倒した…',
           walkSkip: "チュートリアルを飛ばす",
           walkNext: "次へ",
@@ -1969,7 +2010,7 @@
           sipping: '飲んでいます...',
           plusPatience: '+我慢',
           passedOut: 'ダウン! (R$0)',
-          leftCash: 'R${amount} 支払い',
+          leftCash: '{$amount} 支払い',
           walkout: '離席!',
           shiftMorning: '朝：padaria',
           shiftNight: '夜：boteco',
@@ -1987,7 +2028,7 @@
           emptied: '空にした',
           brewing: '抽出中...',
           freshCafe: '新鮮なCafé!',
-          needCash: 'R${amount} 不足',
+          needCash: '{$amount} 不足',
           readyPlate: '完成! 皿へ',
           burned: '焦げた!',
           trashed: '破棄!',
@@ -1995,9 +2036,9 @@
           rush: 'ラッシュ!',
           heyNotDone: 'まだ途中だよ!',
           serverTag: 'サーバー!',
-          cashierCollect: 'レジ +R${amount}',
+          cashierCollect: 'レジ +{$amount}',
           noFiado: 'Fiado不可!',
-          fiadoTab: 'Fiado R${amount}',
+          fiadoTab: 'Fiado {$amount}',
           pauseBig: "一時停止",
           dogWhine: "クゥーン…",
           dogFed: "いい子だ!",
@@ -2021,8 +2062,8 @@
           setupWeekday: "平日：朝はパンがよく売れる。",
           setupWeekend: "週末：ローストチキンが売れる。パンは少なめ。",
           autoTitle: "今日動かす（タップでオン/オフ）",
-          autoCost: "今日の費用：R$ {n}",
-          perDay: "R$ {n}/日",
+          autoCost: "今日の費用：{$n}",
+          perDay: "{$n}/日",
           autoCashier: "レジ係",
           autoServer: "Garçom",
           autoWasher: "皿洗い",
@@ -2030,14 +2071,29 @@
           autoTv: "テレビ",
           shopRotisserie: "TV de cachorro（ローストチキン機）",
           shopRotisserieD: "入口でチキンを自動で売る。週末に強い。",
-          shopTv: "隅のテレビ",
-          shopTvD: "テレビのサッカーで客みんなが落ち着く（我慢が長持ち）。",
-          chickenSold: "FRANGO +R${n}",
-          dailyCosts: "本日の経費 -R${n}",
+          shopTv: "じいちゃんのテレビを修理",
+          sumEarnings: '収入',
+          sumExpenses: '支出',
+          sumDrinks: 'ドリンク',
+          sumFood: '料理',
+          sumBread: 'Pães',
+          sumFrango: 'Frango',
+          sumTips: 'チップ',
+          sumBonus: 'ボーナス',
+          sumOther: 'その他',
+          sumSalaries: '給料',
+          sumRefills: 'Café・leite',
+          sumFornadas: 'Fornada',
+          sumTotal: '合計',
+          sumNet: '本日の収支:',
+          tvBroken: '故障中',
+          shopTvD: "隅のじいちゃんの古いテレビは壊れている。直せばサッカーで客みんなが落ち着く（我慢が長持ち）。",
+          chickenSold: "FRANGO +{$n}",
+          dailyCosts: "本日の経費 -{$n}",
           cantAfford: "お金が足りない",
-          goalLabel: "目標 R$ {n}",
+          goalLabel: "目標 {$n}",
           phaseDoneT: "フェーズ1クリア！",
-          phaseDoneB: "{days}日で R$ {goal} を稼いだ。店は軌道に乗った。",
+          phaseDoneB: "{days}日で {$goal} を稼いだ。店は軌道に乗った。",
           keepPlaying: "プレイを続ける",
           newGameBtn: "ニューゲーム",
           fiadoAsk: "FIADO (!)",
@@ -2103,7 +2159,7 @@
           fiadoTitle: 'Fiado?',
           fiadoYes: '是',
           fiadoNo: '否',
-          fiadoPrompt: '{name} 想把 R$ {amount} 记在赊账(Fiado)上。他们可能会在几天后还钱。',
+          fiadoPrompt: '{name} 想把 {$amount} 记在赊账(Fiado)上。他们可能会在几天后还钱。',
           dayComplete: '第 {day} 天完成！',
           shiftOver: '班次结束',
           startNextDay: '开始第 {day} 天',
@@ -2174,7 +2230,7 @@
           shopWasherD: '自动洗净水槽里的餐具',
           washerFloat: '洗好了！',
           breadStack: 'PÃES',
-          fornadaPrice: 'FORNADA R${n}',
+          fornadaPrice: 'FORNADA {$n}',
           fornadaBaking: 'FORNADA...',
           fornadaDone: '面包出炉！(FORNADA)',
           noBread: 'Pão 卖完了？！',
@@ -2186,18 +2242,18 @@
           breadOrder: '{n} PÃES',
           needBag: '放进纸袋 (SACOS)',
           bagFull: '袋子满了',
-          cashierFloat: '收银 +R${n}',
+          cashierFloat: '收银 +{$n}',
           resetLayoutBtn: '重置布局',
           layoutResetDone: '布局已重置',
           oriLandscape: '横屏',
           oriPortrait: '竖屏',
           scrubFloat: '刷!',
           cleanPlus: '洗净 +1!',
-          perfectCash: '完美 +R${amount}',
-          plainCash: '+R${amount}',
+          perfectCash: '完美 +{$amount}',
+          plainCash: '+{$amount}',
           noItem: '没有 {item}',
           shatter2: '碎了 x2!',
-          fiadoPaid: '{name} 还了 Fiado +R${amount}!',
+          fiadoPaid: '{name} 还了 Fiado +{$amount}!',
           fiadoSkipped: '{name} 赖掉了 Fiado…',
           walkSkip: "跳过教程",
           walkNext: "下一步",
@@ -2297,7 +2353,7 @@
           sipping: '饮用中...',
           plusPatience: '+耐心',
           passedOut: '晕倒了! (R$0)',
-          leftCash: '留下 R${amount}',
+          leftCash: '留下 {$amount}',
           walkout: '离开!',
           shiftMorning: '早上：padaria',
           shiftNight: '晚上：boteco',
@@ -2315,7 +2371,7 @@
           emptied: '已倒空',
           brewing: '冲泡中...',
           freshCafe: '新鲜 Café!',
-          needCash: '需要 R${amount}',
+          needCash: '需要 {$amount}',
           readyPlate: '好了! 装盘',
           burned: '烧焦了!',
           trashed: '已丢弃!',
@@ -2323,9 +2379,9 @@
           rush: '高峰期!',
           heyNotDone: '嘿! 还没吃完!',
           serverTag: '服务员!',
-          cashierCollect: '收银 +R${amount}',
+          cashierCollect: '收银 +{$amount}',
           noFiado: '不赊账!',
-          fiadoTab: 'Fiado R${amount}',
+          fiadoTab: 'Fiado {$amount}',
           pauseBig: "暂停",
           dogWhine: "呜呜…",
           dogFed: "好狗狗!",
@@ -2349,8 +2405,8 @@
           setupWeekday: "工作日：早上面包卖得最好。",
           setupWeekend: "周末：烤鸡好卖，面包少一些。",
           autoTitle: "今天开启（点击开/关）",
-          autoCost: "今天费用：R$ {n}",
-          perDay: "R$ {n}/天",
+          autoCost: "今天费用：{$n}",
+          perDay: "{$n}/天",
           autoCashier: "收银员",
           autoServer: "Garçom",
           autoWasher: "洗碗工",
@@ -2358,14 +2414,29 @@
           autoTv: "电视",
           shopRotisserie: "TV de cachorro（烤鸡机）",
           shopRotisserieD: "在门口自动卖烤鸡，周末很旺。",
-          shopTv: "角落的电视",
-          shopTvD: "电视上的足球让所有客人冷静（耐心更持久）。",
-          chickenSold: "FRANGO +R${n}",
-          dailyCosts: "今日开销 -R${n}",
+          shopTv: "修好爷爷的电视",
+          sumEarnings: '收入',
+          sumExpenses: '支出',
+          sumDrinks: '饮品',
+          sumFood: '食物',
+          sumBread: 'Pães',
+          sumFrango: 'Frango',
+          sumTips: '小费',
+          sumBonus: '奖励',
+          sumOther: '其他',
+          sumSalaries: '工资',
+          sumRefills: 'Café 和 leite',
+          sumFornadas: 'Fornada',
+          sumTotal: '合计',
+          sumNet: '当日净收入:',
+          tvBroken: '坏了',
+          shopTvD: "角落里爷爷的旧电视坏了。修好后，足球让所有客人冷静（耐心更持久）。",
+          chickenSold: "FRANGO +{$n}",
+          dailyCosts: "今日开销 -{$n}",
           cantAfford: "钱不够",
-          goalLabel: "目标 R$ {n}",
+          goalLabel: "目标 {$n}",
           phaseDoneT: "第一阶段完成！",
-          phaseDoneB: "你用 {days} 天赚到了 R$ {goal}。小店站稳了脚跟。",
+          phaseDoneB: "你用 {days} 天赚到了 {$goal}。小店站稳了脚跟。",
           keepPlaying: "继续玩",
           newGameBtn: "新游戏",
           fiadoAsk: "FIADO (!)",
@@ -2387,13 +2458,18 @@
         }
       };
 
+      // v6.0 (Gabe): prices are 1994 Reais. Internally money counts in 10-centavo units (a pão = 1 = R$ 0,10).
+      function money(n) {
+        const v = (Math.round(n) / 10).toFixed(2).replace('.', ',');
+        return 'R$ ' + v.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
       function tr(key, vars = null) {
         const dict = I18N[state.lang] || I18N.en;
         let s = dict[key] ?? I18N.en[key] ?? key;
         if (vars) {
-          for (const [k, v] of Object.entries(vars)) s = s.replace(`{${k}}`, v);
+          for (const [k, v] of Object.entries(vars)) s = s.replace(`{$${k}}`, money(v)).replace(`{${k}}`, v);
         }
-        return s;
+        return s.replace(/R\$ ?(\d+)(?![\d,]|\.\d)/g, (m, d) => money(+d));
       }
 
       const COLORS = {
@@ -2419,10 +2495,11 @@
       };
 
       const RECIPES = [
-        { name: 'CAFÉ', cafe: 1.0, leite: 0.0, pinga: 0.0 },
-        { name: 'PINGA', cafe: 0.0, leite: 0.0, pinga: 1.0 },
-        { name: 'MÉDIA', cafe: 0.5, leite: 0.5, pinga: 0.0 },
-        { name: 'PINGADO', cafe: 0.8, leite: 0.2, pinga: 0.0 }
+        // pay: 1994 price in 10-centavo units (v6.0, Notion "1992 Padaria Economics"): cafezinho R$ 0,30, pinga R$ 0,60 a dose.
+        { name: 'CAFÉ', cafe: 1.0, leite: 0.0, pinga: 0.0, pay: 3 },
+        { name: 'PINGA', cafe: 0.0, leite: 0.0, pinga: 1.0, pay: 6 },
+        { name: 'MÉDIA', cafe: 0.5, leite: 0.5, pinga: 0.0, pay: 5 },
+        { name: 'PINGADO', cafe: 0.8, leite: 0.2, pinga: 0.0, pay: 4 }
       ];
 
       // Character portraits: one strip of square faces per character, embedded as WebP (art/faces in project files).
@@ -2542,9 +2619,13 @@
       const FILTH_RADIUS = { regular: 60, cop: 100, clt: 110, bonita: 110, boss: 110, patricinha: 150, maraja: 165 };
       function filthRadius(seat) { return FILTH_RADIUS[seat.char.arch] || 0; }
       // ---------- Day clock (v5.9, Gabe 2026-12-19): the shift runs 5:30 to 22:00, shown in 24 h time ----------
-      const DAY_START_MIN = 5 * 60 + 30, DAY_END_MIN = 22 * 60;
+      const DAY_START_MIN = 5 * 60 + 30;
+      // v6.0 (Gabe): short shifts first, growing to the full 5:30-23:00 day. 30 real seconds per game hour.
+      const DAY_CLOSE_MIN = [11 * 60 + 30, 14 * 60, 17 * 60, 19 * 60 + 30, 21 * 60, 23 * 60];
+      const SEC_PER_GAME_HOUR = 30;
+      function dayEndMin() { return DAY_CLOSE_MIN[Math.min(DAY_CLOSE_MIN.length - 1, Math.max(0, state.day - 1))]; }
       function clockMin() {
-        return DAY_START_MIN + (DAY_END_MIN - DAY_START_MIN) * Math.min(1, state.elapsed / getShiftDuration());
+        return DAY_START_MIN + (dayEndMin() - DAY_START_MIN) * Math.min(1, state.elapsed / getShiftDuration());
       }
       function formatClock(min) {
         const m = Math.floor(min);
@@ -3000,11 +3081,11 @@
       const VITRINE_RESTOCK_SEC = 14;
 
       const FOODS = {
-        'PÃO NA CHAPA':  { pay: 8,  station: 'chapa',   shape: 'bread' },
+        'PÃO NA CHAPA':  { pay: 5,  station: 'chapa',   shape: 'bread' },
         'QUEIJO QUENTE': { pay: 10, station: 'chapa',   shape: 'queijo' },
-        'MISTO QUENTE':  { pay: 12, station: 'chapa',   shape: 'misto' },
-        'COXINHA': { pay: 10, station: 'vitrine', shape: 'coxinha' },
-        'QUIBE':   { pay: 10, station: 'vitrine', shape: 'quibe' }
+        'MISTO QUENTE':  { pay: 15, station: 'chapa',   shape: 'misto' },
+        'COXINHA': { pay: 8, station: 'vitrine', shape: 'coxinha' },
+        'QUIBE':   { pay: 8, station: 'vitrine', shape: 'quibe' }
       };
       const VITRINE_FOODS = ['COXINHA', 'QUIBE'];
       // Bread from day 1 (Gabe, 2026-12-19): a basket of paper bags of pão francês on the counter. Most clients add a bag to
@@ -3019,7 +3100,7 @@
       const FORNADA_COST = 12;
       // ---------- Phase 1 (v5.0, Gabe 2026-12-19) ----------
       // Scope of phase 1: reach R$ 5000. Checked at the end of a won day.
-      const PHASE1_GOAL = 5000;
+      const PHASE1_GOAL = 8000; // v6.0: R$ 800,00. Bot sim (70% served) reaches it on day 6; a real player around day 7-10 (Gabe: 7-10 days with ease)
       // Days of the week: day 1 is a Monday. Bread sells on weekday mornings, roast chicken on weekends.
       function dayOfWeek() { return (state.day - 1) % 7; }
       function isWeekend() { return dayOfWeek() >= 5; }
@@ -3039,7 +3120,7 @@
           return { chance: (per.rush ? 0.3 : 0.15) * wk, count: () => 1 + Math.floor(Math.random() * 2) };
         }
         const minLeft = BREAD_HOT_MIN - (clockMin() - state.breadBakedMin);
-        const secLeft = minLeft / (DAY_END_MIN - DAY_START_MIN) * getShiftDuration();
+        const secLeft = minLeft / 60 * SEC_PER_GAME_HOUR;
         const expected = 1 + secLeft / avgArrivalSec();
         const owed = state.seats.reduce((sum, s) => sum + (s && s.bread && !s.breadDone ? s.breadCount : 0), 0);
         const want = Math.max(0, state.bread - owed) * (0.85 + Math.random() * 0.3);
@@ -3049,11 +3130,11 @@
       }
       // Automated systems are on/off toggles on the setup card; staff cost a salary each day they work (TV and rotisserie are free).
       // own: the state flag set when bought. daily: R$ charged when the store opens, only for those switched on.
-      const ROTISSERIE_COST = 300;
+      const ROTISSERIE_COST = 900; // v6.0: the money maker, priced to match
       const TV_COST = 180;
-      const CHICKEN_PRICE = 15;
-      const CHICKEN_EVERY_WEEKDAY = 32; // seconds between sales, about (v5.11: was 90, too rare to notice on weekdays)
-      const CHICKEN_EVERY_WEEKEND = 14;
+      const CHICKEN_PRICE = 45; // R$ 4,50 (Hypothesis: mid-90s whole roast chicken)
+      const CHICKEN_EVERY_WEEKDAY = 60; // seconds between sales, about
+      const CHICKEN_EVERY_WEEKEND = 20; // v6.0 bonus: 3x on weekends
       const TV_CALM = 0.8; // patience drains this much as fast while the TV is on
       const AUTO_SYSTEMS = [
         { key: 'cashier', own: 'hasCashier', daily: 15, label: 'autoCashier' },
@@ -3107,6 +3188,20 @@
           addFloatingText(dog.x, dog.y - 34, tr('dogQuiet'), COLORS.ok);
         }
         return true;
+      }
+      // ---------- v6.0 bonuses and the day's ledger ----------
+      const STREAK_STEP = 5;
+      function streakBonus() { return Math.min(0.5, Math.floor((state.streak || 0) / STREAK_STEP) * 0.1); }
+      function isPayday() { return dayOfWeek() === 4; } // Friday: dia do pagamento
+      function payMultiplier() {
+        // Bonuses add up (not multiply): rush +50%, payday +100%, streak up to +50%.
+        return 1 + (dayPeriod().rush ? 0.5 : 0) + (isPayday() ? 1 : 0) + streakBonus();
+      }
+      function bonitaPlaying() { return state.seats.some((x) => x && x.char.arch === 'bonita' && socialActive(x)); }
+      function breakStreak() { state.streak = 0; }
+      function ledgerAdd(k, v) {
+        if (!state.ledger) state.ledger = {};
+        state.ledger[k] = (state.ledger[k] || 0) + v;
       }
       function dogSpot() { return { x: Math.max(30, layout.rotisserieX - 62), y: layout.rotisserieY + 16 }; }
       const FIADO_NEVER = ['boss', 'maraja', 'patricinha'];
@@ -3753,10 +3848,7 @@
       }
 
       function getShiftDuration() {
-        // Longer shifts now that bread takes time (Gabe, 2026-12-19): day 1 3:30, day 2 4:00, then +30 s over the old curve.
-        if (state.day === 1) return 210;
-        if (state.day === 2) return 240;
-        return (state.day + 1) * 60 + 30;
+        return (dayEndMin() - DAY_START_MIN) / 60 * SEC_PER_GAME_HOUR;
       }
 
       function getTargetClients() {
@@ -4394,7 +4486,7 @@
             upgLabel.textContent = 'MAX';
             upgBtn.style.opacity = '0.6';
           } else {
-            upgLabel.textContent = `R$${UPGRADE_COSTS[state.pourSlots]}`;
+            upgLabel.textContent = money(UPGRADE_COSTS[state.pourSlots]);
             upgBtn.style.opacity = '1';
           }
         }
@@ -4408,8 +4500,8 @@
         document.getElementById('hud-time').textContent = !state.timerEnabled
           ? 'FREE'
           : (state.elapsed >= shiftDur ? 'CLOSED' : formatClock(clockMin()));
-        document.getElementById('hud-score').textContent = `R$ ${state.score}`;
-        document.getElementById('hud-clients').textContent = `${state.served}/${getTargetClients()}`;
+        document.getElementById('hud-score').textContent = money(state.score);
+        document.getElementById('hud-clients').textContent = `${state.served}`;
         document.getElementById('hud-cups').textContent = `${state.glassesLeft}/${MAX_GLASSES}`;
         const platesStat = document.getElementById('hud-plates-stat');
         if (platesStat) platesStat.classList.toggle('hidden', !hasFoodUnlocked());
@@ -4429,7 +4521,7 @@
           row.innerHTML = `<div class="shop-info"><span class="shop-title">${title}</span><span class="shop-desc">${desc}</span></div>`;
           const btn = document.createElement('button');
           btn.className = 'shop-buy';
-          btn.textContent = bought ? tr('owned') : `R$ ${cost}`;
+          btn.textContent = bought ? tr('owned') : money(cost);
           btn.disabled = bought || state.score < cost;
           btn.addEventListener('click', () => {
             if (bought || state.score < cost) return;
@@ -4448,8 +4540,7 @@
         addItem(tr('shopVitrine'), tr('shopVitrineD'), UNLOCK_VITRINE_COST, state.unlockedVitrine, () => { state.unlockedVitrine = true; });
         const slotCost = state.pourSlots < 4 ? UPGRADE_COSTS[state.pourSlots] : 0;
         addItem(tr('shopSlot', { n: state.pourSlots }), tr('shopSlotD'), slotCost, state.pourSlots >= 4, () => { state.pourSlots = state.pourSlots === 1 ? 2 : 4; });
-        const allowCost = state.seatAllowanceLevel < 3 ? ALLOWANCE_COSTS[state.seatAllowanceLevel + 1] : 0;
-        addItem(tr('shopAllow', { n: state.seatAllowanceLevel }), tr('shopAllowD'), allowCost, state.seatAllowanceLevel >= 3, () => { state.seatAllowanceLevel += 1; });
+        // v6.0 (Gabe): seat allowance removed from the shop; the class radius system is more interesting.
         addItem(`${tr('shopPoison')} (${state.poisons}/${MAX_POISONS})`, tr('shopPoisonD'), POISON_COST, state.poisons >= MAX_POISONS, () => { state.poisons += 1; });
         const perDay = (k) => (autoDef(k).daily ? ' · ' + tr('perDay', { n: autoDef(k).daily }) : '');
         addItem(tr('shopCashier'), tr('shopCashierD') + perDay('cashier'), CASHIER_HIRE_COST, state.hasCashier, () => { state.hasCashier = true; });
@@ -4459,18 +4550,35 @@
         addItem(tr('shopTv'), tr('shopTvD') + perDay('tv'), TV_COST, state.hasTv, () => { state.hasTv = true; });
       }
 
+      // v6.0 (Gabe): day summary with earnings and expenses.
+      function renderDaySummary(won) {
+        const box = document.getElementById('day-summary');
+        if (!box) return;
+        const L = state.ledger || {};
+        const earnRows = [['sumDrinks', 'drinks'], ['sumFood', 'food'], ['sumBread', 'bread'], ['sumFrango', 'frango'], ['sumTips', 'tips'], ['sumBonus', 'bonus'], ['sumOther', 'other']];
+        const costRows = [['sumSalaries', 'salaries'], ['sumRefills', 'refills'], ['sumFornadas', 'fornadas']];
+        const row = (label, v, cls) => `<div class="sum-row ${cls}"><span>${tr(label)}</span><span>${money(v)}</span></div>`;
+        let earnT = 0, costT = 0, html = `<div class="sum-col"><div class="sum-h">${tr('sumEarnings')}</div>`;
+        for (const [l, k] of earnRows) if (L[k]) { html += row(l, L[k], ''); earnT += L[k]; }
+        html += row('sumTotal', earnT, 'tot') + `</div><div class="sum-col"><div class="sum-h">${tr('sumExpenses')}</div>`;
+        for (const [l, k] of costRows) if (L[k]) { html += row(l, L[k], 'neg'); costT += L[k]; }
+        html += row('sumTotal', costT, 'tot neg') + `</div>`;
+        html += `<div class="sum-net">${tr('sumNet')} ${money(earnT - costT)} · ${tr('goalLabel', { n: PHASE1_GOAL })}</div>`;
+        box.innerHTML = html;
+        box.classList.toggle('hidden', !won);
+      }
       function endGame(won, msg) {
         if (won && state.moneyDrops.length) {
           const left = state.moneyDrops.reduce((a, m) => a + m.amount, 0);
           state.score += left;
           state.moneyDrops = [];
-          msg += ` (R$${left} left on the counter was collected.)`;
+          msg += ` (${money(left)} left on the counter was collected.)`;
         }
         state.phase = won ? 'won' : 'lost';
         state.pouringLiquid = null;
         document.getElementById('overlay-title').textContent = won ? `Day ${state.day} Complete!` : 'Shift Over';
         const goalHit = won && !state.phase1Done && state.score >= PHASE1_GOAL;
-        document.getElementById('btn-overlay-newgame').classList.toggle('hidden', !goalHit);
+        document.getElementById('btn-overlay-newgame').classList.add('hidden'); // v6.0 (Gabe): New game lives in the Dev Menu
         if (goalHit) {
           state.phase1Done = true;
           document.getElementById('overlay-title').textContent = tr('phaseDoneT');
@@ -4478,21 +4586,22 @@
           sound.playCoin(true);
         }
         const msgEl = document.getElementById('overlay-msg');
+        renderDaySummary(won);
         document.getElementById('btn-overlay-restart').textContent = goalHit ? tr('keepPlaying') : (won ? `Start Day ${state.day + 1}` : `Retry Day ${state.day}`);
         document.getElementById('overlay').classList.remove('hidden');
 
         if (state.tallyInterval) clearInterval(state.tallyInterval);
         if (won && state.score > state.dayStartScore) {
           let shown = state.dayStartScore;
-          msgEl.textContent = `${msg} Earnings: R$ ${shown}`;
+          msgEl.textContent = `${msg} Earnings: ${money(shown)}`;
           state.tallyInterval = setInterval(() => {
             shown = Math.min(state.score, shown + Math.max(1, Math.ceil((state.score - state.dayStartScore) / 16)));
-            msgEl.textContent = `${msg} Earnings: R$ ${shown}`;
+            msgEl.textContent = `${msg} Earnings: ${money(shown)}`;
             sound.playCoin(true);
             if (shown >= state.score) { clearInterval(state.tallyInterval); renderShop(); }
           }, 60);
         } else {
-          msgEl.textContent = `${msg} Final earnings: R$ ${state.score}.`;
+          msgEl.textContent = `${msg} Final earnings: ${money(state.score)}.`;
           renderShop();
         }
       }
@@ -4545,6 +4654,7 @@
           for (const tab of state.fiadoTabs) {
             if (state.day >= tab.payDay) {
               if (tab.willPay) {
+                if (isPayday()) tab.amount = Math.round(tab.amount * 1.5); // v6.0: payday, tabs come back with interest
                 state.score += tab.amount;
                 addFloatingText(W * 0.5, H * 0.22, tr('fiadoPaid', { name: tab.name, amount: tab.amount }), COLORS.ok);
                 sound.playCoin(true);
@@ -4562,6 +4672,7 @@
         state.phase = 'setup';
         state.elapsed = 0;
         state.dayStartScore = state.score;
+        state.ledger = {}; state.streak = 0;
         state.served = 0;
         state.glassesLeft = MAX_GLASSES;
         state.platesLeft = MAX_PLATES;
@@ -4645,7 +4756,7 @@
         }
         const dayCost = autoCostToday();
         if (dayCost > 0) {
-          state.score -= dayCost;
+          state.score -= dayCost; ledgerAdd('salaries', dayCost);
           addFloatingText(W * 0.5, H * 0.2, tr('dailyCosts', { n: dayCost }), COLORS.danger);
         }
         state.chickenTimer = chickenEvery() * 0.4;
@@ -4700,14 +4811,14 @@
         const willPassOut = isRedFaceFinish && (isJoker || isCachaceiro || seat.lightweight || isCopDrunk || seat.drunkLevel >= 2) && Math.random() < passOutChance;
         let earn = 0;
 
-        const breadEarn = seat.bread && seat.breadDone && !seat.breadPaid ? BREAD_PAY_EACH * seat.breadCount : 0;
+        const breadEarn = seat.bread && seat.breadDone && !seat.breadPaid ? BREAD_PAY_EACH * seat.breadCount * (seat.breadHotSale ? 2 : 1) : 0;
         seat.breadPaid = seat.breadPaid || breadEarn > 0;
         if (isFiado) {
           const isZe = seat.char.arch === 'deadbeat';
           const A0 = archOf(seat.char);
           const tabAmount = isZe
-            ? 8 + (seat.food ? FOODS[seat.food].pay : 0) + breadEarn
-            : (8 + Math.max(0, state.day - 1) * 2 + (seat.food ? FOODS[seat.food].pay : 0)) * A0.payMul + A0.payBonus + breadEarn;
+            ? (seat.recipe.pay || 0) + (seat.food ? FOODS[seat.food].pay : 0) + breadEarn
+            : ((seat.recipe.pay || 0) + (seat.food ? FOODS[seat.food].pay : 0)) * A0.payMul + A0.payBonus + breadEarn;
           // No pop-up (Gabe, 2026-12-19): serving a fiado asker IS saying yes (slapping them is the no). The tab goes on the book.
           state.fiadoTabs.push({
             name: seat.char.name,
@@ -4720,16 +4831,26 @@
           sound.playClink();
           state.served += 1;
           state.seats[s] = null;
-          if (state.served >= getTargetClients() && !state.seats.some(Boolean)) endGame(true, `You served all ${getTargetClients()} clients!`);
           return;
         } else if (willPassOut) {
           sound.playQuack();
           addFloatingText(layout.seatXs[s], layout.coasterY - 26, tr('passedOut'), COLORS.danger);
         } else {
-          const dayBonus = Math.max(0, state.day - 1) * 2;
-          earn = 8 + dayBonus + (seat.food ? FOODS[seat.food].pay : 0);
-          if (seat.perfect) earn += tune.perfectTip;
-          earn = earn * archOf(seat.char).payMul + archOf(seat.char).payBonus + (seat.socialTip || 0) + breadEarn;
+          // v6.0: 1994 price + fantasy bonuses (Gabe: as many bonuses as possible on top of realistic earnings).
+          const A1 = archOf(seat.char);
+          const drinkPay = seat.recipe.pay || 0;
+          const foodPay = seat.food && !seat.foodPaid ? FOODS[seat.food].pay : 0;
+          seat.foodPaid = seat.foodPaid || foodPay > 0;
+          const base = (drinkPay + foodPay) * A1.payMul;
+          const perfectExtra = seat.perfect ? drinkPay * 0.5 : 0;
+          const bonitaTip = bonitaPlaying() ? 2 : 0;
+          const tips = A1.payBonus + (seat.socialTip || 0) + bonitaTip;
+          const breadBase = seat.breadHotSale ? breadEarn / 2 : breadEarn;
+          const mult = payMultiplier();
+          earn = Math.round((base + perfectExtra + breadEarn + tips) * mult);
+          ledgerAdd('drinks', drinkPay * A1.payMul); ledgerAdd('food', foodPay * A1.payMul); ledgerAdd('bread', breadBase); ledgerAdd('tips', tips);
+          ledgerAdd('bonus', earn - (base + breadBase + tips));
+          state.streak = (state.streak || 0) + 1;
           seat.socialTip = 0;
           if (seat.char.arch === 'cop') state.copFearTimer = 10;
           state.moneyDrops.push({
@@ -4780,9 +4901,6 @@
           state.seats[s] = null;
         }
 
-        if (state.served >= getTargetClients() && !state.seats.some(Boolean)) {
-          endGame(true, `You served all ${getTargetClients()} clients!`);
-        }
       }
 
       function tryDeliverItem(item, seatIdx) {
@@ -4805,6 +4923,7 @@
             return false;
           }
           seat.breadDone = true;
+          seat.breadHotSale = clockMin() - state.breadBakedMin < BREAD_HOT_MIN; // v6.0: hot pães pay double
           const bi = state.glasses.indexOf(item);
           if (bi >= 0) state.glasses.splice(bi, 1); // they take the bag; nothing to wash
           sound.playClink();
@@ -4889,7 +5008,7 @@
           addFloatingText(layout.basketX, layout.basketY - 40, tr('needCash', { amount: FORNADA_COST }), COLORS.danger);
           return;
         }
-        state.score -= FORNADA_COST;
+        state.score -= FORNADA_COST; ledgerAdd('fornadas', FORNADA_COST);
         popCashBadge();
         state.fornadaTimer = FORNADA_SEC;
         sound.playClink();
@@ -4905,9 +5024,9 @@
             wiped = true;
             if (p.pay) {
               const amt = p.hasFlies ? 2 : 1;
-              state.score += amt;
+              state.score += amt; ledgerAdd('other', amt);
               popCashBadge();
-              addFloatingText(p.x, p.y - 16, `+R$${amt}`, COLORS.ok);
+              addFloatingText(p.x, p.y - 16, '+' + money(amt), COLORS.ok);
             }
           }
         }
@@ -5205,7 +5324,7 @@
             spawnStain(p.x, p.y, 'rgba(65, 48, 30, 0.72)', 13);
             state.pests.splice(i, 1);
             state.pest = state.pests[0] || null;
-            state.score += 2;
+            state.score += 2; ledgerAdd('other', 2);
             popCashBadge();
             sound.playSmack();
             sound.playSquish();
@@ -5229,7 +5348,7 @@
           if (hitFace || hitTag) {
             if (seat.asleep) {
               state.seats[i] = null;
-              state.score += 10;
+              state.score += 10; ledgerAdd('other', 10);
               popCashBadge();
               sound.playSlap();
               sound.playCoin(true);
@@ -5250,7 +5369,7 @@
             if (isDrunk) {
               addFloatingText(sx, fy - 20, tr('slapOut'), COLORS.gold);
             } else {
-              state.walkouts += 1;
+              state.walkouts += 1; breakStreak();
               addFloatingText(sx, fy - 20, tr('slapOops'), COLORS.danger);
               if (state.walkouts >= getMaxWalkouts()) { endGame(false, 'Too many regulars walked out!'); return; }
             }
@@ -5264,7 +5383,7 @@
             addFloatingText(layout.refillCafeX, layout.refillCafeY - 28, tr('needCash', { amount: CAFE_REFILL_COST }), COLORS.danger);
             return;
           }
-          state.score -= CAFE_REFILL_COST;
+          state.score -= CAFE_REFILL_COST; ledgerAdd('refills', CAFE_REFILL_COST);
           state.cafeBrewTimer = BREW_DURATION;
           sound.playClink();
           addFloatingText(layout.refillCafeX, layout.refillCafeY - 28, tr('brewing'), COLORS.gold);
@@ -5276,10 +5395,10 @@
             addFloatingText(layout.refillLeiteX, layout.refillLeiteY - 28, tr('needCash', { amount: LEITE_REFILL_COST }), COLORS.danger);
             return;
           }
-          state.score -= LEITE_REFILL_COST;
+          state.score -= LEITE_REFILL_COST; ledgerAdd('refills', LEITE_REFILL_COST);
           state.supplies.leite = 1.0;
           sound.playClink();
-          addFloatingText(layout.refillLeiteX, layout.refillLeiteY - 28, `-R$${LEITE_REFILL_COST}`, COLORS.ok);
+          addFloatingText(layout.refillLeiteX, layout.refillLeiteY - 28, '-' + money(LEITE_REFILL_COST), COLORS.ok);
           return;
         }
 
@@ -5559,17 +5678,17 @@
         let html = '';
         if (state.unlockedChapa) {
           html += `<div class="menu-section-title">${tr('sandwichesTitle')}</div><div class="menu-grid">
-            <div class="menu-card-row"><div class="menu-item"><span>PÃO NA CHAPA</span><span>R$8</span></div><span class="menu-sub">${tr('breadOnly')}</span></div>
-            <div class="menu-card-row"><div class="menu-item"><span>QUEIJO QUENTE</span><span>R$10</span></div><span class="menu-sub">${tr('breadCheese')}</span></div>
-            <div class="menu-card-row"><div class="menu-item"><span>MISTO QUENTE</span><span>R$12</span></div><span class="menu-sub">${tr('breadCheeseHam')}</span></div>
+            <div class="menu-card-row"><div class="menu-item"><span>PÃO NA CHAPA</span><span>${money(FOODS['PÃO NA CHAPA'].pay)}</span></div><span class="menu-sub">${tr('breadOnly')}</span></div>
+            <div class="menu-card-row"><div class="menu-item"><span>QUEIJO QUENTE</span><span>${money(FOODS['QUEIJO QUENTE'].pay)}</span></div><span class="menu-sub">${tr('breadCheese')}</span></div>
+            <div class="menu-card-row"><div class="menu-item"><span>MISTO QUENTE</span><span>${money(FOODS['MISTO QUENTE'].pay)}</span></div><span class="menu-sub">${tr('breadCheeseHam')}</span></div>
           </div>`;
         } else {
           html += `<div class="menu-section-title">${tr('sandwichesLockedTitle')}</div><p style="margin:0 0 8px;font-size:11px;color:#6b5d4d;text-align:left;">${tr('sandwichesLockedDesc')}</p>`;
         }
         if (state.unlockedVitrine) {
           html += `<div class="menu-section-title">Snacks (Vitrine Display)</div><div class="menu-grid">
-            <div class="menu-card-row"><div class="menu-item"><span>COXINHA</span><span>R$10</span></div><span class="menu-sub">Drag onto an empty plate</span></div>
-            <div class="menu-card-row"><div class="menu-item"><span>QUIBE</span><span>R$10</span></div><span class="menu-sub">Drag onto an empty plate</span></div>
+            <div class="menu-card-row"><div class="menu-item"><span>COXINHA</span><span>${money(FOODS.COXINHA.pay)}</span></div><span class="menu-sub">Drag onto an empty plate</span></div>
+            <div class="menu-card-row"><div class="menu-item"><span>QUIBE</span><span>${money(FOODS.QUIBE.pay)}</span></div><span class="menu-sub">Drag onto an empty plate</span></div>
           </div>`;
         }
         foodSec.innerHTML = html;
@@ -5591,6 +5710,7 @@
         document.getElementById('btn-open-store').textContent = tr('openStore');
         document.getElementById('btn-dev-unlock-all').textContent = tr('devUnlockAll');
         document.getElementById('btn-overlay-newgame').textContent = tr('newGameBtn');
+        document.getElementById('btn-dev-new-game').textContent = tr('newGameBtn');
         if (typeof renderTipsBtn === 'function') renderTipsBtn();
         document.getElementById('btn-game-menu').textContent = tr('gameMenuBtn');
         document.getElementById('game-menu-title').textContent = tr('gameMenuBtn');
@@ -5705,9 +5825,6 @@
         state.pendingFiado = null;
         fiadoModal.classList.add('hidden');
         if (state.phase === 'paused') state.phase = 'playing';
-        if (state.served >= getTargetClients() && !state.seats.some(Boolean)) {
-          endGame(true, `You served all ${getTargetClients()} clients!`);
-        }
       });
       document.getElementById('btn-fiado-no').addEventListener('click', () => {
         const pf = state.pendingFiado;
@@ -5718,9 +5835,6 @@
         state.pendingFiado = null;
         fiadoModal.classList.add('hidden');
         if (state.phase === 'paused') state.phase = 'playing';
-        if (state.served >= getTargetClients() && !state.seats.some(Boolean)) {
-          endGame(true, `You served all ${getTargetClients()} clients!`);
-        }
       });
       const pourActionBtn = document.getElementById('btn-pour-action');
       pourActionBtn.addEventListener('pointerdown', (e) => {
@@ -5842,6 +5956,10 @@
       });
       document.getElementById('btn-overlay-restart').addEventListener('click', () => resetGame(state.phase === 'won', state.phase === 'lost'));
       document.getElementById('btn-overlay-newgame').addEventListener('click', () => resetGame(false));
+      document.getElementById('btn-dev-new-game').addEventListener('click', () => {
+        document.getElementById('overlay').classList.add('hidden');
+        resetGame(false);
+      });
 
       document.getElementById('btn-tune-toggle').addEventListener('click', () => {
         document.getElementById('tune-panel').classList.toggle('open');
@@ -6034,7 +6152,7 @@
           state.chickenTimer -= dt;
           if (state.chickenTimer <= 0) {
             state.chickenTimer = chickenEvery() * (0.75 + Math.random() * 0.5);
-            state.score += CHICKEN_PRICE;
+            state.score += CHICKEN_PRICE; ledgerAdd('frango', CHICKEN_PRICE);
             popCashBadge();
             sound.playCoin(false);
             addParticles(layout.rotisserieX, layout.rotisserieY, COLORS.gold, 8, 80);
@@ -6231,7 +6349,7 @@
                 if (g) { g.dirty = true; g.dirtyAge = 0; g.cafe = 0; g.leite = 0; g.pinga = 0; g.foodType = null; }
               }
               state.seats[i] = null;
-              state.walkouts += 1;
+              state.walkouts += 1; breakStreak();
               addFloatingText(layout.seatXs[i], layout.cy - 20, tr(lv.kind === 'roachWalk' ? 'freakedOut' : 'walkout'), COLORS.danger);
               if (state.walkouts >= getMaxWalkouts()) endGame(false, 'Too many regulars walked out!');
             }
@@ -6270,7 +6388,7 @@
             waiter.patience -= dt * tvCalm();
             if (waiter.patience <= 0) {
               state.waitingAtSeat[i] = null;
-              state.walkouts += 1;
+              state.walkouts += 1; breakStreak();
               if (state.walkouts >= getMaxWalkouts()) { endGame(false, 'Too many regulars walked out!'); return; }
             }
           }
@@ -6318,7 +6436,7 @@
             spawnStain(p.x, p.y, 'rgba(72, 130, 58, 0.48)', 11);
             addParticles(p.x, p.y, '#68d391', 8, 80);
             addFloatingText(p.x, p.y - 16, tr('poisoned'), COLORS.ok);
-            state.score += 1;
+            state.score += 1; ledgerAdd('other', 1);
             popCashBadge();
             state.pests.splice(i, 1);
           }
@@ -6407,7 +6525,7 @@
                 if (Math.hypot(pe.x - g.x, pe.y - g.y) <= g.radius + 10) {
                   spawnStain(pe.x, pe.y, 'rgba(65, 48, 30, 0.72)', 13);
                   state.pests.splice(k, 1);
-                  state.score += 2;
+                  state.score += 2; ledgerAdd('other', 2);
                   popCashBadge();
                   sound.playSquish();
                   sound.playCoin(false);
@@ -6462,6 +6580,7 @@
             g.y < layout.cy - 18 || g.y > layout.cy + layout.counterH + 16
           ) {
             state.glasses.splice(i, 1);
+            breakStreak();
             if (g.kind === 'cup') state.glassesLeft = Math.max(0, state.glassesLeft - 1);
             else state.platesLeft = Math.max(0, state.platesLeft - 1);
             state.shakeTime = 0.22; state.shakeMag = 6;
@@ -6922,7 +7041,7 @@
         roundRect(ctx, mlx - 22, mly - 26, 44, 52, 7); ctx.fill(); ctx.stroke();
         ctx.fillStyle = COLORS.blue; ctx.fillRect(mlx - 20, mly - 8, 40, 11);
         ctx.fillStyle = COLORS.ink; ctx.font = '800 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(`R$${LEITE_REFILL_COST}`, mlx, mly + 20);
+        ctx.fillText(money(LEITE_REFILL_COST), mlx, mly + 20);
 
         const cmx = layout.refillCafeX, cmy = layout.refillCafeY;
         ctx.fillStyle = '#4a3d33'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
@@ -6933,7 +7052,7 @@
           ctx.fillStyle = COLORS.gold; ctx.fillRect(cmx - 18, cmy + 8, 36 * (1 - state.cafeBrewTimer / BREW_DURATION), 5);
         }
         ctx.fillStyle = '#fff'; ctx.font = '800 7.5px Inter, sans-serif';
-        ctx.fillText(state.cafeBrewTimer > 0 ? tr('brew') : `R$${CAFE_REFILL_COST}`, cmx, cmy + 22);
+        ctx.fillText(state.cafeBrewTimer > 0 ? tr('brew') : money(CAFE_REFILL_COST), cmx, cmy + 22);
 
         if (state.unlockedChapa) {
           const { chapaX, chapaY, chapaW, chapaH } = layout;
@@ -7203,10 +7322,10 @@
         ctx.translate(x, y);
         ctx.rotate(-0.12);
         ctx.fillStyle = '#3b8c5a'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.6;
-        roundRect(ctx, -16, -9, 32, 18, 3); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#a8e6b8'; roundRect(ctx, -11, -5, 22, 10, 2); ctx.fill();
-        ctx.fillStyle = '#1e4d30'; ctx.font = '900 8px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(`$${amount}`, 0, 3);
+        roundRect(ctx, -18, -9, 36, 18, 3); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#a8e6b8'; roundRect(ctx, -14, -5, 28, 10, 2); ctx.fill();
+        ctx.fillStyle = '#1e4d30'; ctx.font = '900 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(money(amount).replace('R$ ', ''), 0, 3); // v6.0: 1994 Reais, e.g. 0,70
         ctx.restore();
       }
 
@@ -7383,8 +7502,22 @@
       }
 
       // TV in the left corner (v5.0): football on screen while it's on; calms every client.
+      // v6.0 (Gabe): Grandpa's TV hangs in the corner, broken, until you pay to fix it.
+      function drawBrokenTv() {
+        const x = layout.tvX, y = layout.tvY;
+        ctx.save();
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(x - 6, y - 24); ctx.lineTo(x - 18, y - 30); ctx.moveTo(x + 6, y - 24); ctx.lineTo(x + 12, y - 38); ctx.stroke();
+        ctx.fillStyle = '#5b4a3a'; roundRect(ctx, x - 30, y - 24, 60, 46, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#26282b'; roundRect(ctx, x - 24, y - 19, 42, 34, 5); ctx.fill();
+        ctx.strokeStyle = 'rgba(220,220,220,0.7)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x - 14, y - 17); ctx.lineTo(x - 6, y - 4); ctx.lineTo(x - 12, y + 4); ctx.moveTo(x - 6, y - 4); ctx.lineTo(x + 6, y + 2); ctx.lineTo(x + 12, y + 12); ctx.stroke();
+        ctx.fillStyle = COLORS.danger; ctx.font = '900 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tr('tvBroken'), x - 3, y + 32);
+        ctx.restore();
+      }
       function drawTv() {
-        if (!state.hasTv) return;
+        if (!state.hasTv) { drawBrokenTv(); return; }
         const x = layout.tvX, y = layout.tvY, on = autoOn('tv') && state.phase !== 'setup';
         const t = performance.now() / 1000;
         ctx.save();
@@ -7479,7 +7612,7 @@
         ctx.fillStyle = COLORS.danger; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.5;
         roundRect(ctx, x - 30, y + 20, 60, 13, 4); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#fff'; ctx.font = '900 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText('FRANGO R$' + CHICKEN_PRICE, x, y + 29.5);
+        ctx.fillText('FRANGO ' + money(CHICKEN_PRICE), x, y + 29.5);
         ctx.restore();
       }
 
