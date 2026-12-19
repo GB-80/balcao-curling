@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v4.9.2-scale</title>
+  <title>Balcão Curling v4.9.3-scale</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -4265,9 +4265,13 @@
           }
         }
 
+        // An item under the finger wins over slapping the customer behind it (Gabe, 2026-12-19).
+        const itemUnderTap = state.glasses.some((g) => Math.hypot(g.vx, g.vy) < 16
+          && Math.hypot(pos.x - g.x, pos.y - g.y) <= g.radius + 10 + touchPad
+          && !state.seats.some((s) => s && ((s.eating && s.foodGlass === g) || (s.drinking && s.drinkGlass === g))));
         for (let i = 0; i < state.numSeats; i++) {
           const seat = state.seats[i];
-          if (!seat || state.walk) continue;
+          if (!seat || state.walk || itemUnderTap) continue;
           const sx = layout.seatXs[i];
           const fy = layout.cy - 40;
           const hitFace = Math.hypot(pos.x - sx, pos.y - fy) <= 40 + touchPad;
