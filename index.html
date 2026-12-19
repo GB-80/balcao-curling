@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v4.9.4-faces</title>
+  <title>Balcão Curling v4.9.5-roach-layouts</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -1144,6 +1144,8 @@
           cashierFloat: 'CASHIER +R${n}',
           resetLayoutBtn: 'Reset layout',
           layoutResetDone: 'LAYOUT RESET',
+          oriLandscape: 'LANDSCAPE',
+          oriPortrait: 'PORTRAIT',
           scrubFloat: 'SCRUB!',
           cleanPlus: 'CLEAN +1!',
           perfectCash: 'PERFECT +R${amount}',
@@ -1412,6 +1414,8 @@
           cashierFloat: 'CAIXA +R${n}',
           resetLayoutBtn: 'Resetar layout',
           layoutResetDone: 'LAYOUT RESETADO',
+          oriLandscape: 'PAISAGEM',
+          oriPortrait: 'RETRATO',
           scrubFloat: 'ESFREGA!',
           cleanPlus: 'LIMPO +1!',
           perfectCash: 'PERFEITO +R${amount}',
@@ -1680,6 +1684,8 @@
           cashierFloat: 'レジ +R${n}',
           resetLayoutBtn: '配置リセット',
           layoutResetDone: '配置をリセット',
+          oriLandscape: '横向き',
+          oriPortrait: '縦向き',
           scrubFloat: 'こすって!',
           cleanPlus: 'きれい +1!',
           perfectCash: 'パーフェクト +R${amount}',
@@ -1948,6 +1954,8 @@
           cashierFloat: '收银 +R${n}',
           resetLayoutBtn: '重置布局',
           layoutResetDone: '布局已重置',
+          oriLandscape: '横屏',
+          oriPortrait: '竖屏',
           scrubFloat: '刷!',
           cleanPlus: '洗净 +1!',
           perfectCash: '完美 +R${amount}',
@@ -2321,6 +2329,31 @@
         const s = state.seats[i]; if (!s) return false;
         const r = Math.max(filthRadius(s), 100);
         return state.pests.some((p) => Math.hypot(p.x - layout.seatXs[i], p.y - layout.coasterY) <= r);
+      }
+      function isLadyClient(seat) { return !!seat.char.lady && seat.char.arch !== 'cachaceiro' && seat.char.arch !== 'cop'; } // female PM is not afraid of roaches
+      // Eww radius (Gabe, 2026-12-19): filth only bothers a client inside their own radius around their spot on the
+      // counter; higher-tier clients have a larger one, drunks don't care. Sets seat.disgusted, plays the roach freak-out
+      // (bark, lost patience, maybe walk; roachPhobic bolts) and returns true while a roach is inside the radius.
+      // Used for waiting clients and for clients who are drinking/eating. Caller checks seat.leaving afterwards.
+      function filthNow(i, seat) {
+        const sx = layout.seatXs[i];
+        const fr = filthRadius(seat);
+        const inR = (x, y) => Math.hypot(x - sx, y - layout.coasterY) <= fr;
+        const roachIn = fr > 0 && state.pests.some((p) => inR(p.x, p.y));
+        const fliesIn = fr > 0 && (state.puddles.some((p) => p.hasFlies && inR(p.x, p.y)) || state.glasses.some((g) => g.dirty && g.dirtyAge > 8 && inR(g.x, g.y)));
+        seat.disgusted = roachIn || fliesIn;
+        if (isLadyClient(seat) && roachIn && seat.freakCooldown <= 0) {
+          seat.freakCooldown = 2.6;
+          seat.complainTimer = 0.65;
+          seat.patience -= seat.maxPatience * 0.22;
+          sound.playGrunt();
+          addFloatingText(sx, layout.cy - 68, tr('ewwRoach'), COLORS.danger);
+          if (Math.random() < 0.22) { startLeaving(i, 'roachWalk', 'Eita, barata!'); return roachIn; }
+        }
+        if (seat.char.tags.includes('roachPhobic') && state.pests.some((p) => Math.hypot(p.x - sx, p.y - layout.coasterY) <= Math.max(fr, 100))) {
+          startLeaving(i, 'roachBolt', 'Eita, barata!');
+        }
+        return roachIn;
       }
       // kind: 'roachBolt' | 'roachWalk' | 'bolt' (a neighbour drove them off) | 'walk' (waited too long)
       function startLeaving(i, kind, bark) {
@@ -3034,17 +3067,38 @@
         return n;
       }
 
-      const LAYOUT_STORE_KEY = 'balcao-curling-layout-v1';
+      // Station positions are saved per orientation (Gabe, 2026-12-19): one layout for landscape, one for portrait.
+      // state.customOffsets always points at the current orientation's set (computeLayout switches it on resize).
+      // Old single saves (v1) are copied into both orientations on first load, so nothing is lost; v1 is left as is.
+      const LAYOUT_STORE_KEY = 'balcao-curling-layout-v2';
+      const LAYOUT_STORE_KEY_V1 = 'balcao-curling-layout-v1';
+      const layoutByOri = { landscape: {}, portrait: {} };
+      function layoutOri() { return H > W ? 'portrait' : 'landscape'; }
       function saveLayoutOffsets() {
-        try { localStorage.setItem(LAYOUT_STORE_KEY, JSON.stringify(state.customOffsets)); } catch (_) {}
+        try { localStorage.setItem(LAYOUT_STORE_KEY, JSON.stringify(layoutByOri)); } catch (_) {}
+      }
+      function cleanOffsets(raw) {
+        const out = {};
+        for (const [k, v] of Object.entries(raw || {})) {
+          if (v && Number.isFinite(v.rx) && Number.isFinite(v.ry)) out[k] = { rx: v.rx, ry: v.ry };
+        }
+        return out;
       }
       function loadLayoutOffsets() {
         try {
-          const raw = JSON.parse(localStorage.getItem(LAYOUT_STORE_KEY) || '{}');
-          for (const [k, v] of Object.entries(raw)) {
-            if (v && Number.isFinite(v.rx) && Number.isFinite(v.ry)) state.customOffsets[k] = { rx: v.rx, ry: v.ry };
+          const v2 = localStorage.getItem(LAYOUT_STORE_KEY);
+          if (v2) {
+            const raw = JSON.parse(v2) || {};
+            layoutByOri.landscape = cleanOffsets(raw.landscape);
+            layoutByOri.portrait = cleanOffsets(raw.portrait);
+          } else {
+            const old = cleanOffsets(JSON.parse(localStorage.getItem(LAYOUT_STORE_KEY_V1) || '{}'));
+            layoutByOri.landscape = old;
+            layoutByOri.portrait = JSON.parse(JSON.stringify(old));
+            if (Object.keys(old).length) saveLayoutOffsets();
           }
         } catch (_) {}
+        state.customOffsets = layoutByOri[layoutOri()];
       }
 
       function getStationList() {
@@ -3069,6 +3123,7 @@
       }
 
       function computeLayout() {
+        state.customOffsets = layoutByOri[layoutOri()];
         const isPortrait = W <= 600 && H > W;
         const isShort = H <= 520;
         const marginX = isPortrait ? 10 : Math.max(14, Math.min(56, W * 0.04));
@@ -4834,11 +4889,11 @@
 
       document.getElementById('btn-layout-reset').addEventListener('click', () => {
         if (!state.layoutMode) return;
-        state.customOffsets = {};
+        layoutByOri[layoutOri()] = {}; // only the orientation you are in now
         state.draggingStationKey = null;
         computeLayout();
         saveLayoutOffsets();
-        addFloatingText(W * 0.5, 92, tr('layoutResetDone'), COLORS.blue);
+        addFloatingText(W * 0.5, 92, `${tr('layoutResetDone')} (${tr(layoutOri() === 'portrait' ? 'oriPortrait' : 'oriLandscape')})`, COLORS.blue);
       });
 
       document.getElementById('btn-pause').addEventListener('click', (e) => {
@@ -5134,8 +5189,14 @@
           const seat = state.seats[i];
           if (seat && seat.complainTimer > 0) seat.complainTimer = Math.max(0, seat.complainTimer - dt);
           if (seat && seat.freakCooldown > 0) seat.freakCooldown = Math.max(0, seat.freakCooldown - dt);
-          if (seat && (seat.drinking || seat.eating)) {
+          const roachLeave = seat && seat.leaving && (seat.leaving.kind === 'roachBolt' || seat.leaving.kind === 'roachWalk');
+          if (seat && (seat.drinking || seat.eating) && !roachLeave) {
             if (seat.leaving) { seat.leaving = null; seat.cue = null; } // served in the nick of time: they stay
+            // A roach near a client who is drinking or eating (Gabe, 2026-12-19): same reaction as a waiting client
+            // (eww face, bark, phobic bolt, lady may walk), and they stop sipping/eating while it is inside their radius.
+            const roachNear = !seat.asleep && filthNow(i, seat);
+            if (seat.leaving) continue;
+            if (roachNear) continue;
             if (seat.drinking) {
               seat.drinkTimer -= dt * (seat.socialSpeed || 1);
               if (seat.drinkTimer <= 0) {
@@ -5196,6 +5257,9 @@
             if (lv.kind === 'roachBolt' || lv.kind === 'bolt') {
               boltSeat(i, true);
             } else {
+              for (const g of [seat.drinkGlass, seat.foodGlass]) {
+                if (g) { g.dirty = true; g.dirtyAge = 0; g.cafe = 0; g.leite = 0; g.pinga = 0; g.foodType = null; }
+              }
               state.seats[i] = null;
               state.walkouts += 1;
               addFloatingText(layout.seatXs[i], layout.cy - 20, tr(lv.kind === 'roachWalk' ? 'freakedOut' : 'walkout'), COLORS.danger);
@@ -5206,32 +5270,13 @@
           }
           if (seat && !seat.asleep) {
             const isDrunkard = seat.char.arch === 'deadbeat' || seat.char.arch === 'joker' || seat.char.arch === 'cachaceiro';
-            const isNormalLady = !!seat.char.lady && seat.char.arch !== 'cachaceiro' && seat.char.arch !== 'cop'; // female PM is not afraid of roaches
-            const sx = layout.seatXs[i];
-            // Eww radius (Gabe, 2026-12-19): filth only bothers a client inside their own radius around their spot on the
-            // counter; higher-tier clients have a larger one, drunks don't care.
-            const fr = filthRadius(seat);
-            const inR = (x, y) => Math.hypot(x - sx, y - layout.coasterY) <= fr;
-            const roachIn = fr > 0 && state.pests.some((p) => inR(p.x, p.y));
-            const fliesIn = fr > 0 && (state.puddles.some((p) => p.hasFlies && inR(p.x, p.y)) || state.glasses.some((g) => g.dirty && g.dirtyAge > 8 && inR(g.x, g.y)));
-            const roachClose = isNormalLady && roachIn;
-            seat.disgusted = roachIn || fliesIn;
-            if (roachClose && seat.freakCooldown <= 0) {
-              seat.freakCooldown = 2.6;
-              seat.complainTimer = 0.65;
-              seat.patience -= seat.maxPatience * 0.22;
-              sound.playGrunt();
-              addFloatingText(sx, layout.cy - 68, tr('ewwRoach'), COLORS.danger);
-              if (Math.random() < 0.22) { startLeaving(i, 'roachWalk', 'Eita, barata!'); continue; }
-            }
+            const isNormalLady = isLadyClient(seat);
+            const roachIn = filthNow(i, seat);
+            if (seat.leaving) continue;
             const dayFilthScale = 1 + Math.max(0, state.day - 1) * 0.15;
             const filthPenalty = isDrunkard ? 0 : ((isNormalLady ? 2.6 : 1.15) * dayFilthScale);
-            const grossPenalty = (roachIn || fliesIn) ? filthPenalty : 0;
+            const grossPenalty = (roachIn || seat.disgusted) ? filthPenalty : 0;
             if (!state.walk) seat.patience -= (1 + grossPenalty) * (seat.socialPat || 1) * dt;
-            if (seat.char.tags.includes('roachPhobic') && state.pests.some((p) => Math.hypot(p.x - sx, p.y - layout.coasterY) <= Math.max(fr, 100))) {
-              startLeaving(i, 'roachBolt', 'Eita, barata!');
-              continue;
-            }
             if (seat.patience <= 0 && seat.complaintsLeft > 0) {
               seat.complaintsLeft -= 1;
               seat.complaints += 1;
