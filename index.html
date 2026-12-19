@@ -542,6 +542,8 @@
     }
     #guide-card.bottom { top: auto; bottom: 64px; }
     #guide-card.hidden, #guide-card .hidden { display: none; }
+    #guide-card.nudge { animation: guide-nudge 0.35s; }
+    @keyframes guide-nudge { 0%, 100% { transform: translateX(-50%); } 25% { transform: translateX(calc(-50% - 8px)); } 75% { transform: translateX(calc(-50% + 8px)); } }
     #guide-label { font-size: 10px; font-weight: 900; letter-spacing: 0.08em; color: var(--gold); }
     #guide-title { margin: 2px 0 4px; font-size: 16px; }
     #guide-body { margin: 0 0 8px; font-size: 13px; line-height: 1.35; }
@@ -892,6 +894,9 @@
           <button class="primary-btn" id="btn-start">Start</button>
           <button class="primary-btn" id="btn-tutorial" style="background: var(--blue);">Tutorial</button>
         </div>
+        <div class="start-btns" style="margin-top: 10px;">
+          <button class="hud-btn" id="btn-tips">Tips: OFF</button>
+        </div>
       </div>
     </div>
 
@@ -1104,6 +1109,7 @@
           walkSkip: "Skip tutorial",
           walkNext: "Next",
           walkStartDay: "Start Day 1",
+          walkBlocked: 'Finish this step first',
           gotIt: "Got it",
           walkLabel: "FIRST SHIFT {n}/{total}",
           introLabel: "NEW",
@@ -1169,6 +1175,20 @@
           i_chapa_b: "Tap the Chapa for bread, again for cheese, again for ham. When it dings, drag it onto a plate. Don't let it burn!",
           i_vitrine_t: "The Vitrine",
           i_vitrine_b: "Drag a coxinha or quibe from the Vitrine onto an empty plate.",
+          tipsOn: 'Tips: ON',
+          tipsOff: 'Tips: OFF',
+          i_bread_t: 'Pão francês',
+          i_bread_b: '"+ PÃES" means they want a bag of bread. Drag a bag out of the PÃES basket and slide it, alone or together with the drink.',
+          i_fornada_t: 'Basket running low',
+          i_fornada_b: 'Tap the PÃES basket to pay for a fornada. It refills in a few seconds. With no bread at all, customers grumble and give up on it.',
+          i_complain_t: 'Complaint',
+          i_complain_b: 'When patience runs out, a customer complains first and waits a bit longer. Each red ! is one complaint. Out of complaints, they walk out.',
+          i_garcom_t: 'The garçom',
+          i_garcom_b: 'Your garçom takes dirty cups and plates to the SINK and wipes stains by himself. Washing is still on you.',
+          i_washer_t: 'The dishwasher',
+          i_washer_b: 'The dishwasher scrubs whatever lands in the SINK, one piece every few seconds.',
+          i_bonita_t: 'Bonita',
+          i_bonita_b: 'While Bonita sits at the counter, everyone waits more patiently. Patricinha hates it.',
           dragStationPrompt: 'DRAG ANY STATION BLOCK',
           slapPrompt: 'ZZZ... SLAP!',
           fiadoSlap: 'FIADO! SLAP!',
@@ -1346,6 +1366,7 @@
           walkSkip: "Pular tutorial",
           walkNext: "Próximo",
           walkStartDay: "Começar o Dia 1",
+          walkBlocked: 'Termine este passo primeiro',
           gotIt: "Entendi",
           walkLabel: "PRIMEIRO TURNO {n}/{total}",
           introLabel: "NOVO",
@@ -1411,6 +1432,20 @@
           i_chapa_b: "Toque na Chapa para o pão, de novo para o queijo, de novo para o presunto. Quando apitar, arraste para um prato. Não deixe queimar!",
           i_vitrine_t: "A Vitrine",
           i_vitrine_b: "Arraste uma coxinha ou um quibe da Vitrine para um prato vazio.",
+          tipsOn: 'Dicas: SIM',
+          tipsOff: 'Dicas: NÃO',
+          i_bread_t: 'Pão francês',
+          i_bread_b: '"+ PÃES" quer dizer um saco de pão. Arraste um saco da cesta de PÃES e deslize, sozinho ou junto com a bebida.',
+          i_fornada_t: 'A cesta está acabando',
+          i_fornada_b: 'Toque na cesta de PÃES para pagar uma fornada. Ela enche em alguns segundos. Sem pão nenhum, o cliente reclama e desiste.',
+          i_complain_t: 'Reclamação',
+          i_complain_b: 'Quando a paciência acaba, o cliente reclama primeiro e espera mais um pouco. Cada ! vermelho é uma reclamação. Sem reclamações sobrando, ele vai embora.',
+          i_garcom_t: 'O garçom',
+          i_garcom_b: 'O garçom leva copos e pratos sujos para a PIA e limpa as manchas sozinho. Lavar ainda é com você.',
+          i_washer_t: 'O lavador',
+          i_washer_b: 'O lavador lava o que cai na PIA, uma peça a cada poucos segundos.',
+          i_bonita_t: 'Bonita',
+          i_bonita_b: 'Enquanto a Bonita está no balcão, todo mundo espera com mais paciência. A Patricinha odeia.',
           dragStationPrompt: 'ARRASTE QUALQUER ESTAÇÃO',
           slapPrompt: 'ZZZ... TAPA!',
           fiadoSlap: 'FIADO! TAPA!',
@@ -1588,6 +1623,7 @@
           walkSkip: "チュートリアルを飛ばす",
           walkNext: "次へ",
           walkStartDay: "1日目を始める",
+          walkBlocked: 'まずこのステップを終わらせて',
           gotIt: "わかった",
           walkLabel: "初シフト {n}/{total}",
           introLabel: "NEW",
@@ -1653,6 +1689,20 @@
           i_chapa_b: "Chapaをタップでパン、もう一度でチーズ、もう一度でハム。鳴ったら皿へドラッグ。焦がさないで！",
           i_vitrine_t: "Vitrine",
           i_vitrine_b: "Vitrineからコシーニャかキビを空の皿へドラッグ。",
+          tipsOn: 'ヒント：ON',
+          tipsOff: 'ヒント：OFF',
+          i_bread_t: 'Pão francês',
+          i_bread_b: '「+ PÃES」はパンの袋が欲しいという意味。PÃESのかごから袋をドラッグして、単独か飲み物と一緒に滑らせよう。',
+          i_fornada_t: 'パンが残りわずか',
+          i_fornada_b: 'PÃESのかごをタップしてfornadaを注文。数秒で補充されます。パンが全くないと、お客さんは文句を言ってあきらめます。',
+          i_complain_t: '文句',
+          i_complain_b: '我慢が切れると、お客さんはまず文句を言って少しだけ待ちます。赤い！が文句1回分。文句が尽きると帰ります。',
+          i_garcom_t: 'ガルソン',
+          i_garcom_b: 'ガルソンは汚れたカップと皿をシンクへ運び、こぼれを拭きます。洗うのはまだあなたの仕事。',
+          i_washer_t: '皿洗い',
+          i_washer_b: '皿洗いはシンクに入った食器を数秒ごとに1つ洗います。',
+          i_bonita_t: 'Bonita',
+          i_bonita_b: 'Bonitaがカウンターにいる間、みんな我慢強く待ちます。Patricinhaは気に入らない。',
           dragStationPrompt: '好きな設備をドラッグ',
           slapPrompt: 'ZZZ... ビンタ!',
           fiadoSlap: 'Fiado! ビンタ!',
@@ -1830,6 +1880,7 @@
           walkSkip: "跳过教程",
           walkNext: "下一步",
           walkStartDay: "开始第1天",
+          walkBlocked: '先完成这一步',
           gotIt: "知道了",
           walkLabel: "第一班 {n}/{total}",
           introLabel: "新",
@@ -1895,6 +1946,20 @@
           i_chapa_b: "点 Chapa 放面包，再点加奶酪，再点加火腿。响了就拖到盘子上。别烤焦！",
           i_vitrine_t: "Vitrine",
           i_vitrine_b: "从 Vitrine 把 coxinha 或 quibe 拖到空盘子上。",
+          tipsOn: '提示：开',
+          tipsOff: '提示：关',
+          i_bread_t: 'Pão francês',
+          i_bread_b: '“+ PÃES”表示要一袋面包。从 PÃES 篮子里拖出一袋滑过去，单独或和饮料一起。',
+          i_fornada_t: '面包快没了',
+          i_fornada_b: '点 PÃES 篮子付钱烤一炉 fornada，几秒后补满。一点面包都没有时，客人会抱怨并放弃。',
+          i_complain_t: '抱怨',
+          i_complain_b: '耐心用完时，客人会先抱怨，再多等一会儿。每个红色！代表一次抱怨。抱怨次数用完就走人。',
+          i_garcom_t: '服务员',
+          i_garcom_b: '服务员会把脏杯子和盘子送到水槽并擦掉污渍。洗还是你的活。',
+          i_washer_t: '洗碗工',
+          i_washer_b: '洗碗工每隔几秒洗一件水槽里的餐具。',
+          i_bonita_t: 'Bonita',
+          i_bonita_b: 'Bonita 坐在吧台时，所有人都更有耐心。Patricinha 很不爽。',
           dragStationPrompt: '拖动任意设备',
           slapPrompt: 'ZZZ... 拍醒!',
           fiadoSlap: 'Fiado! 拍走!',
@@ -3987,6 +4052,8 @@
           return;
         }
 
+        if (state.walk && !walkAllows(pos, touchPad)) { walkBlocked(pos); return; }
+
         for (let i = state.moneyDrops.length - 1; i >= 0; i--) {
           const m = state.moneyDrops[i];
           if (Math.hypot(pos.x - m.x, pos.y - m.y) <= 22 + touchPad) {
@@ -4287,6 +4354,12 @@
       window.addEventListener('pointercancel', endPointer);
 
       window.addEventListener('keydown', (e) => {
+        if (state.walk) {
+          // Guided shift: only the key the current step asks for.
+          const ok = (e.code === 'Space' && walkStepIs('pour', 'drop')) || (e.key === '1' && walkStepIs('pick'))
+            || ((e.key === 'c' || e.key === 'C') && walkStepIs('wipe'));
+          if (!ok) { if (e.code === 'Space') e.preventDefault(); if (e.key.length === 1 || e.code === 'Space') walkBlocked(null); return; }
+        }
         if (e.code === 'Space') {
           e.preventDefault();
           if (state.deviceMode === 'pc') {
@@ -4372,6 +4445,7 @@
         document.getElementById('start-desc').textContent = t.startDesc;
         document.getElementById('btn-start').textContent = t.startBtn;
         document.getElementById('btn-open-store').textContent = tr('openStore');
+        if (typeof renderTipsBtn === 'function') renderTipsBtn();
         document.getElementById('btn-tutorial').textContent = t.tutorialBtn;
         const cashLabels = document.querySelectorAll('#cash-badge .cash-label');
         if (cashLabels[0]) cashLabels[0].textContent = t.cashLabel;
@@ -4487,6 +4561,7 @@
       const pourActionBtn = document.getElementById('btn-pour-action');
       pourActionBtn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
+        if (state.walk && !walkStepIs('pour', 'drop')) { walkBlocked(null); return; }
         if (state.deviceMode === 'pc' && state.heldBottle) {
           state.heldBottle = null;
           state.pouringLiquid = null;
@@ -4499,10 +4574,38 @@
       });
       window.addEventListener('pointerup', () => { state.spacePouring = false; pourActionBtn.classList.remove('pressed'); });
 
-      document.getElementById('btn-dump').addEventListener('click', emptyActiveGlass);
+      document.getElementById('btn-dump').addEventListener('click', () => { if (state.walk) { walkBlocked(null); return; } emptyActiveGlass(); });
+
+      // Guided shift (Gabe, 2026-12-19): every action is blocked except the one the current step asks for.
+      function walkStepIs(...ids) { const st = walkStep(); return !!st && ids.includes(st.id); }
+      function walkAllows(pos, pad) {
+        const st = walkStep(); if (!st) return true;
+        const near = (x, y, r) => Math.hypot(pos.x - x, pos.y - y) <= r + pad;
+        const onCleanCup = () => cleanCups().some((g) => near(g.x, g.y, g.radius + 10));
+        switch (st.id) {
+          case 'cup': return onCleanCup() || near(layout.stackX, layout.stackY, 30);
+          case 'pick': return near(layout.bottleCafeX, layout.bottleCafeY, 28);
+          case 'pour': return state.deviceMode === 'pc' ? (onCleanCup() || near(layout.bottleCafeX, layout.bottleCafeY, 28)) : near(layout.bottleCafeX, layout.bottleCafeY, 28);
+          case 'slide': return onCleanCup();
+          case 'cash': return state.moneyDrops.some((m) => near(m.x, m.y, 22));
+          case 'sink': return state.glasses.some((g) => g.dirty && near(g.x, g.y, g.radius + 10));
+          case 'scrub': return isInsideSink(pos.x, pos.y);
+          case 'wipe': return isClothActive() || near(layout.clothX, layout.clothY, 28);
+          default: return false; // info steps, 'drop' (Space / button) and the auto 'drink' step
+        }
+      }
+      let walkBlockedAt = 0;
+      function walkBlocked(pos) {
+        const now = performance.now();
+        if (now - walkBlockedAt < 700) return;
+        walkBlockedAt = now;
+        sound.playClink();
+        addFloatingText(pos ? pos.x : W * 0.5, (pos ? pos.y : H * 0.5) - 18, tr('walkBlocked'), COLORS.danger);
+        guideCard.classList.remove('nudge'); void guideCard.offsetWidth; guideCard.classList.add('nudge');
+      }
 
       document.getElementById('btn-layout-toggle').addEventListener('click', (e) => {
-        if (state.phase === 'menu' || state.phase === 'won' || state.phase === 'lost' || state.phase === 'setup') return;
+        if (state.phase === 'menu' || state.phase === 'won' || state.phase === 'lost' || state.phase === 'setup' || state.walk) return;
         if (state.pendingFiado || state.intro) return;
         state.layoutMode = !state.layoutMode;
         state.draggingStationKey = null;
@@ -5908,7 +6011,10 @@
       // The first shift walks through the core loop one action at a time; each step advances when the game state shows it was done.
       // After that, every system is explained once, the first time it shows up (saved in localStorage).
       const WALK_DONE_KEY = 'balcao-walkthrough-v1';
-      const INTROS_ENABLED = false; // First-time intros are off for now (Gabe, 2026-12-18); the guided first shift stays.
+      // First-time tips are a player toggle (Gabe, 2026-12-19), off by default. On: each core mechanic is explained once,
+      // the first time it shows up. Turning it on starts the list fresh.
+      const TIPS_ON_KEY = 'balcao-tips-on';
+      let introsEnabled = false;
       const INTROS_SEEN_KEY = 'balcao-intros-v1';
       function storeGet(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }
       function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (_) {} }
@@ -6054,12 +6160,27 @@
         { id: 'cafeLow', when: () => state.supplies.cafe < 0.3 && state.cafeBrewTimer <= 0, target: () => ring(layout.refillCafeX, layout.refillCafeY, 32) },
         { id: 'leiteLow', when: () => state.supplies.leite < 0.3, target: () => ring(layout.refillLeiteX, layout.refillLeiteY, 32) },
         { id: 'cupsLow', when: () => getFreeCups() <= 2 && state.glassesLeft > 2, target: () => ring(layout.sinkX, layout.sinkY, 46) },
-        { id: 'rush', when: () => state.rushStarted, target: () => null }
+        { id: 'rush', when: () => state.rushStarted, target: () => null },
+        { id: 'bread', when: () => state.seats.some((s) => s && s.bread && !s.breadDone), target: () => seatFace(state.seats.findIndex((s) => s && s.bread && !s.breadDone)) },
+        { id: 'fornada', when: () => state.bread <= 2 && state.fornadaTimer <= 0, target: () => ring(layout.basketX, layout.basketY, 38) },
+        { id: 'complain', when: () => state.seats.some((s) => s && s.complaints > 0), target: () => seatFace(state.seats.findIndex((s) => s && s.complaints > 0)) },
+        { id: 'garcom', when: () => state.hasServer, target: () => ring(layout.sinkX, layout.sinkY, 46) },
+        { id: 'washer', when: () => state.hasWasher, target: () => ring(layout.sinkX, layout.sinkY, 46) },
+        { id: 'bonita', when: () => state.seats.some((s) => s && s.char.arch === 'bonita'), target: () => seatFace(state.seats.findIndex((s) => s && s.char.arch === 'bonita')) }
       ];
+      const tipsBtn = document.getElementById('btn-tips');
+      function renderTipsBtn() { tipsBtn.textContent = tr(introsEnabled ? 'tipsOn' : 'tipsOff'); tipsBtn.classList.toggle('active', introsEnabled); }
+      introsEnabled = storeGet(TIPS_ON_KEY) === '1';
+      tipsBtn.addEventListener('click', () => {
+        introsEnabled = !introsEnabled;
+        storeSet(TIPS_ON_KEY, introsEnabled ? '1' : '0');
+        if (introsEnabled) { introsSeen = {}; storeSet(INTROS_SEEN_KEY, '{}'); }
+        renderTipsBtn();
+      });
 
       // Returns true while an intro holds the game paused.
       function checkIntros(dt) {
-        if (!INTROS_ENABLED) return false;
+        if (!introsEnabled) return false;
         if (state.walk || state.intro || state.layoutMode || state.pendingFiado) return !!state.intro;
         state.introCooldown = Math.max(0, (state.introCooldown || 0) - dt);
         if (state.introCooldown > 0) return false;
@@ -6150,8 +6271,7 @@
         sound.ensure();
         sound.startBgm();
         document.getElementById('start-screen').classList.add('hidden');
-        if (!storeGet(WALK_DONE_KEY)) startWalkthrough();
-        else enterSetup();
+        enterSetup(); // the guided shift only runs from the Tutorial button (Gabe, 2026-12-19)
       });
       requestAnimationFrame(loop);
     })();
