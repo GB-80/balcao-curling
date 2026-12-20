@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.3-bonita-fiado-liquids</title>
+  <title>Balcão Curling v6.4-tweaks</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -584,6 +584,7 @@
     #setup-card.hidden { display: none; }
     #day-summary { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; margin: 6px 0 10px; font-size: 12px; text-align: left; }
     #day-summary.hidden { display: none; }
+    #shop-items.hidden, #btn-overlay-next.hidden, #btn-overlay-restart.hidden { display: none !important; } /* v6.4: summary page, then upgrades */
     #btn-overlay-newgame { display: none !important; } /* v6.0: New game moved to the Dev Menu */
     #day-summary .sum-col { min-width: 150px; }
     #day-summary .sum-h { font-weight: 900; font-size: 11px; text-transform: uppercase; color: #6b5d4d; border-bottom: 2px solid #d3c6b2; margin-bottom: 3px; }
@@ -1060,6 +1061,7 @@
         <p id="overlay-msg">You served all clients.</p>
         <div id="day-summary" class="hidden"></div>
         <div id="shop-items"></div>
+        <button class="primary-btn hidden" id="btn-overlay-next">Next</button>
         <button class="primary-btn" id="btn-overlay-restart">Start Day 2</button>
         <button class="primary-btn hidden" id="btn-overlay-newgame" style="background: var(--blue); margin-left: 6px;">New game</button>
       </div>
@@ -1274,7 +1276,7 @@
           i_cop_t: "Polícia",
           i_cop_b: "The cop pays double and scares off fiado guys for a while, but he has less patience.",
           i_boss_t: "O patrão",
-          i_boss_b: "Dr. Carlos is picky: the mix must be close to the recipe. He tips extra.",
+          i_boss_b: "Dr. Carlos is picky: the mix must be close to the recipe. He leaves the change.",
           i_drunk_t: "Cachaceiro",
           i_drunk_b: "He only drinks pinga, round after round. Too many and he passes out.",
           i_asleep_t: "Passed out!",
@@ -1396,7 +1398,7 @@
           sumFood: 'Food',
           sumBread: 'Pães',
           sumFrango: 'Frango',
-          sumTips: 'Tips',
+          sumTips: 'Change kept (troco)',
           sumBonus: 'Bonuses',
           sumOther: 'Other',
           sumSalaries: 'Salaries',
@@ -1414,6 +1416,19 @@
           phaseDoneT: "Phase 1 complete!",
           phaseDoneB: "You made {$goal} in {days} days. The boteco is on its feet.",
           keepPlaying: "Keep playing",
+          cashNow: "Cash: {$n}",
+          nextBtn: "Next",
+          upgradesTitle: "Upgrades",
+          shopFax: "Faxineira",
+          shopFaxD: "Cleans the place before the next shift. Roaches -90% the first day, -70% the second, and so on. Call her again any time.",
+          faxNow: "Next shift: roaches -{n}%",
+          faxBooked: "BOOKED",
+          faxOpen: "FAXINEIRA: ROACHES -{n}%",
+          troco: "FICA COM O TROCO! +{$n}",
+          breadOrder1: "1 PÃO",
+          wantsBread1: "WANTS 1 PÃO",
+          freguesia: "FREGUESIA +{n}%",
+          chickenPeak: "FRANGO +{$n} PICO!",
           newGameBtn: "New game",
           fiadoAsk: "FIADO (!)",
           creditsBtn: "Credits",
@@ -1549,7 +1564,7 @@
           calmDown: 'Ufa...',
           boltBark: 'Não fico do lado disso!',
           walkBark: 'Demorou demais!',
-          shopWasher: 'Contratar Lavador',
+          shopWasher: 'Contratar Lavador de Pratos',
           shopWasherD: 'Lava sozinho a louça da PIA',
           washerFloat: 'LAVOU!',
           breadStack: 'PÃES',
@@ -1622,7 +1637,7 @@
           i_cop_t: "Polícia",
           i_cop_b: "O policial paga em dobro e espanta os caloteiros por um tempo, mas tem menos paciência.",
           i_boss_t: "O patrão",
-          i_boss_b: "Dr. Carlos é exigente: a mistura tem que estar perto da receita. Ele dá gorjeta extra.",
+          i_boss_b: "Dr. Carlos é exigente: a mistura tem que estar perto da receita. Ele deixa o troco.",
           i_drunk_t: "Cachaceiro",
           i_drunk_b: "Ele só bebe pinga, uma atrás da outra. Se beber demais, apaga.",
           i_asleep_t: "Apagou!",
@@ -1732,7 +1747,7 @@
           perDay: "{$n}/dia",
           autoCashier: "Caixa",
           autoServer: "Garçom",
-          autoWasher: "Lavador",
+          autoWasher: "Lavador de Pratos",
           autoRotisserie: "TV de cachorro",
           autoTv: "TV",
           shopRotisserie: "TV de cachorro (frango assado)",
@@ -1744,7 +1759,7 @@
           sumFood: 'Comida',
           sumBread: 'Pães',
           sumFrango: 'Frango',
-          sumTips: 'Gorjetas',
+          sumTips: 'Troco',
           sumBonus: 'Bônus',
           sumOther: 'Outros',
           sumSalaries: 'Salários',
@@ -1762,6 +1777,19 @@
           phaseDoneT: "Fase 1 completa!",
           phaseDoneB: "Você fez {$goal} em {days} dias. O boteco está de pé.",
           keepPlaying: "Continuar jogando",
+          cashNow: "Caixa: {$n}",
+          nextBtn: "Próximo",
+          upgradesTitle: "Melhorias",
+          shopFax: "Faxineira",
+          shopFaxD: "Limpa tudo antes do próximo turno. Baratas -90% no 1º dia, -70% no 2º, e assim por diante. Pode chamar de novo quando quiser.",
+          faxNow: "Próximo turno: baratas -{n}%",
+          faxBooked: "MARCADA",
+          faxOpen: "FAXINEIRA: BARATAS -{n}%",
+          troco: "FICA COM O TROCO! +{$n}",
+          breadOrder1: "1 PÃO",
+          wantsBread1: "QUER 1 PÃO",
+          freguesia: "FREGUESIA +{n}%",
+          chickenPeak: "FRANGO +{$n} PICO!",
           newGameBtn: "Novo jogo",
           fiadoAsk: "FIADO (!)",
           creditsBtn: "Créditos",
@@ -1970,7 +1998,7 @@
           i_cop_t: "Polícia",
           i_cop_b: "警官は2倍払い、しばらくツケ客を遠ざけます。ただし我慢は短め。",
           i_boss_t: "O patrão",
-          i_boss_b: "Dr. Carlosは細かい：配合をレシピに近づけること。チップを多めにくれます。",
+          i_boss_b: "Dr. Carlosは細かい：配合をレシピに近づけること。お釣りはいらないと言ってくれます。",
           i_drunk_t: "Cachaceiro",
           i_drunk_b: "PINGAばかり何杯も飲みます。飲みすぎると寝てしまいます。",
           i_asleep_t: "寝ちゃった！",
@@ -2092,7 +2120,7 @@
           sumFood: '料理',
           sumBread: 'Pães',
           sumFrango: 'Frango',
-          sumTips: 'チップ',
+          sumTips: 'お釣り（troco）',
           sumBonus: 'ボーナス',
           sumOther: 'その他',
           sumSalaries: '給料',
@@ -2110,6 +2138,19 @@
           phaseDoneT: "フェーズ1クリア！",
           phaseDoneB: "{days}日で {$goal} を稼いだ。店は軌道に乗った。",
           keepPlaying: "プレイを続ける",
+          cashNow: "所持金：{$n}",
+          nextBtn: "次へ",
+          upgradesTitle: "アップグレード",
+          shopFax: "Faxineira",
+          shopFaxD: "次のシフト前に店を掃除。ゴキブリが1日目-90%、2日目-70%…と減っていきます。いつでも再び呼べます。",
+          faxNow: "次のシフト：ゴキブリ -{n}%",
+          faxBooked: "予約済",
+          faxOpen: "FAXINEIRA：ゴキブリ -{n}%",
+          troco: "FICA COM O TROCO! +{$n}",
+          breadOrder1: "1 PÃO",
+          wantsBread1: "PÃOが1個欲しい",
+          freguesia: "FREGUESIA +{n}%",
+          chickenPeak: "FRANGO +{$n} PICO!",
           newGameBtn: "ニューゲーム",
           fiadoAsk: "FIADO (!)",
           creditsBtn: "クレジット",
@@ -2318,7 +2359,7 @@
           i_cop_t: "Polícia",
           i_cop_b: "警察付双倍，还能暂时吓走赊账的人，但他耐心较少。",
           i_boss_t: "O patrão",
-          i_boss_b: "Dr. Carlos 很挑剔：配比要接近配方。他会多给小费。",
+          i_boss_b: "Dr. Carlos 很挑剔：配比要接近配方。他会说不用找零。",
           i_drunk_t: "Cachaceiro",
           i_drunk_b: "他只喝 PINGA，一杯接一杯。喝太多会醉倒。",
           i_asleep_t: "醉倒了！",
@@ -2440,7 +2481,7 @@
           sumFood: '食物',
           sumBread: 'Pães',
           sumFrango: 'Frango',
-          sumTips: '小费',
+          sumTips: '找零（troco）',
           sumBonus: '奖励',
           sumOther: '其他',
           sumSalaries: '工资',
@@ -2458,6 +2499,19 @@
           phaseDoneT: "第一阶段完成！",
           phaseDoneB: "你用 {days} 天赚到了 {$goal}。小店站稳了脚跟。",
           keepPlaying: "继续玩",
+          cashNow: "现金：{$n}",
+          nextBtn: "下一步",
+          upgradesTitle: "升级",
+          shopFax: "Faxineira",
+          shopFaxD: "下个班次前把店打扫干净。蟑螂第1天 -90%，第2天 -70%，依此类推。随时可以再请她。",
+          faxNow: "下个班次：蟑螂 -{n}%",
+          faxBooked: "已预约",
+          faxOpen: "FAXINEIRA：蟑螂 -{n}%",
+          troco: "FICA COM O TROCO! +{$n}",
+          breadOrder1: "1 PÃO",
+          wantsBread1: "要 1 个 PÃO",
+          freguesia: "FREGUESIA +{n}%",
+          chickenPeak: "FRANGO +{$n} PICO!",
           newGameBtn: "新游戏",
           fiadoAsk: "FIADO (!)",
           creditsBtn: "制作人员",
@@ -2486,6 +2540,7 @@
       function tr(key, vars = null) {
         const dict = I18N[state.lang] || I18N.en;
         let s = dict[key] ?? I18N.en[key] ?? key;
+        if (vars && vars.n === 1) { const one = dict[key + '1'] ?? I18N.en[key + '1']; if (one) s = one; } // v6.4: 1 pão, 2 pães
         if (vars) {
           for (const [k, v] of Object.entries(vars)) s = s.replace(`{$${k}}`, money(v)).replace(`{${k}}`, v);
         }
@@ -2733,7 +2788,7 @@
         cachLoud: "Barulheira",
         pensScoldsZe: "Vai trabalhar!",
         pensCalms: "Calma, meu filho",
-        pensCalmsTip: "Gorjeta do vô",
+        pensCalmsTip: "Troco do vô",
         pensCalmsPm: "Papo de quartel",
         pensCalmsPmF: "Papo de comadre",
         pensChatter: "Tagarela",
@@ -2753,7 +2808,8 @@
         marajaBonita: "Cantada de marajá",
         marajaPatri: "Paga pra todo mundo",
         marajaFZe: "Xô!",
-        pmOnDuty: "Em serviço"
+        pmOnDuty: "Em serviço",
+        rodadaPush: "Cachaça power"
       };
       const SOCIAL_COLORS = { flee: '#c0392b', pinga: '#d4a017', tip: '#2e8b57', payAll: '#2e8b57', patience: '#c0392b', calm: '#2e8b57', speed: '#2f6f9f', priority: '#8e44ad', noPinga: '#2f6f9f' };
 
@@ -2961,6 +3017,60 @@
             }
           }
         }
+        updateRodada();
+        updateSignatures(0.25);
+      }
+
+      // v6.4 (Gabe): two cachaceiros in a rodada drink twice as fast and push pinga on the rest of the counter.
+      const RODADA_PUSH = { sig: true, id: 'rodadaPush', effect: 'pinga', range: 0, delay: 1.5, bark: 'Bora, todo mundo!' };
+      const RODADA_PUSH_TGT = 'regular|deadbeat|bonita|maraja|patricinha|clt';
+      const RODADA_PUSH_CHANCE = 0.6;
+      function updateRodada() {
+        const rod = [];
+        state.seats.forEach((s, i) => { if (s && s.rodada && s.char.arch === 'cachaceiro' && socialActive(s)) rod.push(i); });
+        if (rod.length < 2) return;
+        for (const i of rod) state.seats[i].socialSpeed *= 2;
+        for (let j = 0; j < state.numSeats; j++) {
+          const b = state.seats[j];
+          if (!socialActive(b) || b.leaving || rod.includes(j) || !tagMatch(b.char, RODADA_PUSH_TGT)) continue;
+          const key = `${b.uid}>rodadaPush`;
+          if (state.socialRolled.has(key)) continue;
+          state.socialRolled.add(key);
+          if (Math.random() >= RODADA_PUSH_CHANCE) continue;
+          const src = rod.reduce((a, c) => (Math.abs(c - j) < Math.abs(a - j) ? c : a), rod[0]);
+          state.socialQueue.push({ rule: RODADA_PUSH, src: state.seats[src].uid, tgt: b.uid, wait: RODADA_PUSH.delay + Math.random() });
+        }
+      }
+      // v6.4 (Gabe: "special moves are not showing"): solo signature moves so every class shows its signature face.
+      // CLT checks the watch when running late; a Doutor flashes the carteirada while a CLT beside him waits (morning);
+      // Bonita charms; Patricinha gets jealous while Bonita is there.
+      function updateSignatures(dt) {
+        const bonitaIn = state.seats.some((x) => x && x.char.arch === 'bonita' && socialActive(x));
+        for (let i = 0; i < state.numSeats; i++) {
+          const s = state.seats[i];
+          if (!socialActive(s) || s.leaving) continue;
+          let want = false, bark = null, cause = -1;
+          const arch = s.char.arch;
+          if (arch === 'clt' && !s.drinkDone && s.patience / s.maxPatience < 0.6) { want = true; bark = 'Tô atrasado!'; }
+          else if (arch === 'boss' && !s.drinkDone && getShift() === 'morning') {
+            for (const j of [i - 1, i + 1]) {
+              const c = state.seats[j];
+              if (c && c.char.arch === 'clt' && socialActive(c) && !c.drinkDone) {
+                want = true; bark = 'Sabe com quem está falando?'; cause = j;
+                state.nearLinks.push({ a: i, b: j, kind: 'priority', t: 1, rule: 'carteirada' });
+                break;
+              }
+            }
+          }
+          else if (arch === 'bonita') want = true;
+          else if (arch === 'patricinha' && bonitaIn) { want = true; bark = 'Hmpf!'; }
+          if (!want) continue;
+          s.sigCool = (s.sigCool ?? (1.5 + Math.random() * 2)) - dt;
+          if (s.sigCool > 0 || s.cue) continue;
+          socialCue(i, cause >= 0 ? cause : -1, 'sig', bark, true);
+          if (s.cue) s.cue.t = 1.8;
+          s.sigCool = 6 + Math.random() * 4;
+        }
       }
 
       // Carteirada: serving the tgt (CLT) while a neighbouring src (Doutor) still waits costs the Doutor patience.
@@ -2982,6 +3092,7 @@
 
       function drawSocialLinks() {
         const labelCount = {}; // several interactions on one pair: stack their names
+        const placed = []; // v6.4: names of different pairs never sit on top of each other
         for (const l of state.socialLinks.concat(state.nearLinks || [])) {
           if (!state.seats[l.a] && !state.seats[l.b] && l.kind !== 'flee') continue;
           const ax = layout.seatXs[l.a], bx = layout.seatXs[l.b];
@@ -2994,16 +3105,20 @@
           ctx.setLineDash([]);
           ctx.fillStyle = ctx.strokeStyle; ctx.beginPath(); ctx.arc(bx, y - 22, 4, 0, Math.PI * 2); ctx.fill();
           const name = l.rule && PAIR_NAMES[l.rule];
-          if (name) {
+          const pk = Math.min(l.a, l.b) + '-' + Math.max(l.a, l.b);
+          if (name && !placed.some((r) => r.key === pk + name)) { // a two-way rule (rodada) shows its name once
             // Name of the interaction above the top of the arc, for as long as the arc is up.
             const col = ctx.strokeStyle;
-            const pk = Math.min(l.a, l.b) + '-' + Math.max(l.a, l.b);
             const nth = labelCount[pk] = (labelCount[pk] || 0) + 1;
             // Above the arc's top and above the order bubbles, stacked when a pair has more than one.
             const mx = (ax + bx) / 2;
-            const my = Math.min(y - 22 - lift / 2 - 11, y - (layout.bubbleDY || 42) - 24) - (nth - 1) * 17;
+            let my = Math.min(y - 22 - lift / 2 - 11, y - (layout.bubbleDY || 42) - 24) - (nth - 1) * 17;
             ctx.font = '900 8.5px Inter, sans-serif';
             const w = ctx.measureText(name).width + 12;
+            let ly = my;
+            while (placed.some((r) => Math.abs(r.x - mx) < (r.w + w) / 2 + 2 && Math.abs(r.y - ly) < 16)) ly -= 17;
+            placed.push({ x: mx, y: ly, w, key: pk + name });
+            my = ly;
             ctx.fillStyle = '#fffdf6'; ctx.strokeStyle = col; ctx.lineWidth = 1.6;
             roundRect(ctx, mx - w / 2, my - 8, w, 15, 6); ctx.fill(); ctx.stroke();
             ctx.fillStyle = col; ctx.textAlign = 'center';
@@ -3132,7 +3247,7 @@
       // their order; drag a bag out and slide it like a cup. Tap the basket to pay for a fornada that refills it.
       // v2 (Gabe, 2026-12-19): each order wants a random count of pães in a paper bag. Bags come from the SACOS stack;
       // pães go into a bag one drag at a time from the basket. Stock is counted in pães.
-      const BREAD_MAX = 30;
+      const BREAD_MAX = 60; // v6.4 (Gabe): bread sells ~3x more (was 30)
       const BREAD_PAY_EACH = 1;
       const BREAD_CHANCE = 0.6;
       const BAG_MAX = 6;
@@ -3147,7 +3262,7 @@
       // v5.9 (Gabe): bread sells while it's hot, and a fornada should almost sell out before it cools (sometimes all of it).
       // Hot = 2.5 h on the day clock after a fornada (the store opens with a fresh one). While hot, each arrival asks for
       // enough pães to empty the basket over the arrivals still expected while it's hot; cold bread barely sells.
-      const BREAD_HOT_MIN = 150;
+      const BREAD_HOT_MIN = 210; // v6.4: hot longer (was 150)
       function breadHot() { return state.bread > 0 && clockMin() - state.breadBakedMin < BREAD_HOT_MIN; }
       function avgArrivalSec() {
         const base = tune.mode === 'hardcore' ? 6.55 : (state.day === 1 ? 10.75 : 8.75);
@@ -3157,7 +3272,7 @@
         const per = dayPeriod();
         const wk = isWeekend() ? 0.7 : 1;
         if (!breadHot()) {
-          return { chance: (per.rush ? 0.3 : 0.15) * wk, count: () => 1 + Math.floor(Math.random() * 2) };
+          return { chance: (per.rush ? 0.6 : 0.3) * wk, count: () => 1 + Math.floor(Math.random() * 3) };
         }
         const minLeft = BREAD_HOT_MIN - (clockMin() - state.breadBakedMin);
         const secLeft = minLeft / 60 * SEC_PER_GAME_HOUR;
@@ -3165,7 +3280,7 @@
         const owed = state.seats.reduce((sum, s) => sum + (s && s.bread && !s.breadDone ? s.breadCount : 0), 0);
         const want = Math.max(0, state.bread - owed) * (0.85 + Math.random() * 0.3);
         const perClient = want / expected;
-        const chance = Math.min(0.95, Math.max(0.3, perClient / 2.5)) * wk;
+        const chance = Math.min(0.95, Math.max(0.75, perClient / 2.5)) * (isWeekend() ? 0.85 : 1); // v6.4: most clients buy on a fresh fornada
         return { chance, count: () => Math.max(1, Math.min(6, Math.round(perClient / Math.max(0.3, chance) * (0.7 + Math.random() * 0.6)))) };
       }
       // Automated systems are on/off toggles on the setup card; staff cost a salary each day they work (TV and rotisserie are free).
@@ -3230,13 +3345,48 @@
         }
         return true;
       }
+      // ---------- v6.4 (Gabe): Faxineira, freguesia ----------
+      // Faxineira: paid once each time; cleans before the next shift. Roaches -90% that day, -70% the next, and so on.
+      const FAX_COST = 250; // R$ 25,00, modestly expensive (first guess)
+      function faxCut() {
+        if (!state.faxDay || state.day < state.faxDay) return 0;
+        return Math.max(0, 0.9 - 0.2 * (state.day - state.faxDay));
+      }
+      // Freguesia: the store's regulars grow, so pay steps up each day (+50% per day after day 1, up to +300%).
+      function freguesiaBonus() { return Math.min(3, 0.5 * Math.max(0, state.day - 1)); }
+      // Rotisserie (v6.4, Gabe): sells all the time; peak hours (lunch, evening rush) x2, weekends x3, Friday x1.5.
+      const CHICKEN_RATE = CHICKEN_PRICE / 60; // money per second at base
+      const CHICKEN_PAY_EVERY = 8;
+      function rotisserieMult() {
+        const k = dayPeriod().key;
+        const peakHour = k === 'lunch' || k === 'eveningRush';
+        return (isWeekend() ? 3 : isPayday() ? 1.5 : 1) * (peakHour ? 2 : 1);
+      }
+      function squashRoachesUnder(x, y, r) {
+        let hit = false;
+        for (let k = state.pests.length - 1; k >= 0; k--) {
+          const pe = state.pests[k];
+          if (Math.hypot(pe.x - x, pe.y - y) <= r) {
+            spawnStain(pe.x, pe.y, 'rgba(65, 48, 30, 0.72)', 13);
+            state.pests.splice(k, 1);
+            state.score += 2; ledgerAdd('other', 2);
+            popCashBadge();
+            sound.playSquish();
+            sound.playCoin(false);
+            addFloatingText(pe.x, pe.y - 16, tr('smack'), COLORS.ok);
+            hit = true;
+          }
+        }
+        state.pest = state.pests[0] || null;
+        return hit;
+      }
       // ---------- v6.0 bonuses and the day's ledger ----------
       const STREAK_STEP = 5;
       function streakBonus() { return Math.min(0.5, Math.floor((state.streak || 0) / STREAK_STEP) * 0.1); }
       function isPayday() { return dayOfWeek() === 4; } // Friday: dia do pagamento
       function payMultiplier() {
         // Bonuses add up (not multiply): rush +50%, payday +100%, streak up to +50%.
-        return 1 + (dayPeriod().rush ? 0.5 : 0) + (isPayday() ? 1 : 0) + streakBonus();
+        return 1 + (dayPeriod().rush ? 0.5 : 0) + (isPayday() ? 1 : 0) + streakBonus() + freguesiaBonus();
       }
       // v6.1 (Gabe): a broken plate costs money (replacement, 1994 prato ~R$ 1,50). The plate is still gone for the day.
       const PLATE_BREAK_COST = 15;
@@ -3966,7 +4116,7 @@
       }
 
       // v5.11 (Gabe): walkouts only end the day from day 4, with a limit of 5.
-      function walkoutsOn() { return state.day >= 4 && !state.walk; }
+      function walkoutsOn() { return false; } // v6.4 (Gabe): no walkout/bolt limit for now (was day 4+, limit 5)
       function getMaxWalkouts() {
         return walkoutsOn() ? 5 : Infinity;
       }
@@ -4078,7 +4228,7 @@
         }
         if (state.unlockedVitrine) list.push({ key: 'vitrine', label: 'stVitrine', r: 46 });
         if (state.hasRotisserie) list.push({ key: 'rotisserie', label: 'stRotisserie', r: 34 });
-        if (state.hasTv) list.push({ key: 'tv', label: 'stTv', r: 30 });
+        list.push({ key: 'tv', label: 'stTv', r: 30 }); // v6.4 (Gabe): Grandpa's broken TV can be moved too
         for (let k = 0; k < Math.min(state.poisons || 0, MAX_POISONS); k++) list.push({ key: 'poison' + k, label: 'bait', r: 24 });
         return list;
       }
@@ -4637,13 +4787,13 @@
         box.innerHTML = '';
         if (state.phase !== 'won') return;
 
-        const addItem = (title, desc, cost, bought, onBuy) => {
+        const addItem = (title, desc, cost, bought, onBuy, boughtLabel) => {
           const row = document.createElement('div');
           row.className = 'shop-row';
           row.innerHTML = `<div class="shop-info"><span class="shop-title">${title}</span><span class="shop-desc">${desc}</span></div>`;
           const btn = document.createElement('button');
           btn.className = 'shop-buy';
-          btn.textContent = bought ? tr('owned') : money(cost);
+          btn.textContent = bought ? (boughtLabel || tr('owned')) : money(cost);
           btn.disabled = bought || state.score < cost;
           btn.addEventListener('click', () => {
             if (bought || state.score < cost) return;
@@ -4660,8 +4810,9 @@
 
         addItem(tr('shopChapa'), tr('shopChapaD'), UNLOCK_CHAPA_COST, state.unlockedChapa, () => { state.unlockedChapa = true; });
         addItem(tr('shopVitrine'), tr('shopVitrineD'), UNLOCK_VITRINE_COST, state.unlockedVitrine, () => { state.unlockedVitrine = true; });
-        const slotCost = state.pourSlots < 4 ? UPGRADE_COSTS[state.pourSlots] : 0;
-        addItem(tr('shopSlot', { n: state.pourSlots }), tr('shopSlotD'), slotCost, state.pourSlots >= 4, () => { state.pourSlots = state.pourSlots === 1 ? 2 : 4; });
+        // v6.4 (Gabe): slingshot upgrade removed for now; the Faxineira takes its place (pay each time you want her).
+        const faxBooked = state.faxDay === state.day + 1;
+        addItem(tr('shopFax'), tr('shopFaxD') + (faxBooked ? ' · ' + tr('faxNow', { n: 90 }) : ''), FAX_COST, faxBooked, () => { state.faxDay = state.day + 1; }, tr('faxBooked'));
         // v6.0 (Gabe): seat allowance removed from the shop; the class radius system is more interesting.
         const lq = state.liquidLvl || 0;
         addItem(tr('shopLiquid', { n: lq }), tr('shopLiquidD'), lq < 2 ? LIQUID_COSTS[lq] : 0, lq >= 2, () => { state.liquidLvl = lq + 1; });
@@ -4711,6 +4862,12 @@
         }
         const msgEl = document.getElementById('overlay-msg');
         renderDaySummary(won);
+        // v6.4 (Gabe): a won day shows the earnings/costs breakdown first; Next opens the upgrades.
+        document.getElementById('shop-items').classList.toggle('hidden', won);
+        document.getElementById('btn-overlay-restart').classList.toggle('hidden', won);
+        const nextBtn = document.getElementById('btn-overlay-next');
+        nextBtn.textContent = tr('nextBtn');
+        nextBtn.classList.toggle('hidden', !won);
         document.getElementById('btn-overlay-restart').textContent = goalHit ? tr('keepPlaying') : (won ? `Start Day ${state.day + 1}` : `Retry Day ${state.day}`);
         document.getElementById('overlay').classList.remove('hidden');
 
@@ -4750,6 +4907,7 @@
           state.fiadoOpen = false;
           state.fiadoWitnesses = [];
           state.liquidLvl = 0;
+          state.faxDay = 0;
           state.phase1Done = false;
           state.pourSlots = 1;
           state.score = 0;
@@ -4886,7 +5044,9 @@
           state.score -= dayCost; ledgerAdd('salaries', dayCost);
           addFloatingText(W * 0.5, H * 0.2, tr('dailyCosts', { n: dayCost }), COLORS.danger);
         }
-        state.chickenTimer = chickenEvery() * 0.4;
+        state.chickenTimer = 3; state.chickenAcc = 0;
+        if (faxCut() > 0) addFloatingText(W * 0.5, H * 0.27, tr('faxOpen', { n: Math.round(faxCut() * 100) }), COLORS.ok);
+        if (freguesiaBonus() > 0) addFloatingText(W * 0.5, H * 0.34, tr('freguesia', { n: Math.round(freguesiaBonus() * 100) }), COLORS.gold);
         state.dog = null;
         if (autoOn('rotisserie')) scheduleDog(getShiftDuration() * 0.12, getShiftDuration() * 0.5, DOG_CHANCE); else state.dogAt = -1;
         state.phase = 'playing';
@@ -4988,6 +5148,8 @@
           });
           sound.playClink();
           addFloatingText(layout.seatXs[s], layout.coasterY - 26, tr('leftCash', { amount: earn }), COLORS.ok);
+          // v6.4 (Gabe): nobody tips in Brazil; they tell you to keep the change.
+          if (tips > 0) addFloatingText(layout.seatXs[s], layout.coasterY - 48, tr('troco', { n: Math.round(tips * mult) }), COLORS.gold);
         }
         state.served += 1;
 
@@ -5358,6 +5520,7 @@
             }
             g.x = pos.x; g.y = pos.y;
             g.vx = 0; g.vy = 0;
+            squashRoachesUnder(g.x, g.y, g.radius + 10); // v6.4 (Gabe): putting an order down smashes a roach under it
             if (!g.dirty) {
               for (let s = 0; s < state.numSeats; s++) {
                 if (Math.hypot(pos.x - layout.seatXs[s], pos.y - layout.coasterY) <= getCoasterRadius() + 10) {
@@ -6082,6 +6245,15 @@
         if (state.walk && !walkStepIs('pour', 'drop')) { walkBlocked(null); return; }
         state.heldBottle = null; state.pouringLiquid = null; state.spacePouring = false; updateBottleUI();
       });
+      document.getElementById('btn-overlay-next').addEventListener('click', () => {
+        if (state.tallyInterval) { clearInterval(state.tallyInterval); state.tallyInterval = null; renderShop(); }
+        document.getElementById('overlay-title').textContent = tr('upgradesTitle');
+        document.getElementById('overlay-msg').textContent = tr('cashNow', { n: state.score });
+        document.getElementById('day-summary').classList.add('hidden');
+        document.getElementById('btn-overlay-next').classList.add('hidden');
+        document.getElementById('shop-items').classList.remove('hidden');
+        document.getElementById('btn-overlay-restart').classList.remove('hidden');
+      });
       document.getElementById('btn-overlay-restart').addEventListener('click', () => resetGame(state.phase === 'won', state.phase === 'lost'));
       document.getElementById('btn-overlay-newgame').addEventListener('click', () => resetGame(false));
       document.getElementById('btn-dev-new-game').addEventListener('click', () => {
@@ -6163,7 +6335,6 @@
       function advanceDayAndUnlockAll() {
         state.unlockedChapa = true;
         state.unlockedVitrine = true;
-        state.pourSlots = 4;
         state.seatAllowanceLevel = 3;
         state.poisons = MAX_POISONS;
         state.liquidLvl = 2;
@@ -6181,7 +6352,6 @@
       function unlockAllUpgrades() {
         state.unlockedChapa = true;
         state.unlockedVitrine = true;
-        state.pourSlots = 4;
         state.seatAllowanceLevel = 3;
         state.poisons = MAX_POISONS;
         state.liquidLvl = 2;
@@ -6279,14 +6449,20 @@
           state.washerTimer = 0;
         }
         if (autoOn('rotisserie') && !state.walk) {
+          const rm = rotisserieMult();
+          state.chickenAcc = (state.chickenAcc || 0) + dt * CHICKEN_RATE * rm;
           state.chickenTimer -= dt;
           if (state.chickenTimer <= 0) {
-            state.chickenTimer = chickenEvery() * (0.75 + Math.random() * 0.5);
-            state.score += CHICKEN_PRICE; ledgerAdd('frango', CHICKEN_PRICE);
-            popCashBadge();
-            sound.playCoin(false);
-            addParticles(layout.rotisserieX, layout.rotisserieY, COLORS.gold, 8, 80);
-            addFloatingText(layout.rotisserieX, layout.rotisserieY - 44, tr('chickenSold', { n: CHICKEN_PRICE }), COLORS.ok);
+            state.chickenTimer = CHICKEN_PAY_EVERY;
+            const amt = Math.floor(state.chickenAcc);
+            if (amt > 0) {
+              state.chickenAcc -= amt;
+              state.score += amt; ledgerAdd('frango', amt);
+              popCashBadge();
+              sound.playCoin(false);
+              addParticles(layout.rotisserieX, layout.rotisserieY, COLORS.gold, rm > 1 ? 12 : 6, 80);
+              addFloatingText(layout.rotisserieX, layout.rotisserieY - 44, tr(rm > 1 ? 'chickenPeak' : 'chickenSold', { n: amt }), rm > 1 ? COLORS.gold : COLORS.ok);
+            }
           }
         }
         if (!state.walk) {
@@ -6555,7 +6731,7 @@
         if (tune.pestsEnabled && !state.walk && state.pests.length < getMaxPests()) {
           state.pestTimer -= dt;
           if (state.pestTimer <= 0) {
-            state.pests.push({
+            if (Math.random() >= faxCut()) state.pests.push({
               x: layout.cx + 80 + Math.random() * (layout.counterW - 160),
               y: layout.cy + 50 + Math.random() * (layout.counterH - 100),
               vx: (Math.random() > 0.5 ? 1 : -1) * 52,
@@ -6658,21 +6834,7 @@
 
             g.x += g.vx * dt;
             // A sliding order runs over a roach: squashed, paid like a slap (Gabe, 2026-12-19).
-            if (spd > 60) {
-              for (let k = state.pests.length - 1; k >= 0; k--) {
-                const pe = state.pests[k];
-                if (Math.hypot(pe.x - g.x, pe.y - g.y) <= g.radius + 10) {
-                  spawnStain(pe.x, pe.y, 'rgba(65, 48, 30, 0.72)', 13);
-                  state.pests.splice(k, 1);
-                  state.score += 2; ledgerAdd('other', 2);
-                  popCashBadge();
-                  sound.playSquish();
-                  sound.playCoin(false);
-                  addFloatingText(pe.x, pe.y - 16, tr('smack'), COLORS.ok);
-                }
-              }
-              state.pest = state.pests[0] || null;
-            }
+            if (spd > 60) squashRoachesUnder(g.x, g.y, g.radius + 10);
             g.y += g.vy * dt;
             const nSpd = Math.hypot(g.vx, g.vy);
             let friction = tune.friction;
@@ -7029,34 +7191,43 @@
             if (seat.asleep) {
               ctx.font = '900 10px Inter, sans-serif'; ctx.fillStyle = COLORS.danger; ctx.textAlign = 'center';
               ctx.fillText(tr('slapPrompt'), sx, fy - 30);
-            } else {
-              const isFiadoAsk = !!seat.fiado && !seat.noFiado;
-              const by = fy - (layout.bubbleDY || 42);
-              const txt = `${seat.drinkDone ? '✓' : seat.recipe.name}${seat.food ? ` + ${seat.foodDone ? '✓' : seat.food}` : ''}${seat.bread ? ` + ${seat.breadDone ? '✓' : tr('breadOrder', { n: seat.breadCount })}` : ''}`;
-              ctx.font = '800 8.5px Inter, sans-serif';
-              const bw = Math.max(116, ctx.measureText(txt).width + 18);
-              ctx.fillStyle = isFiadoAsk ? '#fff0ee' : '#fff'; ctx.strokeStyle = isFiadoAsk ? COLORS.danger : COLORS.ink; ctx.lineWidth = 2;
-              roundRect(ctx, sx - bw / 2, by - 14, bw, 22, 9); ctx.fill(); ctx.stroke();
-              ctx.fillStyle = isFiadoAsk ? COLORS.danger : COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
-              ctx.fillText(txt, sx, by + 1);
-              let tagY = by - 24;
-              if (isFiadoAsk) {
-                // A gamble: red order plus a FIADO (!) tag (Gabe, 2026-12-19).
-                ctx.font = '900 8.5px Inter, sans-serif';
-                const fw = ctx.measureText(tr('fiadoAsk')).width + 14;
-                ctx.fillStyle = COLORS.danger; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
-                roundRect(ctx, sx - fw / 2, by - 36, fw, 17, 6); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = '#fff';
-                ctx.fillText(tr('fiadoAsk'), sx, by - 24);
-                tagY -= 20;
-              }
-              if (seat.disgusted) {
-                ctx.fillStyle = '#ffe5e5'; ctx.strokeStyle = COLORS.danger; ctx.lineWidth = 1.6;
-                roundRect(ctx, sx - 24, tagY - 12, 48, 17, 6); ctx.fill(); ctx.stroke();
-                ctx.fillStyle = COLORS.danger; ctx.font = '900 8.5px Inter, sans-serif';
-                ctx.fillText(tr('eww'), sx, tagY);
-              }
             }
+          }
+        }
+      }
+
+      // v6.4 (Gabe): order bubbles sit on a layer above the pairing arcs so the arcs never cover them.
+      function drawOrderBubbles() {
+        for (let i = 0; i < state.numSeats; i++) {
+          const seat = state.seats[i];
+          if (!seat || seat.asleep) continue;
+          const sx = layout.seatXs[i];
+          const fy = layout.cy - 40;
+          const isFiadoAsk = !!seat.fiado && !seat.noFiado;
+          const by = fy - (layout.bubbleDY || 42);
+          const txt = `${seat.drinkDone ? '✓' : seat.recipe.name}${seat.food ? ` + ${seat.foodDone ? '✓' : seat.food}` : ''}${seat.bread ? ` + ${seat.breadDone ? '✓' : tr('breadOrder', { n: seat.breadCount })}` : ''}`;
+          ctx.font = '800 8.5px Inter, sans-serif';
+          const bw = Math.max(116, ctx.measureText(txt).width + 18);
+          ctx.fillStyle = isFiadoAsk ? '#fff0ee' : '#fff'; ctx.strokeStyle = isFiadoAsk ? COLORS.danger : COLORS.ink; ctx.lineWidth = 2;
+          roundRect(ctx, sx - bw / 2, by - 14, bw, 22, 9); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = isFiadoAsk ? COLORS.danger : COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(txt, sx, by + 1);
+          let tagY = by - 24;
+          if (isFiadoAsk) {
+            // A gamble: red order plus a FIADO (!) tag (Gabe, 2026-12-19).
+            ctx.font = '900 8.5px Inter, sans-serif';
+            const fw = ctx.measureText(tr('fiadoAsk')).width + 14;
+            ctx.fillStyle = COLORS.danger; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
+            roundRect(ctx, sx - fw / 2, by - 36, fw, 17, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#fff';
+            ctx.fillText(tr('fiadoAsk'), sx, by - 24);
+            tagY -= 20;
+          }
+          if (seat.disgusted) {
+            ctx.fillStyle = '#ffe5e5'; ctx.strokeStyle = COLORS.danger; ctx.lineWidth = 1.6;
+            roundRect(ctx, sx - 24, tagY - 12, 48, 17, 6); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = COLORS.danger; ctx.font = '900 8.5px Inter, sans-serif';
+            ctx.fillText(tr('eww'), sx, tagY);
           }
         }
       }
@@ -7626,6 +7797,7 @@
         drawDog();
         drawSeatsAndCoasters();
         drawSocialLinks();
+        drawOrderBubbles();
         drawQueue();
         drawStacks();
         drawBasket();
