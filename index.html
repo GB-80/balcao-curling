@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.4-tweaks</title>
+  <title>Balcão Curling v6.5-bread-bag</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -1304,9 +1304,9 @@
           tipsOn: 'Tips: ON',
           tipsOff: 'Tips: OFF',
           i_bread_t: 'Pão francês',
-          i_bread_b: '"3 PÃES" means a paper bag with 3 pães. Drag an empty bag from SACOS onto the counter, drag pães from the basket into it one at a time until the count matches, then slide it.',
+          i_bread_b: '"3 PÃES" means a paper bag with 3 pães. Drag an empty bag from SACOS onto the counter, drag pães from the basket into it one at a time until the count matches, then slide it. Tap a bag to take one pão back out.',
           i_fornada_t: 'Basket running low',
-          i_fornada_b: 'Tap the PÃES basket to pay for a fornada. It refills in a few seconds. With no bread at all, customers grumble and give up on it.',
+          i_fornada_b: 'Tap the FORNADA button under the PÃES basket to pay for a fornada. It refills in a few seconds. With no bread at all, customers grumble and give up on it.',
           i_complain_t: 'Complaint',
           i_complain_b: 'When patience runs out, a customer complains first and waits a bit longer. Each red ! is one complaint. Out of complaints, they walk out.',
           i_garcom_t: 'The garçom',
@@ -1665,9 +1665,9 @@
           tipsOn: 'Dicas: SIM',
           tipsOff: 'Dicas: NÃO',
           i_bread_t: 'Pão francês',
-          i_bread_b: '"3 PÃES" é um saco com 3 pães. Arraste um saco vazio de SACOS para o balcão, arraste os pães da cesta para dentro um por um até bater a conta, e deslize.',
+          i_bread_b: '"3 PÃES" é um saco com 3 pães. Arraste um saco vazio de SACOS para o balcão, arraste os pães da cesta para dentro um por um até bater a conta, e deslize. Toque no saco para tirar um pão.',
           i_fornada_t: 'A cesta está acabando',
-          i_fornada_b: 'Toque na cesta de PÃES para pagar uma fornada. Ela enche em alguns segundos. Sem pão nenhum, o cliente reclama e desiste.',
+          i_fornada_b: 'Toque no botão FORNADA embaixo da cesta de PÃES para pagar uma fornada. Ela enche em alguns segundos. Sem pão nenhum, o cliente reclama e desiste.',
           i_complain_t: 'Reclamação',
           i_complain_b: 'Quando a paciência acaba, o cliente reclama primeiro e espera mais um pouco. Cada ! vermelho é uma reclamação. Sem reclamações sobrando, ele vai embora.',
           i_garcom_t: 'O garçom',
@@ -2026,9 +2026,9 @@
           tipsOn: 'ヒント：ON',
           tipsOff: 'ヒント：OFF',
           i_bread_t: 'Pão francês',
-          i_bread_b: '「3 PÃES」はパン3個入りの紙袋。SACOSから空の袋をカウンターへ、かごからパンを1個ずつ袋へドラッグして数を合わせ、滑らせよう。',
+          i_bread_b: '「3 PÃES」はパン3個入りの紙袋。SACOSから空の袋をカウンターへ、かごからパンを1個ずつ袋へドラッグして数を合わせ、滑らせよう。袋をタップするとパンを1個戻せます。',
           i_fornada_t: 'パンが残りわずか',
-          i_fornada_b: 'PÃESのかごをタップしてfornadaを注文。数秒で補充されます。パンが全くないと、お客さんは文句を言ってあきらめます。',
+          i_fornada_b: 'PÃESのかごの下のFORNADAボタンをタップしてfornadaを注文。数秒で補充されます。パンが全くないと、お客さんは文句を言ってあきらめます。',
           i_complain_t: '文句',
           i_complain_b: '我慢が切れると、お客さんはまず文句を言って少しだけ待ちます。赤い！が文句1回分。文句が尽きると帰ります。',
           i_garcom_t: 'ガルソン',
@@ -2387,9 +2387,9 @@
           tipsOn: '提示：开',
           tipsOff: '提示：关',
           i_bread_t: 'Pão francês',
-          i_bread_b: '“3 PÃES”就是装 3 个面包的纸袋。从 SACOS 拖一个空纸袋到吧台，再从篮子里一个一个把面包拖进去，数对了就滑过去。',
+          i_bread_b: '“3 PÃES”就是装 3 个面包的纸袋。从 SACOS 拖一个空纸袋到吧台，再从篮子里一个一个把面包拖进去，数对了就滑过去。点一下纸袋可以拿出一个面包。',
           i_fornada_t: '面包快没了',
-          i_fornada_b: '点 PÃES 篮子付钱烤一炉 fornada，几秒后补满。一点面包都没有时，客人会抱怨并放弃。',
+          i_fornada_b: '点 PÃES 篮子下面的 FORNADA 按钮付钱烤一炉 fornada，几秒后补满。一点面包都没有时，客人会抱怨并放弃。',
           i_complain_t: '抱怨',
           i_complain_b: '耐心用完时，客人会先抱怨，再多等一会儿。每个红色！代表一次抱怨。抱怨次数用完就走人。',
           i_garcom_t: '服务员',
@@ -3255,7 +3255,7 @@
       const FORNADA_COST = 12;
       // ---------- Phase 1 (v5.0, Gabe 2026-12-19) ----------
       // Scope of phase 1: reach R$ 5000. Checked at the end of a won day.
-      const PHASE1_GOAL = 8000; // v6.0: R$ 800,00. Bot sim (70% served) reaches it on day 6; a real player around day 7-10 (Gabe: 7-10 days with ease)
+      const PHASE1_GOAL = 10000; // v6.5 (Gabe): R$ 1.000,00 (he hit R$ 800 on day 5 in v6.4, felt good) // was 8000 (v6.0: R$ 800,00. Bot sim (70% served) reaches it on day 6; a real player around day 7-10 (Gabe: 7-10 days with ease)
       // Days of the week: day 1 is a Monday. Bread sells on weekday mornings, roast chicken on weekends.
       function dayOfWeek() { return (state.day - 1) % 7; }
       function isWeekend() { return dayOfWeek() >= 5; }
@@ -5357,7 +5357,7 @@
 
         if (state.draggingFromBasket) {
           state.draggingFromBasket = false;
-          if (Math.hypot(pos.x - layout.basketX, pos.y - layout.basketY) <= 32) { requestFornada(); return; }
+          if (Math.hypot(pos.x - layout.basketX, pos.y - layout.basketY) <= 32) return; // tap on the basket does nothing now
           if (state.bread <= 0) { addFloatingText(layout.basketX, layout.basketY - 40, tr('noBread'), COLORS.danger); return; }
           if (feedDogAt(pos.x, pos.y)) { state.bread -= 1; return; }
           if (isInsideChapa(pos.x, pos.y)) {
@@ -5477,6 +5477,20 @@
           const mode = state.dragMode;
           state.draggingGlass = null;
           state.dragMode = null;
+          // v6.5 (Gabe): tap a bag (no drag) to take one pão back out into the basket.
+          const bt = state.bagTap; state.bagTap = null;
+          if (g.kind === 'bag' && bt && Math.hypot(pos.x - bt.x, pos.y - bt.y) < 8 && performance.now() - bt.t < 400) {
+            if (state.dragStart) { g.x = state.dragStart.x; g.y = state.dragStart.y; }
+            g.vx = 0; g.vy = 0;
+            if (g.count > 0) {
+              g.count -= 1;
+              state.bread = Math.min(BREAD_MAX, state.bread + 1);
+              g.rejectedBy = null;
+              sound.playWipe();
+              addFloatingText(g.x, g.y - 26, `${g.count}`, COLORS.gold);
+            }
+            return;
+          }
 
           if (mode === 'move' || mode === 'flick') {
             if (g.kind === 'plate' && g.foodType && !g.dirty && feedDogAt(pos.x, pos.y)) {
@@ -5787,6 +5801,7 @@
               return;
             }
             state.draggingGlass = g;
+            state.bagTap = g.kind === 'bag' ? { x: pos.x, y: pos.y, t: performance.now() } : null;
             state.dragMode = (e.button === 2 || g.dirty || !isInsidePourRect(g.x, g.y)) ? 'move'
               : (tune.launchMode === 'flick' ? 'flick' : 'slingshot');
             state.flickTrail = [];
@@ -5806,8 +5821,9 @@
           return;
         }
 
+        if (state.phase !== 'setup' && !state.layoutMode && inFornadaBtn(pos.x, pos.y, touchPad * 0.5)) { requestFornada(); return; }
         if (Math.hypot(pos.x - layout.basketX, pos.y - layout.basketY) <= 30 + touchPad) {
-          state.draggingFromBasket = true; // drag out = one pão into a bag; tap = order a fornada
+          state.draggingFromBasket = true; // drag out = one pão into a bag (the fornada is the button below)
           return;
         }
 
@@ -6995,7 +7011,7 @@
         ctx.fillStyle = '#6b5d4d';
         ctx.font = '800 8px Inter, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`${tr('pourSlide')} (${state.pourSlots}/4)`, layout.spawnX, pr.y + pr.h + 11);
+        ctx.fillText(tr('pourSlide'), layout.spawnX, pr.y + pr.h + 11);
 
         const t = performance.now() * 0.008;
         for (const p of state.puddles) {
@@ -7254,6 +7270,24 @@
         }
       }
 
+      // v6.5 (Gabe): the fornada is its own button below the basket, so grabbing a pão never orders one by accident.
+      function fornadaBtnRect() { return { x: layout.basketX - 34, y: layout.basketY + 39, w: 68, h: 17 }; }
+      function inFornadaBtn(x, y, pad = 0) {
+        const r = fornadaBtnRect();
+        return x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad;
+      }
+      function drawFornadaBtn() {
+        if (state.walk) return;
+        ctx.save();
+        ctx.textAlign = 'center';
+        const r = fornadaBtnRect(), busy = state.fornadaTimer > 0 || state.bread >= BREAD_MAX;
+        const low = !busy && state.bread <= 6;
+        ctx.fillStyle = busy ? '#e5dfd5' : (low ? COLORS.danger : COLORS.gold); ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.5;
+        roundRect(ctx, r.x, r.y, r.w, r.h, 7); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = busy ? '#8b7e6d' : '#fff'; ctx.font = '900 7.5px Inter, sans-serif';
+        ctx.fillText(tr('fornadaPrice', { n: FORNADA_COST }), r.x + r.w / 2, r.y + 11.5);
+        ctx.restore();
+      }
       // Bread basket on the counter: wicker oval with the bags left, a stock count, and the fornada state.
       function drawBasket() {
         const x = layout.basketX, y = layout.basketY;
@@ -7297,9 +7331,6 @@
           ctx.fillStyle = COLORS.gold; ctx.fillRect(x - 22, y - 32, 44 * p, 5);
           ctx.fillStyle = COLORS.ink; ctx.font = '800 7.5px Inter, sans-serif';
           ctx.fillText(tr('fornadaBaking'), x, y - 36);
-        } else if (state.bread < BREAD_MAX && state.bread <= 6) {
-          ctx.fillStyle = COLORS.danger; ctx.font = '900 7.5px Inter, sans-serif';
-          ctx.fillText(tr('fornadaPrice', { n: FORNADA_COST }), x, y - 28);
         }
         ctx.restore();
       }
@@ -7802,6 +7833,7 @@
         drawStacks();
         drawBasket();
         drawBelowCounterStations();
+        drawFornadaBtn(); // on top of the stations below the counter
         drawGlassesAndAim();
         drawMoneyDrops();
         drawSideViewCutaway();
@@ -8192,7 +8224,7 @@
         { id: 'cupsLow', when: () => getFreeCups() <= 2 && state.glassesLeft > 2, target: () => ring(layout.sinkX, layout.sinkY, 46) },
         { id: 'rush', when: () => state.rushStarted, target: () => null },
         { id: 'bread', when: () => state.seats.some((s) => s && s.bread && !s.breadDone), target: () => seatFace(state.seats.findIndex((s) => s && s.bread && !s.breadDone)) },
-        { id: 'fornada', when: () => state.bread <= 2 && state.fornadaTimer <= 0, target: () => ring(layout.basketX, layout.basketY, 38) },
+        { id: 'fornada', when: () => state.bread <= 2 && state.fornadaTimer <= 0, target: () => ring(layout.basketX, layout.basketY + 47, 38) },
         { id: 'complain', when: () => state.seats.some((s) => s && s.complaints > 0), target: () => seatFace(state.seats.findIndex((s) => s && s.complaints > 0)) },
         { id: 'garcom', when: () => state.hasServer, target: () => ring(layout.sinkX, layout.sinkY, 46) },
         { id: 'washer', when: () => state.hasWasher, target: () => ring(layout.sinkX, layout.sinkY, 46) },
