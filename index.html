@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.5-bread-bag</title>
+  <title>Balcão Curling v6.6-stars</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -584,6 +584,10 @@
     #setup-card.hidden { display: none; }
     #day-summary { display: flex; flex-wrap: wrap; gap: 10px 18px; justify-content: center; margin: 6px 0 10px; font-size: 12px; text-align: left; }
     #day-summary.hidden { display: none; }
+    #day-summary .sum-stars { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 2px; font-weight: 800; }
+    #day-summary .sum-stars .stars { font-size: 30px; line-height: 1; color: #d4a017; letter-spacing: 4px; }
+    #day-summary .sum-stars .rep { font-size: 11px; color: #6b5d4d; }
+    #day-summary .sum-stars .rep.up { color: var(--ok); font-weight: 900; }
     #shop-items.hidden, #btn-overlay-next.hidden, #btn-overlay-restart.hidden { display: none !important; } /* v6.4: summary page, then upgrades */
     #btn-overlay-newgame { display: none !important; } /* v6.0: New game moved to the Dev Menu */
     #day-summary .sum-col { min-width: 150px; }
@@ -1416,6 +1420,9 @@
           phaseDoneT: "Phase 1 complete!",
           phaseDoneB: "You made {$goal} in {days} days. The boteco is on its feet.",
           keepPlaying: "Keep playing",
+          starsWalk: "Walkouts today: {n}",
+          repUp: "3 stars! Prices +5% for good (now +{n}%)",
+          repNow: "Reputation: prices +{n}%",
           cashNow: "Cash: {$n}",
           nextBtn: "Next",
           upgradesTitle: "Upgrades",
@@ -1777,6 +1784,9 @@
           phaseDoneT: "Fase 1 completa!",
           phaseDoneB: "Você fez {$goal} em {days} dias. O boteco está de pé.",
           keepPlaying: "Continuar jogando",
+          starsWalk: "Saíram sem pagar hoje: {n}",
+          repUp: "3 estrelas! Preços +5% de vez (agora +{n}%)",
+          repNow: "Reputação: preços +{n}%",
           cashNow: "Caixa: {$n}",
           nextBtn: "Próximo",
           upgradesTitle: "Melhorias",
@@ -2138,6 +2148,9 @@
           phaseDoneT: "フェーズ1クリア！",
           phaseDoneB: "{days}日で {$goal} を稼いだ。店は軌道に乗った。",
           keepPlaying: "プレイを続ける",
+          starsWalk: "今日の途中退店：{n}",
+          repUp: "3つ星！価格が永久に+5%（現在 +{n}%）",
+          repNow: "評判：価格 +{n}%",
           cashNow: "所持金：{$n}",
           nextBtn: "次へ",
           upgradesTitle: "アップグレード",
@@ -2499,6 +2512,9 @@
           phaseDoneT: "第一阶段完成！",
           phaseDoneB: "你用 {days} 天赚到了 {$goal}。小店站稳了脚跟。",
           keepPlaying: "继续玩",
+          starsWalk: "今天离店客人：{n}",
+          repUp: "3 星！价格永久 +5%（现在 +{n}%）",
+          repNow: "声誉：价格 +{n}%",
           cashNow: "现金：{$n}",
           nextBtn: "下一步",
           upgradesTitle: "升级",
@@ -3380,13 +3396,19 @@
         state.pest = state.pests[0] || null;
         return hit;
       }
+      // v6.6 (Gabe): day rating from walkouts (a bolt counts half). Each 3-star day raises prices 5% for good.
+      const STAR_LIMITS = [1, 3, 6]; // walkouts allowed for 3, 2 and 1 star; more = 0 stars
+      const REP_STEP = 0.05;
+      function dayStars(w = state.walkouts) { return w <= STAR_LIMITS[0] ? 3 : w <= STAR_LIMITS[1] ? 2 : w <= STAR_LIMITS[2] ? 1 : 0; }
+      function repBonus() { return REP_STEP * (state.rep3 || 0); }
+      function starText(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
       // ---------- v6.0 bonuses and the day's ledger ----------
       const STREAK_STEP = 5;
       function streakBonus() { return Math.min(0.5, Math.floor((state.streak || 0) / STREAK_STEP) * 0.1); }
       function isPayday() { return dayOfWeek() === 4; } // Friday: dia do pagamento
       function payMultiplier() {
         // Bonuses add up (not multiply): rush +50%, payday +100%, streak up to +50%.
-        return 1 + (dayPeriod().rush ? 0.5 : 0) + (isPayday() ? 1 : 0) + streakBonus() + freguesiaBonus();
+        return 1 + (dayPeriod().rush ? 0.5 : 0) + (isPayday() ? 1 : 0) + streakBonus() + freguesiaBonus() + repBonus();
       }
       // v6.1 (Gabe): a broken plate costs money (replacement, 1994 prato ~R$ 1,50). The plate is still gone for the day.
       const PLATE_BREAK_COST = 15;
@@ -4778,7 +4800,7 @@
         const platesStat = document.getElementById('hud-plates-stat');
         if (platesStat) platesStat.classList.toggle('hidden', !hasFoodUnlocked());
         document.getElementById('hud-plates').textContent = `${state.platesLeft}/${MAX_PLATES}`;
-        document.getElementById('hud-walkouts').textContent = walkoutsOn() ? `${state.walkouts}/${getMaxWalkouts()}` : '–';
+        document.getElementById('hud-walkouts').textContent = walkoutsOn() ? `${state.walkouts}/${getMaxWalkouts()}` : `${state.walkouts}`; // v6.6: count shows again (stars at day end)
       }
 
       function renderShop() {
@@ -4833,7 +4855,10 @@
         const earnRows = [['sumDrinks', 'drinks'], ['sumFood', 'food'], ['sumBread', 'bread'], ['sumFrango', 'frango'], ['sumTips', 'tips'], ['sumBonus', 'bonus'], ['sumOther', 'other']];
         const costRows = [['sumSalaries', 'salaries'], ['sumRefills', 'refills'], ['sumFornadas', 'fornadas'], ['sumBroken', 'broken']];
         const row = (label, v, cls) => `<div class="sum-row ${cls}"><span>${tr(label)}</span><span>${money(v)}</span></div>`;
-        let earnT = 0, costT = 0, html = `<div class="sum-col"><div class="sum-h">${tr('sumEarnings')}</div>`;
+        const st = state.dayStarsGot || 0;
+        let earnT = 0, costT = 0, html = `<div class="sum-stars"><span class="stars">${starText(st)}</span><span>${tr('starsWalk', { n: state.walkouts })}</span>`
+          + (state.repGained ? `<span class="rep up">${tr('repUp', { n: Math.round(repBonus() * 100) })}</span>` : (repBonus() > 0 ? `<span class="rep">${tr('repNow', { n: Math.round(repBonus() * 100) })}</span>` : ''))
+          + `</div><div class="sum-col"><div class="sum-h">${tr('sumEarnings')}</div>`;
         for (const [l, k] of earnRows) if (L[k]) { html += row(l, L[k], ''); earnT += L[k]; }
         html += row('sumTotal', earnT, 'tot') + `</div><div class="sum-col"><div class="sum-h">${tr('sumExpenses')}</div>`;
         for (const [l, k] of costRows) if (L[k]) { html += row(l, L[k], 'neg'); costT += L[k]; }
@@ -4851,6 +4876,10 @@
         }
         state.phase = won ? 'won' : 'lost';
         state.pouringLiquid = null;
+        state.dayStarsGot = won ? dayStars() : 0;
+        state.repGained = false;
+        if (won && state.dayStarsGot === 3 && state.starredDay !== state.day) { state.rep3 = (state.rep3 || 0) + 1; state.repGained = true; }
+        if (won) state.starredDay = state.day;
         document.getElementById('overlay-title').textContent = won ? `Day ${state.day} Complete!` : 'Shift Over';
         const goalHit = won && !state.phase1Done && state.score >= PHASE1_GOAL;
         document.getElementById('btn-overlay-newgame').classList.add('hidden'); // v6.0 (Gabe): New game lives in the Dev Menu
@@ -4908,6 +4937,7 @@
           state.fiadoWitnesses = [];
           state.liquidLvl = 0;
           state.faxDay = 0;
+          state.rep3 = 0; state.starredDay = 0;
           state.phase1Done = false;
           state.pourSlots = 1;
           state.score = 0;
