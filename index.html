@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.6-stars</title>
+  <title>Balcão Curling v6.7-food-first</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -1420,6 +1420,10 @@
           phaseDoneT: "Phase 1 complete!",
           phaseDoneB: "You made {$goal} in {days} days. The boteco is on its feet.",
           keepPlaying: "Keep playing",
+          milkCrate: "LEITE",
+          milkOrder: "LEITE",
+          bagHasMilk: "Milk already in",
+          soldLine: "Sold: {a} bread & milk · {b} food · {c} drinks",
           starsWalk: "Walkouts today: {n}",
           repUp: "3 stars! Prices +5% for good (now +{n}%)",
           repNow: "Reputation: prices +{n}%",
@@ -1784,6 +1788,10 @@
           phaseDoneT: "Fase 1 completa!",
           phaseDoneB: "Você fez {$goal} em {days} dias. O boteco está de pé.",
           keepPlaying: "Continuar jogando",
+          milkCrate: "LEITE",
+          milkOrder: "LEITE",
+          bagHasMilk: "Já tem leite",
+          soldLine: "Vendido: {a} pão e leite · {b} comida · {c} bebidas",
           starsWalk: "Saíram sem pagar hoje: {n}",
           repUp: "3 estrelas! Preços +5% de vez (agora +{n}%)",
           repNow: "Reputação: preços +{n}%",
@@ -2148,6 +2156,10 @@
           phaseDoneT: "フェーズ1クリア！",
           phaseDoneB: "{days}日で {$goal} を稼いだ。店は軌道に乗った。",
           keepPlaying: "プレイを続ける",
+          milkCrate: "LEITE",
+          milkOrder: "LEITE",
+          bagHasMilk: "牛乳はもう入っています",
+          soldLine: "販売：パンと牛乳 {a} · 料理 {b} · 飲み物 {c}",
           starsWalk: "今日の途中退店：{n}",
           repUp: "3つ星！価格が永久に+5%（現在 +{n}%）",
           repNow: "評判：価格 +{n}%",
@@ -2512,6 +2524,10 @@
           phaseDoneT: "第一阶段完成！",
           phaseDoneB: "你用 {days} 天赚到了 {$goal}。小店站稳了脚跟。",
           keepPlaying: "继续玩",
+          milkCrate: "LEITE",
+          milkOrder: "LEITE",
+          bagHasMilk: "已经有牛奶了",
+          soldLine: "售出：面包和牛奶 {a} · 食物 {b} · 饮品 {c}",
           starsWalk: "今天离店客人：{n}",
           repUp: "3 星！价格永久 +5%（现在 +{n}%）",
           repNow: "声誉：价格 +{n}%",
@@ -2585,6 +2601,8 @@
         ham: '#e07a7a'
       };
 
+      // v6.7 (food first): a client may order no drink. NO_DRINK keeps every recipe use safe (pay 0, never PINGA).
+      const NO_DRINK = { name: '', cafe: 0, leite: 0, pinga: 0, pay: 0, none: true };
       const RECIPES = [
         // pay: 1994 price in 10-centavo units (v6.0, Notion "1992 Padaria Economics"): cafezinho R$ 0,30, pinga R$ 0,60 a dose.
         { name: 'CAFÉ', cafe: 1.0, leite: 0.0, pinga: 0.0, pay: 3 },
@@ -2663,7 +2681,7 @@
         { key: 'beto', name: 'Beto', arch: 'cachaceiro', sex: 'm', tags: [], shirt: '#7d4a38', hat: '#4a2e23' },
         { key: 'bete', name: 'Bete', arch: 'cachaceiro', sex: 'f', tags: [], hair: '#3b2416', shirt: '#a0522d', hat: null },
         { key: 'clt_m', name: 'Edson', arch: 'clt', sex: 'm', tags: [], shirt: '#5b7fa6', hat: null },
-        { key: 'clt_f', name: 'Rose', arch: 'clt', sex: 'f', tags: [], hair: '#4a2c1d', shirt: '#6f8fb3', hat: null },
+        { key: 'clt_f', name: 'Rosa', arch: 'clt', sex: 'f', tags: [], hair: '#4a2c1d', shirt: '#6f8fb3', hat: null },
         { key: 'bonita', name: 'Bonita', arch: 'bonita', sex: 'f', tags: [], hair: '#1a0f0a', shirt: '#c0392b', hat: null },
         { key: 'patricinha', name: 'Patricinha', arch: 'patricinha', sex: 'f', tags: [], hair: '#e8c872', shirt: '#f2a1c0', hat: null },
         { key: 'roberto', name: 'Roberto', arch: 'maraja', sex: 'm', tags: [], shirt: '#2a2a2a', hat: null },
@@ -2681,7 +2699,7 @@
         cop:        { weight: 2, fromDay: 1, patience: 0.82, payMul: 2, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 2.0 }, eat: { bites: 2, sec: 2.6 } },
         deadbeat:   { weight: 2, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 3, sec: 2.7 }, eat: { bites: 4, sec: 2.8 } },
         boss:       { weight: 1, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 6,  maxErr: 0.24, sip: { sips: 3, sec: 2.4 }, eat: { bites: 3, sec: 3.1 } },
-        cachaceiro: { weight: 3, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 3, sec: 2.4 }, eat: { bites: 3, sec: 2.8 }, drinks: ['PINGA'], pingas: 3, noFood: true },
+        cachaceiro: { weight: 3, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 3, sec: 2.4 }, eat: { bites: 3, sec: 2.8 }, drinks: ['PINGA'], pingas: 3 },
         clt:        { weight: 2, fromDay: 2, patience: 0.8,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 1.8 }, eat: { bites: 2, sec: 2.2 }, drinks: ['CAFÉ', 'PINGADO', 'MÉDIA'] },
         bonita:     { weight: 1, fromDay: 3, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 2.6 }, eat: { bites: 3, sec: 2.9 } },
         patricinha: { weight: 1, fromDay: 5, patience: 0.8,  payMul: 1, payBonus: 4,  maxErr: 0.24, sip: { sips: 2, sec: 2.4 }, eat: { bites: 3, sec: 2.9 }, drinks: ['MÉDIA', 'PINGADO'] },
@@ -2725,13 +2743,13 @@
       // Who comes in when (Gabe's timetable). w = class weight multiplier, spawn = gap between arrivals (lower = busier),
       // drinks / foods = order weights (missing = 1), rush = the two rushes (burst of clients at the start, bread sells more).
       const DAY_PERIODS = [
-        { key: 'dawn',        from: 330,  spawn: 1.3, w: { regular: 1.4, clt: 1.3, cop: 1.0, cachaceiro: 1.0, deadbeat: 0.6, boss: 0.5, bonita: 0.6, patricinha: 0.2, maraja: 0.2 }, drinks: { PINGADO: 2, 'MÉDIA': 2, PINGA: 0.3 } },
-        { key: 'morningRush', from: 360,  spawn: 0.6, rush: true, w: { clt: 2.2, regular: 1.4, boss: 1.3, cop: 1.0, cachaceiro: 0.4, deadbeat: 0.4, bonita: 0.8, patricinha: 0.3, maraja: 0.4 }, drinks: { PINGADO: 2.5, 'MÉDIA': 2, CAFÉ: 1, PINGA: 0.2 }, foods: { 'PÃO NA CHAPA': 3 } },
-        { key: 'midMorning',  from: 510,  spawn: 1.4, w: { regular: 2.4, cop: 1.0, deadbeat: 1.0, clt: 0.5, boss: 0.6, cachaceiro: 0.6, bonita: 0.7, patricinha: 0.6, maraja: 0.6 }, drinks: { PINGA: 0.4 } },
-        { key: 'lunch',       from: 690,  spawn: 0.85, food: 0.2, w: { clt: 2.0, boss: 1.8, cop: 1.3, regular: 0.8, deadbeat: 0.8, cachaceiro: 0.6, bonita: 1.0, patricinha: 1.2, maraja: 1.0 }, drinks: { PINGA: 0.5 }, foods: { 'MISTO QUENTE': 2, 'QUEIJO QUENTE': 1.5, COXINHA: 2, QUIBE: 2 } },
-        { key: 'afternoon',   from: 840,  spawn: 1.1, w: { patricinha: 2.0, deadbeat: 1.2, regular: 1.0, cachaceiro: 1.0, cop: 1.0, clt: 0.6, boss: 0.6, bonita: 0.8, maraja: 0.6 }, drinks: { PINGA: 0.8 }, foods: { COXINHA: 2, QUIBE: 2 } },
-        { key: 'eveningRush', from: 1020, spawn: 0.6, rush: true, w: { clt: 2.0, cachaceiro: 1.5, regular: 1.0, cop: 1.0, deadbeat: 1.0, patricinha: 1.0, boss: 0.8, bonita: 0.9, maraja: 0.8 }, drinks: { CAFÉ: 2, PINGA: 1.5 } },
-        { key: 'night',       from: 1170, spawn: 1.0, w: { cachaceiro: 2.0, maraja: 1.8, deadbeat: 1.6, patricinha: 1.4, cop: 1.0, bonita: 1.0, regular: 0.6, clt: 0.6, boss: 0.4 }, drinks: { PINGA: 2.0 } }
+        { key: 'dawn',        from: 330,  spawn: 1.3, w: { regular: 1.4, clt: 1.3, cop: 1.0, cachaceiro: 0.45, deadbeat: 0.6, boss: 0.5, bonita: 0.6, patricinha: 0.2, maraja: 0.2 }, drinks: { PINGADO: 2, 'MÉDIA': 2, PINGA: 0.3 }, visit: { take: 0.5, eat: 0.38, drink: 0.12 } },
+        { key: 'morningRush', from: 360,  spawn: 0.6, rush: true, w: { clt: 2.2, regular: 1.4, boss: 1.3, cop: 1.0, cachaceiro: 0.25, deadbeat: 0.4, bonita: 0.8, patricinha: 0.3, maraja: 0.4 }, drinks: { PINGADO: 2.5, 'MÉDIA': 2, CAFÉ: 1, PINGA: 0.2 }, foods: { 'PÃO NA CHAPA': 3 }, visit: { take: 0.55, eat: 0.33, drink: 0.12 } },
+        { key: 'midMorning',  from: 510,  spawn: 1.4, w: { regular: 2.4, cop: 1.0, deadbeat: 1.0, clt: 0.5, boss: 0.6, cachaceiro: 0.35, bonita: 0.7, patricinha: 0.6, maraja: 0.6 }, drinks: { PINGA: 0.4 }, visit: { take: 0.45, eat: 0.43, drink: 0.12 } },
+        { key: 'lunch',       from: 690,  spawn: 0.85, food: 0.2, w: { clt: 2.0, boss: 1.8, cop: 1.3, regular: 0.8, deadbeat: 0.8, cachaceiro: 0.35, bonita: 1.0, patricinha: 1.2, maraja: 1.0 }, drinks: { PINGA: 0.5 }, foods: { 'MISTO QUENTE': 2, 'QUEIJO QUENTE': 1.5, COXINHA: 2, QUIBE: 2 }, visit: { take: 0.12, eat: 0.73, drink: 0.15 } },
+        { key: 'afternoon',   from: 840,  spawn: 1.1, w: { patricinha: 2.0, deadbeat: 1.2, regular: 1.0, cachaceiro: 0.5, cop: 1.0, clt: 0.6, boss: 0.6, bonita: 0.8, maraja: 0.6 }, drinks: { PINGA: 0.8 }, foods: { COXINHA: 2, QUIBE: 2 }, visit: { take: 0.22, eat: 0.58, drink: 0.2 } },
+        { key: 'eveningRush', from: 1020, spawn: 0.6, rush: true, w: { clt: 2.0, cachaceiro: 0.5, regular: 1.0, cop: 1.0, deadbeat: 1.0, patricinha: 1.0, boss: 0.8, bonita: 0.9, maraja: 0.8 }, drinks: { CAFÉ: 2, PINGA: 1.5 }, visit: { take: 0.5, eat: 0.3, drink: 0.2 } },
+        { key: 'night',       from: 1170, spawn: 1.0, w: { cachaceiro: 0.55, maraja: 1.8, deadbeat: 1.6, patricinha: 1.4, cop: 1.0, bonita: 1.0, regular: 0.6, clt: 0.6, boss: 0.4 }, drinks: { PINGA: 2.0 }, visit: { take: 0.15, eat: 0.6, drink: 0.25 } }
       ];
       function dayPeriod() {
         if (state.walk || state.scenario) return DAY_PERIODS[1];
@@ -2898,9 +2916,9 @@
       function boltSeat(i, penalty) {
         const seat = state.seats[i]; if (!seat) return;
         let earn = 0;
-        if (seat.drinkDone) earn += seat.recipe && seat.recipe.pay ? seat.recipe.pay : 3;
+        if (seat.drinkDone && !seat.recipe.none) earn += seat.recipe.pay ? seat.recipe.pay : 3;
         if (seat.food && seat.foodDone) earn += FOODS[seat.food].pay;
-        if (seat.bread && seat.breadDone && !seat.breadPaid) earn += BREAD_PAY_EACH * seat.breadCount;
+        if (seat.bread && seat.breadDone && !seat.breadPaid) earn += BREAD_PAY_EACH * seat.breadCount + (seat.milk ? MILK_PAY : 0);
         earn = Math.round(earn * 0.5);
         if (seat.fiado && !seat.noFiado) earn = 0;
         for (const g of [seat.drinkGlass, seat.foodGlass]) {
@@ -2943,8 +2961,9 @@
         socialCue(ti, si, kind, null);
         if (kind === 'pinga') {
           for (const s of r.rodada ? [src, tgt] : [tgt]) {
-            if (s.char.arch === 'cop') continue;
-            if (!s.drinkDone && s.recipe.name !== 'PINGA') { s.recipe = RECIPES.find((x) => x.name === 'PINGA'); s.pingasLeft = r.lightweight ? 2 : 1; }
+            if (s.char.arch === 'cop' || s.visit === 'takeaway') continue;
+            if (s.recipe.none) { s.recipe = RECIPES.find((x) => x.name === 'PINGA'); s.drinkDone = false; s.pingasLeft = r.lightweight ? 2 : 1; } // v6.7: an eater gets an extra pinga
+            else if (!s.drinkDone && s.recipe.name !== 'PINGA') { s.recipe = RECIPES.find((x) => x.name === 'PINGA'); s.pingasLeft = r.lightweight ? 2 : 1; }
             else if (s.recipe.name === 'PINGA') s.pingasLeft += 1;
             if (r.rodada) s.rodada = true;
             if (r.lightweight) s.lightweight = true;
@@ -3048,7 +3067,7 @@
         for (const i of rod) state.seats[i].socialSpeed *= 2;
         for (let j = 0; j < state.numSeats; j++) {
           const b = state.seats[j];
-          if (!socialActive(b) || b.leaving || rod.includes(j) || !tagMatch(b.char, RODADA_PUSH_TGT)) continue;
+          if (!socialActive(b) || b.leaving || rod.includes(j) || b.visit === 'takeaway' || !tagMatch(b.char, RODADA_PUSH_TGT)) continue;
           const key = `${b.uid}>rodadaPush`;
           if (state.socialRolled.has(key)) continue;
           state.socialRolled.add(key);
@@ -3267,6 +3286,7 @@
       const BREAD_PAY_EACH = 1;
       const BREAD_CHANCE = 0.6;
       const BAG_MAX = 6;
+      const MILK_PAY = 6; // v6.7: leite de saquinho, R$ 0,60 (separate from the leite you pour)
       const BREAD_COUNTS = [1, 2, 2, 3, 3, 4, 4, 5, 6];
       const FORNADA_COST = 12;
       // ---------- Phase 1 (v5.0, Gabe 2026-12-19) ----------
@@ -3283,6 +3303,19 @@
       function avgArrivalSec() {
         const base = tune.mode === 'hardcore' ? 6.55 : (state.day === 1 ? 10.75 : 8.75);
         return base * dayPeriod().spawn;
+      }
+      const EAT_DRINK_CHANCE = 0.33;
+      function pickVisit(char) {
+        if (char.arch === 'cachaceiro') return 'drink';
+        if (state.walk || state.scenario) return 'drink';
+        const v = dayPeriod().visit || { take: 0.3, eat: 0.4, drink: 0.3 };
+        // Fresh bread pulls take-away up; an empty basket with no fornada coming pushes it down (milk only).
+        const take = v.take * (breadHot() ? 1.25 : (state.bread <= 0 && state.fornadaTimer <= 0 ? 0.5 : 1));
+        const eat = getAvailableFoods().length ? v.eat : 0;
+        let r = Math.random() * (take + eat + v.drink);
+        if ((r -= take) < 0) return 'takeaway';
+        if ((r -= eat) < 0) return 'eat';
+        return 'drink';
       }
       function breadDemand() {
         const per = dayPeriod();
@@ -3418,6 +3451,20 @@
       }
       function bonitaPlaying() { return state.seats.some((x) => x && x.char.arch === 'bonita' && socialActive(x)); }
       function breakStreak() { state.streak = 0; }
+      // v6.7: items sold per day (one bag, one plate or one glass = 1 item), also per day period for balancing.
+      function countItem(kind) {
+        ledgerAdd('n_' + kind, 1);
+        const pk = dayPeriod().key;
+        state.itemStats = state.itemStats || {};
+        const st = state.itemStats[pk] = state.itemStats[pk] || { bag: 0, food: 0, drink: 0 };
+        st[kind] += 1;
+      }
+      function bagOrderText(seat) {
+        const parts = [];
+        if (seat.breadCount > 0) parts.push(tr('breadOrder', { n: seat.breadCount }));
+        if (seat.milk) parts.push(tr('milkOrder'));
+        return parts.join(' + ');
+      }
       function ledgerAdd(k, v) {
         if (!state.ledger) state.ledger = {};
         state.ledger[k] = (state.ledger[k] || 0) + v;
@@ -4014,7 +4061,7 @@
         deviceMode: 'pc',
         day: 1,
         numSeats: 2,
-        unlockedChapa: false,
+        unlockedChapa: true, // v6.7: the chapa is there from day 1
         unlockedVitrine: false,
         seatAllowanceLevel: 0,
         poisons: 0, // roach baits owned (0-3), placed as stations poison0..poison2
@@ -4240,7 +4287,8 @@
           { key: 'cloth', label: 'stCloth', r: 28 },
           { key: 'sink', label: 'stSink', r: 44 },
           { key: 'basket', label: 'breadStack', r: 32 },
-          { key: 'sacks', label: 'sacksStack', r: 26 }
+          { key: 'sacks', label: 'sacksStack', r: 26 },
+          { key: 'milk', label: 'milkCrate', r: 24 }
         ];
         if (hasFoodUnlocked()) list.push({ key: 'plateStack', label: 'stPlates', r: 30 });
         if (state.unlockedChapa) {
@@ -4288,6 +4336,8 @@
             basketY: cy + counterH - 38,
             sacksX: cx + counterW - 108,
             sacksY: cy + counterH - 38,
+            milkX: cx + counterW - 160,
+            milkY: cy + counterH - 38,
             plateStackX: cx + 96,
             plateStackY: cy + counterH - 36,
             spawnX: cx + counterW * 0.5,
@@ -4389,6 +4439,8 @@
           basketY: cy + counterH - (isShort ? 36 : 46),
           sacksX: cx + counterW - 52 * sScale - 72,
           sacksY: cy + counterH - (isShort ? 36 : 46),
+          milkX: cx + counterW - 52 * sScale - 128,
+          milkY: cy + counterH - (isShort ? 36 : 46),
           spawnX: cx + counterW * 0.5,
           spawnY: cy + counterH - (isShort ? 34 : 44),
           cashierX: cx + 34 * sScale,
@@ -4640,6 +4692,7 @@
           : openSeats[0]; // clients take the first free seat (MECHANICS: pairing)
 
         const A = archOf(char);
+        const visit = pickVisit(char);
         const menu = A.drinks ? RECIPES.filter((r) => A.drinks.includes(r.name)) : RECIPES;
         const per = dayPeriod();
         const rw = (r) => (per.drinks || {})[r.name] ?? 1;
@@ -4649,18 +4702,31 @@
         // v5.10 (Gabe): the male cop orders pinga half the time, any hour.
         if (char.arch === 'cop' && char.sex === 'm' && Math.random() < 0.5) recipe = RECIPES.find((x) => x.name === 'PINGA');
 
-        const availFoods = getAvailableFoods();
-        const comboChance = (state.day === 1 ? 0.25 : 0.5) + (per.food || 0);
+        // v6.7 (Gabe, food first): three kinds of visit. Take-away = a bag (pães and/or leite de saquinho), no drink, no plate.
+        // Eat = one food, about 1 in 3 also want a drink. Drink = one drink (cachaceiros keep their rounds; half also eat).
+        let availFoods = getAvailableFoods();
+        if (char.arch === 'cachaceiro') {
+          const salg = availFoods.filter((f) => f === 'COXINHA' || f === 'QUIBE');
+          if (salg.length) availFoods = salg; // coxinha or quibe first; chapa food if the vitrine isn't bought
+        }
         let food = null;
-        if (!A.noFood && availFoods.length > 0 && Math.random() < comboChance) {
+        const wantsFood = availFoods.length > 0 && (visit === 'eat' || (char.arch === 'cachaceiro' && Math.random() < 0.5));
+        if (wantsFood) {
           const fw = (f) => (per.foods || {})[f] ?? 1;
           let froll = Math.random() * availFoods.reduce((sum, f) => sum + fw(f), 0);
           food = availFoods[availFoods.length - 1];
           for (const f of availFoods) { froll -= fw(f); if (froll < 0) { food = f; break; } }
         }
-
-        const breadAsk = breadDemand();
-        const wantsBread = !A.noFood && Math.random() < breadAsk.chance;
+        if (visit === 'takeaway' || (visit === 'eat' && Math.random() >= EAT_DRINK_CHANCE)) { recipe = NO_DRINK; }
+        let wantsBread = false, breadCountWanted = 0, wantsMilk = false;
+        if (visit === 'takeaway') {
+          const breadOk = state.bread > 0 || state.fornadaTimer > 0;
+          const r = Math.random();
+          wantsMilk = !breadOk || r < 0.5;            // milk only or both
+          const wantsPaes = breadOk && r >= 0.2;       // 20% milk only
+          breadCountWanted = wantsPaes ? breadDemand().count() : 0;
+          wantsBread = true;
+        }
 
         const patMult = tune.mode === 'hardcore' ? 0.8 : (state.day === 1 ? 1.55 : 1.4);
         // Early days are gentler (Gabe, 2026-12-19: day 1 felt rushed).
@@ -4669,8 +4735,8 @@
         const maxPat = basePat * patMult * dayPatScale;
 
         state.seats[idx] = {
-          char, recipe,
-          drinkDone: false,
+          char, recipe, visit,
+          drinkDone: recipe.none,
           drinking: false,
           drinkTimer: 0,
           sipsLeft: 0,
@@ -4678,7 +4744,8 @@
           food,
           foodDone: !food,
           bread: wantsBread,
-          breadCount: wantsBread ? breadAsk.count() : 0,
+          breadCount: breadCountWanted,
+          milk: wantsMilk,
           breadDone: !wantsBread,
           breadPaid: false,
           patience: maxPat,
@@ -4686,7 +4753,7 @@
           // Complaints before leaving: when patience runs out they grumble and give you a bit more time.
           complaintsLeft: state.day <= 2 ? 2 : (state.day <= 4 ? 1 : 0),
           complaints: 0,
-          pingasLeft: A.pingas ? A.pingas : (recipe.name === 'PINGA' ? 1 + Math.floor(Math.random() * 2) : 1),
+          pingasLeft: A.pingas ? A.pingas - (Math.random() < 0.5 ? 1 : 0) : (recipe.name === 'PINGA' ? 1 + Math.floor(Math.random() * 2) : 1),
           drunkLevel: 0,
           asleep: false,
           disgusted: false,
@@ -4830,7 +4897,6 @@
           box.appendChild(row);
         };
 
-        addItem(tr('shopChapa'), tr('shopChapaD'), UNLOCK_CHAPA_COST, state.unlockedChapa, () => { state.unlockedChapa = true; });
         addItem(tr('shopVitrine'), tr('shopVitrineD'), UNLOCK_VITRINE_COST, state.unlockedVitrine, () => { state.unlockedVitrine = true; });
         // v6.4 (Gabe): slingshot upgrade removed for now; the Faxineira takes its place (pay each time you want her).
         const faxBooked = state.faxDay === state.day + 1;
@@ -4863,6 +4929,7 @@
         html += row('sumTotal', earnT, 'tot') + `</div><div class="sum-col"><div class="sum-h">${tr('sumExpenses')}</div>`;
         for (const [l, k] of costRows) if (L[k]) { html += row(l, L[k], 'neg'); costT += L[k]; }
         html += row('sumTotal', costT, 'tot neg') + `</div>`;
+        html += `<div class="sum-net">${tr('soldLine', { a: L.n_bag || 0, b: L.n_food || 0, c: L.n_drink || 0 })}</div>`;
         html += `<div class="sum-net">${tr('sumNet')} ${money(earnT - costT)} · ${tr('goalLabel', { n: PHASE1_GOAL })}</div>`;
         box.innerHTML = html;
         box.classList.toggle('hidden', !won);
@@ -4923,7 +4990,7 @@
           state.score = state.dayStartScore;
         } else {
           state.day = 1;
-          state.unlockedChapa = false;
+          state.unlockedChapa = true;
           state.unlockedVitrine = false;
           state.seatAllowanceLevel = 0;
           state.poisons = 0;
@@ -5128,7 +5195,7 @@
         const willPassOut = isRedFaceFinish && (isJoker || isCachaceiro || seat.lightweight || isCopDrunk || seat.drunkLevel >= 2) && Math.random() < passOutChance;
         let earn = 0;
 
-        const breadEarn = seat.bread && seat.breadDone && !seat.breadPaid ? BREAD_PAY_EACH * seat.breadCount * (seat.breadHotSale ? 2 : 1) : 0;
+        const breadEarn = seat.bread && seat.breadDone && !seat.breadPaid ? BREAD_PAY_EACH * seat.breadCount * (seat.breadHotSale ? 2 : 1) + (seat.milk ? MILK_PAY : 0) : 0;
         seat.breadPaid = seat.breadPaid || breadEarn > 0;
         if (isFiado) {
           const isZe = seat.char.arch === 'deadbeat';
@@ -5235,12 +5302,13 @@
             item.rejectedBy = seat;
             return false;
           }
-          if (item.count !== seat.breadCount) {
+          if (item.count !== seat.breadCount || !!item.milk !== !!seat.milk) {
             sound.playClink();
-            addFloatingText(item.x, item.y - 24, tr('wantsBread', { n: seat.breadCount }), COLORS.danger);
+            addFloatingText(item.x, item.y - 24, bagOrderText(seat), COLORS.danger);
             item.rejectedBy = seat;
             return false;
           }
+          countItem('bag');
           seat.breadDone = true;
           seat.breadHotSale = clockMin() - state.breadBakedMin < BREAD_HOT_MIN; // v6.0: hot pães pay double
           const bi = state.glasses.indexOf(item);
@@ -5264,6 +5332,7 @@
             return false;
           }
           seat.foodDone = true;
+          countItem('food');
           const ecfg = archOf(seat.char).eat;
           seat.eating = true;
           seat.bitesLeft = ecfg.bites;
@@ -5291,6 +5360,7 @@
         }
 
         seat.drinkDone = true;
+        countItem('drink');
         seat.perfect = !!q.perfect;
         socialOnServed(seatIdx);
         if ((seat.food && !seat.foodDone) || !seat.breadDone) {
@@ -5406,6 +5476,7 @@
           if (bag.count >= BAG_MAX) { addFloatingText(bag.x, bag.y - 26, tr('bagFull'), COLORS.danger); return; }
           state.bread -= 1;
           bag.count += 1;
+          (bag.seq = bag.seq || []).push('P');
           bag.rejectedBy = null;
           sound.playWipe();
           addFloatingText(bag.x, bag.y - 26, `${bag.count}`, COLORS.gold);
@@ -5432,11 +5503,24 @@
           return;
         }
 
+        if (state.draggingMilk) {
+          state.draggingMilk = false;
+          let bag = null, bd = 36;
+          for (const g of state.glasses) { const d = Math.hypot(pos.x - g.x, pos.y - g.y); if (g.kind === 'bag' && d <= bd) { bag = g; bd = d; } }
+          if (!bag) { if (Math.hypot(pos.x - layout.milkX, pos.y - layout.milkY) > 30) addFloatingText(pos.x, pos.y - 20, tr('needBag'), COLORS.danger); return; }
+          if (bag.milk) { addFloatingText(bag.x, bag.y - 26, tr('bagHasMilk'), COLORS.danger); return; }
+          bag.milk = true;
+          (bag.seq = bag.seq || []).push('L');
+          bag.rejectedBy = null;
+          sound.playWipe();
+          return;
+        }
+
         if (state.draggingFromSacks) {
           state.draggingFromSacks = false;
           if (isInsidePourRect(pos.x, pos.y) || (pos.y > layout.cy && pos.y < layout.cy + layout.counterH)) {
             const bag = createGlass(pos.x, pos.y, 'bag');
-            bag.count = 0;
+            bag.count = 0; bag.milk = false; bag.seq = [];
             state.glasses.push(bag);
             sound.playWipe();
           }
@@ -5512,7 +5596,9 @@
           if (g.kind === 'bag' && bt && Math.hypot(pos.x - bt.x, pos.y - bt.y) < 8 && performance.now() - bt.t < 400) {
             if (state.dragStart) { g.x = state.dragStart.x; g.y = state.dragStart.y; }
             g.vx = 0; g.vy = 0;
-            if (g.count > 0) {
+            const last = (g.seq && g.seq.length) ? g.seq.pop() : (g.count > 0 ? 'P' : (g.milk ? 'L' : null));
+            if (last === 'L') { g.milk = false; g.rejectedBy = null; sound.playWipe(); }
+            else if (last === 'P' && g.count > 0) {
               g.count -= 1;
               state.bread = Math.min(BREAD_MAX, state.bread + 1);
               g.rejectedBy = null;
@@ -5857,6 +5943,10 @@
           return;
         }
 
+        if (Math.hypot(pos.x - layout.milkX, pos.y - layout.milkY) <= 24 + touchPad) {
+          state.draggingMilk = true; // v6.7: drag a leite de saquinho into a paper bag
+          return;
+        }
         if (Math.hypot(pos.x - layout.sacksX, pos.y - layout.sacksY) <= 26 + touchPad) {
           state.draggingFromSacks = true; // drag out an empty paper bag
           return;
@@ -5947,7 +6037,7 @@
           return;
         }
         if (state.phase === 'playing') releaseDrag(pos);
-        else { state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.draggingFromBasket = false; state.draggingFromSacks = false; state.draggingIngredient = null; }
+        else { state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.draggingFromBasket = false; state.draggingFromSacks = false; state.draggingMilk = false; state.draggingIngredient = null; }
         updateBottleUI();
       };
       window.addEventListener('pointerup', endPointer);
@@ -6682,6 +6772,12 @@
           }
           if (seat && !seat.asleep && !seat.breadDone && breadGone) {
             // Basket empty, no fornada coming, no bag on the counter: they give up on bread, grumble, lose some patience.
+            if (seat.visit === 'takeaway') {
+              sound.playGrunt();
+              addFloatingText(layout.seatXs[i], layout.cy - 68, tr('noBread'), COLORS.danger);
+              if (seat.milk) { seat.breadCount = 0; seat.complainTimer = 0.8; continue; } // milk only now
+              state.seats[i] = null; state.seatCool[i] = 1; continue;                    // nothing left to buy: they go
+            }
             seat.bread = false; seat.breadDone = true;
             seat.patience -= seat.maxPatience * 0.15;
             seat.complainTimer = 0.8;
@@ -7251,7 +7347,11 @@
           const fy = layout.cy - 40;
           const isFiadoAsk = !!seat.fiado && !seat.noFiado;
           const by = fy - (layout.bubbleDY || 42);
-          const txt = `${seat.drinkDone ? '✓' : seat.recipe.name}${seat.food ? ` + ${seat.foodDone ? '✓' : seat.food}` : ''}${seat.bread ? ` + ${seat.breadDone ? '✓' : tr('breadOrder', { n: seat.breadCount })}` : ''}`;
+          const parts = [];
+          if (!seat.recipe.none) parts.push(seat.drinkDone ? '✓' : seat.recipe.name);
+          if (seat.food) parts.push(seat.foodDone ? '✓' : seat.food);
+          if (seat.bread) parts.push(seat.breadDone ? '✓' : bagOrderText(seat));
+          const txt = parts.join(' + ');
           ctx.font = '800 8.5px Inter, sans-serif';
           const bw = Math.max(116, ctx.measureText(txt).width + 18);
           ctx.fillStyle = isFiadoAsk ? '#fff0ee' : '#fff'; ctx.strokeStyle = isFiadoAsk ? COLORS.danger : COLORS.ink; ctx.lineWidth = 2;
@@ -7567,9 +7667,31 @@
       }
 
       // Paper bag of pão francês (top view): brown paper, folded rim, two rolls peeking out.
-      function drawBreadBag(x, y, s, count = 0) {
+      // v6.7: floppy plastic leite de saquinho.
+      function drawMilkBag(x, y, s = 1) {
         ctx.save();
         ctx.translate(x, y); ctx.scale(s, s);
+        ctx.fillStyle = '#f7f9fb'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(-8, -10); ctx.quadraticCurveTo(-11, 4, -7, 10); ctx.lineTo(7, 10); ctx.quadraticCurveTo(11, 4, 8, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#2f6f9f'; ctx.fillRect(-6, -2, 12, 5);
+        ctx.restore();
+      }
+      function drawMilkCrate() {
+        const x = layout.milkX, y = layout.milkY;
+        ctx.save();
+        ctx.fillStyle = '#2f6f9f'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8;
+        roundRect(ctx, x - 20, y - 12, 40, 26, 4); ctx.fill(); ctx.stroke();
+        drawMilkBag(x - 9, y - 10, 0.8); drawMilkBag(x + 1, y - 12, 0.8); drawMilkBag(x + 10, y - 9, 0.8);
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
+        for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x + k * 10, y + 2); ctx.lineTo(x + k * 10, y + 13); ctx.stroke(); }
+        ctx.fillStyle = COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tr('milkCrate'), x, y + 25);
+        ctx.restore();
+      }
+      function drawBreadBag(x, y, s, count = 0, milk = false) {
+        ctx.save();
+        ctx.translate(x, y); ctx.scale(s, s);
+        if (milk) drawMilkBag(9, -14, 0.75);
         ctx.fillStyle = '#c9a36b'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8;
         roundRect(ctx, -15, -16, 30, 32, 4); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#b48a52'; ctx.fillRect(-15, -16, 30, 6);
@@ -7599,7 +7721,7 @@
         const coasterR = getCoasterRadius();
         for (const original of state.glasses) {
           const g = displayedItem(original);
-          if (g.kind === 'bag') { drawBreadBag(g.x, g.y, 1, g.count); continue; }
+          if (g.kind === 'bag') { drawBreadBag(g.x, g.y, 1, g.count, g.milk); continue; }
           if (g.kind === 'plate') {
             ctx.fillStyle = g.dirty ? '#c8c2b7' : '#fdfbf7';
             ctx.strokeStyle = g.cold ? COLORS.blue : COLORS.ink;
@@ -7659,6 +7781,7 @@
           ctx.beginPath(); ctx.ellipse(state.pointer.x, state.pointer.y, 10, 7, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
         if (state.draggingFromSacks) drawBreadBag(state.pointer.x, state.pointer.y, 0.95, 0);
+        if (state.draggingMilk) drawMilkBag(state.pointer.x, state.pointer.y, 1.1);
         if (state.draggingIngredient) {
           ctx.fillStyle = state.draggingIngredient === 'queijo' ? COLORS.cheese : COLORS.ham; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
           roundRect(ctx, state.pointer.x - 14, state.pointer.y - 7, 28, 14, 3); ctx.fill(); ctx.stroke();
@@ -7862,6 +7985,7 @@
         drawQueue();
         drawStacks();
         drawBasket();
+        drawMilkCrate();
         drawBelowCounterStations();
         drawFornadaBtn(); // on top of the stations below the counter
         drawGlassesAndAim();
