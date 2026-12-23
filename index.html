@@ -1420,6 +1420,11 @@
           phaseDoneT: "Phase 1 complete!",
           phaseDoneB: "You made {$goal} in {days} days. The boteco is on its feet.",
           keepPlaying: "Keep playing",
+          boardLbl: "BOARD",
+          sliceHint: "CUT IT ON THE BOARD FIRST",
+          swipeHint: "SWIPE TO CUT",
+          addQueijo: "+ QUEIJO",
+          boardBusy: "BOARD IS BUSY",
           milkCrate: "LEITE",
           milkOrder: "LEITE",
           bagHasMilk: "Milk already in",
@@ -1788,6 +1793,11 @@
           phaseDoneT: "Fase 1 completa!",
           phaseDoneB: "Você fez {$goal} em {days} dias. O boteco está de pé.",
           keepPlaying: "Continuar jogando",
+          boardLbl: "TÁBUA",
+          sliceHint: "CORTE NA TÁBUA PRIMEIRO",
+          swipeHint: "DESLIZE PARA CORTAR",
+          addQueijo: "+ QUEIJO",
+          boardBusy: "TÁBUA OCUPADA",
           milkCrate: "LEITE",
           milkOrder: "LEITE",
           bagHasMilk: "Já tem leite",
@@ -2156,6 +2166,11 @@
           phaseDoneT: "フェーズ1クリア！",
           phaseDoneB: "{days}日で {$goal} を稼いだ。店は軌道に乗った。",
           keepPlaying: "プレイを続ける",
+          boardLbl: "まな板",
+          sliceHint: "先にまな板で切って",
+          swipeHint: "スワイプで切る",
+          addQueijo: "+ QUEIJO",
+          boardBusy: "まな板は使用中",
           milkCrate: "LEITE",
           milkOrder: "LEITE",
           bagHasMilk: "牛乳はもう入っています",
@@ -2524,6 +2539,11 @@
           phaseDoneT: "第一阶段完成！",
           phaseDoneB: "你用 {days} 天赚到了 {$goal}。小店站稳了脚跟。",
           keepPlaying: "继续玩",
+          boardLbl: "砧板",
+          sliceHint: "先在砧板上切开",
+          swipeHint: "划一下切开",
+          addQueijo: "+ QUEIJO",
+          boardBusy: "砧板正在使用",
           milkCrate: "LEITE",
           milkOrder: "LEITE",
           bagHasMilk: "已经有牛奶了",
@@ -4169,7 +4189,34 @@
       // v5.8: what's on the chapa decides the order name (pão na chapa, queijo quente, misto quente).
       function chapaFoodType() { return state.chapa.hasHam ? 'MISTO QUENTE' : (state.chapa.hasCheese ? 'QUEIJO QUENTE' : 'PÃO NA CHAPA'); }
       function freshChapa() {
-        return { hasBread: false, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false };
+        return { hasBread: false, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false, seq: '' };
+      }
+      // v6.7 step 2 (NO CAPRICHO): the recipe order pays +30% on that item. B = pão, Q = queijo, H = presunto.
+      const CAPRICHO_MUL = 0.3;
+      function chapaCapricho(c) {
+        const t = c.hasHam ? 'MISTO QUENTE' : (c.hasCheese ? 'QUEIJO QUENTE' : '');
+        return (t === 'QUEIJO QUENTE' && c.seq === 'BQ') || (t === 'MISTO QUENTE' && c.seq === 'BQH');
+      }
+      function freshBoard() { return { pao: false, sliced: false }; }
+      function isInsideBoard(x, y, pad = 0) {
+        return state.unlockedChapa && Math.abs(x - layout.boardX) <= layout.boardW * 0.5 + pad && Math.abs(y - layout.boardY) <= layout.boardH * 0.5 + pad;
+      }
+      // Steps a pending order shows as small pictures, left to right (only items with 2+ steps).
+      function orderSteps(seat) {
+        const g = [];
+        if (!seat.recipe.none && !seat.drinkDone && (seat.recipe.name === 'MÉDIA' || seat.recipe.name === 'PINGADO')) g.push(['cafe', 'leite']);
+        if (seat.food && !seat.foodDone) {
+          if (seat.food === 'QUEIJO QUENTE') g.push(['pao', 'queijo']);
+          else if (seat.food === 'MISTO QUENTE') g.push(['pao', 'queijo', 'presunto']);
+        }
+        if (seat.bread && !seat.breadDone && seat.milk && seat.breadCount > 0) g.push(['milk', 'paoW']);
+        return g;
+      }
+      function giveCapricho(seatIdx, seat, amount) {
+        seat.caprichoBonus = (seat.caprichoBonus || 0) + amount;
+        ledgerAdd('n_capricho', 1);
+        addFloatingText(layout.seatXs[seatIdx], layout.coasterY - 46, 'NO CAPRICHO!', COLORS.gold);
+        sound.playCoin(true);
       }
 
       function getNumSeats() {
@@ -4293,6 +4340,7 @@
         if (hasFoodUnlocked()) list.push({ key: 'plateStack', label: 'stPlates', r: 30 });
         if (state.unlockedChapa) {
           list.push({ key: 'chapa', label: 'stChapa', r: 46 });
+          list.push({ key: 'board', label: 'boardLbl', r: 22 }); // v6.7 step 2: tábua for slicing the pão
           // v5.8 (Gabe): queijo and presunto stacks beside the chapa; drag them onto the pão.
           list.push({ key: 'queijo', label: 'stQueijo', r: 20 }, { key: 'presunto', label: 'stPresunto', r: 20 });
         }
@@ -4362,17 +4410,21 @@
             sinkH: 58,
             sinkX: cx + counterW * 0.86,
             sinkY: row2Y,
-            chapaX: cx + counterW * 0.20,
+            boardX: cx + 22,
+            boardY: row3Y,
+            boardW: 36,
+            boardH: 48,
+            chapaX: cx + counterW * 0.26,
             chapaY: row3Y,
-            chapaW: Math.min(110, counterW * 0.30),
+            chapaW: Math.min(100, counterW * 0.25),
             chapaH: 58,
-            queijoX: cx + counterW * 0.42,
+            queijoX: cx + counterW * 0.44,
             queijoY: row3Y - 15,
-            presuntoX: cx + counterW * 0.42,
+            presuntoX: cx + counterW * 0.44,
             presuntoY: row3Y + 17,
-            vitrineX: cx + counterW * 0.72,
+            vitrineX: cx + counterW * 0.74,
             vitrineY: row3Y,
-            vitrineW: Math.min(130, counterW * 0.42),
+            vitrineW: Math.min(130, counterW * 0.40),
             vitrineH: 58,
             cutawayX: cx + counterW - 28,
             cutawayY: cy + counterH - 42,
@@ -4417,7 +4469,7 @@
           { key: 'leite', w: 54 },
           { key: 'pinga', w: 54 }
         ];
-        if (state.unlockedChapa) groupItems.push({ key: 'chapa', w: cw }, { key: 'ing', w: 40 });
+        if (state.unlockedChapa) groupItems.push({ key: 'board', w: 40 }, { key: 'chapa', w: cw }, { key: 'ing', w: 40 });
         if (state.unlockedVitrine) groupItems.push({ key: 'vitrine', w: vw });
         const totalGroupW = groupItems.reduce((sum, item) => sum + item.w, 0) + groupGap * (groupItems.length - 1);
         let gx = midX - totalGroupW * 0.5;
@@ -4457,6 +4509,10 @@
           bottleLeiteY: stationY,
           bottlePingaX: groupPos.pinga,
           bottlePingaY: stationY,
+          boardX: groupPos.board ?? (midX + bStep * 1.4),
+          boardY: stationY,
+          boardW: 38,
+          boardH: isShort ? 50 : 60,
           chapaX: groupPos.chapa ?? (midX + bStep * 2),
           chapaY: stationY,
           chapaW: cw,
@@ -5086,6 +5142,7 @@
         state.pests = [];
         state.pestTimer = 10;
         state.chapa = freshChapa();
+        state.board = freshBoard(); state.boardSwipe = null; state.draggingSliced = false;
         state.particles = [];
         state.floatingTexts = [];
         state.nextOrderTimer = state.day === 1 ? 8.5 : 6.0;
@@ -5231,7 +5288,8 @@
           const tips = A1.payBonus + (seat.socialTip || 0) + bonitaTip;
           const breadBase = seat.breadHotSale ? breadEarn / 2 : breadEarn;
           const mult = payMultiplier();
-          earn = Math.round((base + perfectExtra + breadEarn + tips) * mult);
+          const capricho = seat.caprichoBonus || 0; seat.caprichoBonus = 0;
+          earn = Math.round((base + perfectExtra + breadEarn + tips + capricho) * mult);
           ledgerAdd('drinks', drinkPay * A1.payMul); ledgerAdd('food', foodPay * A1.payMul); ledgerAdd('bread', breadBase); ledgerAdd('tips', tips);
           ledgerAdd('bonus', earn - (base + breadBase + tips));
           state.streak = (state.streak || 0) + 1;
@@ -5309,6 +5367,7 @@
             return false;
           }
           countItem('bag');
+          if (seat.milk && seat.breadCount > 0 && item.seq && item.seq[0] === 'L') giveCapricho(seatIdx, seat, (BREAD_PAY_EACH * seat.breadCount + MILK_PAY) * CAPRICHO_MUL);
           seat.breadDone = true;
           seat.breadHotSale = clockMin() - state.breadBakedMin < BREAD_HOT_MIN; // v6.0: hot pães pay double
           const bi = state.glasses.indexOf(item);
@@ -5333,6 +5392,7 @@
           }
           seat.foodDone = true;
           countItem('food');
+          if (item.capricho) giveCapricho(seatIdx, seat, FOODS[item.foodType].pay * CAPRICHO_MUL);
           const ecfg = archOf(seat.char).eat;
           seat.eating = true;
           seat.bitesLeft = ecfg.bites;
@@ -5361,6 +5421,7 @@
 
         seat.drinkDone = true;
         countItem('drink');
+        if ((seat.recipe.name === 'MÉDIA' || seat.recipe.name === 'PINGADO') && item.firstPour === 'cafe') giveCapricho(seatIdx, seat, seat.recipe.pay * CAPRICHO_MUL);
         seat.perfect = !!q.perfect;
         socialOnServed(seatIdx);
         if ((seat.food && !seat.foodDone) || !seat.breadDone) {
@@ -5455,18 +5516,37 @@
           return;
         }
 
+        if (state.draggingSliced) {
+          state.draggingSliced = false;
+          if (isInsideChapa(pos.x, pos.y)) {
+            if (state.chapa.hasBread) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaBusy'), COLORS.danger); return; }
+            state.board = freshBoard();
+            state.chapa = freshChapa();
+            state.chapa.hasBread = true;
+            state.chapa.seq = 'B';
+            sound.playClink();
+            return;
+          }
+          if (feedDogAt(pos.x, pos.y)) { state.board = freshBoard(); return; }
+          return; // anywhere else: it stays on the tábua
+        }
+
         if (state.draggingFromBasket) {
           state.draggingFromBasket = false;
           if (Math.hypot(pos.x - layout.basketX, pos.y - layout.basketY) <= 32) return; // tap on the basket does nothing now
           if (state.bread <= 0) { addFloatingText(layout.basketX, layout.basketY - 40, tr('noBread'), COLORS.danger); return; }
           if (feedDogAt(pos.x, pos.y)) { state.bread -= 1; return; }
           if (isInsideChapa(pos.x, pos.y)) {
-            // v5.8 (Gabe): the chapa takes a pão from the basket.
-            if (state.chapa.hasBread) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaBusy'), COLORS.danger); return; }
+            // v6.7 step 2: a whole pão goes to the tábua first (slice it, then drag it to the chapa).
+            addFloatingText(layout.chapaX, layout.chapaY - 30, tr('sliceHint'), COLORS.gold);
+            return;
+          }
+          if (isInsideBoard(pos.x, pos.y, 8)) {
+            if (state.board.pao) { addFloatingText(layout.boardX, layout.boardY - 30, tr('boardBusy'), COLORS.danger); return; }
             state.bread -= 1;
-            state.chapa = freshChapa();
-            state.chapa.hasBread = true;
+            state.board = { pao: true, sliced: false };
             sound.playClink();
+            addFloatingText(layout.boardX, layout.boardY - 30, tr('swipeHint'), COLORS.gold);
             return;
           }
           // One pão per drag, dropped into a paper bag on the counter.
@@ -5492,14 +5572,14 @@
           if (c.burned) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('burned'), COLORS.danger); return; }
           if (ing === 'queijo') {
             if (c.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('alreadyOn'), COLORS.gold); return; }
-            c.hasCheese = true;
+            c.hasCheese = true; c.seq = (c.seq || '') + 'Q';
           } else {
-            if (!c.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('queijoFirst'), COLORS.danger); return; }
+            // v6.7 step 2: presunto may go first now (misto either way); only queijo-then-presunto gets NO CAPRICHO.
             if (c.hasHam) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('alreadyOn'), COLORS.gold); return; }
-            c.hasHam = true;
+            c.hasHam = true; c.seq = (c.seq || '') + 'H';
           }
           sound.playClink();
-          addFloatingText(layout.chapaX, layout.chapaY - 30, chapaFoodType(), COLORS.gold);
+          addFloatingText(layout.chapaX, layout.chapaY - 30, c.hasHam && !c.hasCheese ? tr('addQueijo') : chapaFoodType(), COLORS.gold);
           return;
         }
 
@@ -5530,9 +5610,12 @@
         if (state.draggingFromPlateStack) {
           state.draggingFromPlateStack = false;
           if (isInsideChapa(pos.x, pos.y) && state.chapa.hasBread && state.chapa.done && !state.chapa.burned) {
+            if (state.chapa.hasHam && !state.chapa.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('addQueijo'), COLORS.danger); return; }
             const foodType = chapaFoodType();
+            const capr = chapaCapricho(state.chapa);
             state.chapa = freshChapa();
             const p = createGlass(layout.spawnX, layout.spawnY, 'plate', foodType);
+            p.capricho = capr;
             p.heat = FOOD_HEAT_SEC;
             state.glasses.push(p);
             sound.playClink();
@@ -5556,6 +5639,7 @@
                 g.foodType = foodType;
                 g.heat = FOOD_HEAT_SEC;
                 g.cold = false;
+                g.capricho = chapaCapricho(state.chapa);
                 state.chapa = freshChapa();
                 sound.playClink();
                 addFloatingText(g.x, g.y - 26, `${foodType} PLATED!`, COLORS.ok);
@@ -5842,6 +5926,13 @@
           }
         }
 
+        if (isInsideBoard(pos.x, pos.y, touchPad * 0.5)) {
+          if (state.board.sliced) { state.draggingSliced = true; return; }
+          if (state.board.pao) { state.boardSwipe = { x: pos.x, y: pos.y }; return; }
+          addFloatingText(layout.boardX, layout.boardY - 30, tr('chapaNeedPao'), COLORS.gold);
+          return;
+        }
+
         if (isInsideChapa(pos.x, pos.y)) {
           if (!state.chapa.hasBread) {
             addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaNeedPao'), COLORS.gold);
@@ -5854,6 +5945,7 @@
             return;
           }
           if (state.chapa.done) {
+            if (state.chapa.hasHam && !state.chapa.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('addQueijo'), COLORS.danger); return; }
             state.draggingFood = true;
             return;
           }
@@ -5977,6 +6069,15 @@
           return;
         }
 
+        if (state.boardSwipe) {
+          if (Math.hypot(pos.x - state.boardSwipe.x, pos.y - state.boardSwipe.y) >= 26 && state.board.pao && !state.board.sliced) {
+            state.board.sliced = true; state.boardSwipe = null;
+            sound.playWipe();
+            addParticles(layout.boardX, layout.boardY, COLORS.breadDone, 8, 80);
+          }
+          return;
+        }
+
         if (isClothActive()) {
           wipeAt(pos.x, pos.y);
           return;
@@ -6036,8 +6137,10 @@
           saveLayoutOffsets();
           return;
         }
+        if (state.boardSwipe && state.board && !state.board.sliced) addFloatingText(layout.boardX, layout.boardY - 30, tr('swipeHint'), COLORS.gold);
+        state.boardSwipe = null;
         if (state.phase === 'playing') releaseDrag(pos);
-        else { state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.draggingFromBasket = false; state.draggingFromSacks = false; state.draggingMilk = false; state.draggingIngredient = null; }
+        else { state.draggingSliced = false; state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.draggingFromBasket = false; state.draggingFromSacks = false; state.draggingMilk = false; state.draggingIngredient = null; }
         updateBottleUI();
       };
       window.addEventListener('pointerup', endPointer);
@@ -6691,6 +6794,7 @@
           if (isPinga || state.supplies[activePourKey] > 0) {
             const lv = Math.min(2, state.liquidLvl || 0);
             const amt = tune.pourSpeed * LIQUID_SPEED[lv] * dt;
+            if (!pourGlass.firstPour) pourGlass.firstPour = activePourKey; // v6.7: NO CAPRICHO = café first
             pourGlass[activePourKey] += amt;
             if (!isPinga) state.supplies[activePourKey] = Math.max(0, state.supplies[activePourKey] - amt * 0.22 / LIQUID_CAP[lv]);
             if (activePourKey === 'cafe') { pourGlass.heat = COFFEE_HEAT_SEC; pourGlass.cold = false; }
@@ -7353,20 +7457,44 @@
           if (seat.bread) parts.push(seat.breadDone ? '✓' : bagOrderText(seat));
           const txt = parts.join(' + ');
           ctx.font = '800 8.5px Inter, sans-serif';
-          const bw = Math.max(116, ctx.measureText(txt).width + 18);
+          // v6.7 step 2: recipe steps as small pictures, left to right, above the order text.
+          const steps = orderSteps(seat);
+          const STEP = 13, GAP = 10;
+          const rowW = steps.reduce((w, g) => w + g.length * STEP, 0) + GAP * Math.max(0, steps.length - 1);
+          // Short landscape screens: no room above (HUD), so the pictures sit inline, left of the text.
+          const inline = steps.length && H <= 520;
+          const extra = steps.length && !inline ? 12 : 0;
+          const tw = ctx.measureText(txt).width;
+          const bw = inline ? Math.max(116, tw + rowW + 28) : Math.max(116, tw + 18, rowW + 18);
+          const iconY = inline ? by - 3 : by - 15;
           ctx.fillStyle = isFiadoAsk ? '#fff0ee' : '#fff'; ctx.strokeStyle = isFiadoAsk ? COLORS.danger : COLORS.ink; ctx.lineWidth = 2;
-          roundRect(ctx, sx - bw / 2, by - 14, bw, 22, 9); ctx.fill(); ctx.stroke();
+          roundRect(ctx, sx - bw / 2, by - 14 - extra, bw, 22 + extra, 9); ctx.fill(); ctx.stroke();
+          if (steps.length) {
+            let ix = inline ? sx - bw / 2 + 9 : sx - rowW / 2;
+            steps.forEach((g, gi) => {
+              g.forEach((k, si) => {
+                drawStepIcon(ix + STEP / 2, iconY, k);
+                if (si < g.length - 1) { ctx.fillStyle = '#9b8f80'; ctx.beginPath(); ctx.moveTo(ix + STEP - 1, iconY - 2); ctx.lineTo(ix + STEP + 1.5, iconY); ctx.lineTo(ix + STEP - 1, iconY + 2); ctx.fill(); }
+                ix += STEP;
+              });
+              if (gi < steps.length - 1) {
+                ctx.strokeStyle = '#d8cfc2'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(ix + GAP / 2, iconY - 6); ctx.lineTo(ix + GAP / 2, iconY + 6); ctx.stroke();
+                ix += GAP;
+              }
+            });
+          }
           ctx.fillStyle = isFiadoAsk ? COLORS.danger : COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(txt, sx, by + 1);
-          let tagY = by - 24;
+          ctx.fillText(txt, inline ? sx + (rowW + 10) / 2 : sx, by + 1);
+          let tagY = by - 24 - extra;
           if (isFiadoAsk) {
             // A gamble: red order plus a FIADO (!) tag (Gabe, 2026-12-19).
             ctx.font = '900 8.5px Inter, sans-serif';
             const fw = ctx.measureText(tr('fiadoAsk')).width + 14;
             ctx.fillStyle = COLORS.danger; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
-            roundRect(ctx, sx - fw / 2, by - 36, fw, 17, 6); ctx.fill(); ctx.stroke();
+            roundRect(ctx, sx - fw / 2, by - 36 - extra, fw, 17, 6); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#fff';
-            ctx.fillText(tr('fiadoAsk'), sx, by - 24);
+            ctx.fillText(tr('fiadoAsk'), sx, by - 24 - extra);
             tagY -= 20;
           }
           if (seat.disgusted) {
@@ -7562,6 +7690,7 @@
             state.chapa.burned ? tr('trash') : (state.chapa.done ? tr('drag') : (!state.chapa.hasBread ? 'CHAPA (+PÃO)' : tr('cooking'))),
             chapaX, chapaY + chapaH / 2 - 5
           );
+          drawBoard();
           drawIngredientStack(layout.queijoX, layout.queijoY, COLORS.cheese, tr('stQueijo'));
           drawIngredientStack(layout.presuntoX, layout.presuntoY, COLORS.ham, tr('stPresunto'));
         }
@@ -7676,6 +7805,49 @@
         ctx.fillStyle = '#2f6f9f'; ctx.fillRect(-6, -2, 12, 5);
         ctx.restore();
       }
+      function drawSlicedPao(x, y, s = 1) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.fillStyle = COLORS.breadDone; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(-6, 0, 7, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(6, 0, 7, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f6e7c4';
+        ctx.beginPath(); ctx.ellipse(-6, 0, 4, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(6, 0, 4, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      function drawBoard() {
+        const x = layout.boardX, y = layout.boardY, w = layout.boardW, h = layout.boardH, b = state.board || freshBoard();
+        ctx.save();
+        ctx.fillStyle = '#c99a62'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+        roundRect(ctx, x - w / 2, y - h / 2, w, h - 10, 6); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(90,60,30,0.35)'; ctx.lineWidth = 1;
+        for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x - w / 2 + 5, y - 5 + k * 7); ctx.lineTo(x + w / 2 - 5, y - 5 + k * 7); ctx.stroke(); }
+        if (b.pao && !state.draggingSliced) {
+          if (b.sliced) drawSlicedPao(x, y - 5, 0.9);
+          else {
+            ctx.fillStyle = COLORS.breadDone; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.ellipse(x, y - 5, 12, 8, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.moveTo(x - w / 2 + 3, y - 5); ctx.lineTo(x + w / 2 - 3, y - 5); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+        ctx.fillStyle = COLORS.ink; ctx.font = '800 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tr('boardLbl'), x, y + h / 2 + 2);
+        ctx.restore();
+      }
+      function drawStepIcon(x, y, k) {
+        ctx.save();
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.1;
+        if (k === 'cafe' || k === 'leite') {
+          ctx.fillStyle = k === 'cafe' ? '#5a3720' : '#fbf7ee';
+          ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (k === 'pao') drawSlicedPao(x, y, 0.36);
+        else if (k === 'paoW') { ctx.fillStyle = COLORS.breadDone; ctx.beginPath(); ctx.ellipse(x, y, 5.2, 3.6, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        else if (k === 'queijo' || k === 'presunto') { ctx.fillStyle = k === 'queijo' ? COLORS.cheese : COLORS.ham; ctx.fillRect(x - 4, y - 3.5, 8, 7); ctx.strokeRect(x - 4, y - 3.5, 8, 7); }
+        else if (k === 'milk') drawMilkBag(x, y + 2, 0.5);
+        ctx.restore();
+      }
       function drawMilkCrate() {
         const x = layout.milkX, y = layout.milkY;
         ctx.save();
@@ -7782,6 +7954,7 @@
         }
         if (state.draggingFromSacks) drawBreadBag(state.pointer.x, state.pointer.y, 0.95, 0);
         if (state.draggingMilk) drawMilkBag(state.pointer.x, state.pointer.y, 1.1);
+        if (state.draggingSliced) drawSlicedPao(state.pointer.x, state.pointer.y, 1);
         if (state.draggingIngredient) {
           ctx.fillStyle = state.draggingIngredient === 'queijo' ? COLORS.cheese : COLORS.ham; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
           roundRect(ctx, state.pointer.x - 14, state.pointer.y - 7, 28, 14, 3); ctx.fill(); ctx.stroke();
