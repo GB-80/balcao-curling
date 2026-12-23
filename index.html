@@ -1420,6 +1420,14 @@
           phaseDoneT: "Phase 1 complete!",
           phaseDoneB: "You made {$goal} in {days} days. The boteco is on its feet.",
           keepPlaying: "Keep playing",
+          autoHelper: "Ajudante",
+          shopHelper: "Hire Ajudante",
+          shopHelperD: "One helper, two posts. LIMPEZA: clears cups and plates, wipes stains, washes the sink. PREPARO: makes the chapa food seated clients wait for and leaves the plate on the counter. Tap the helper or a post to switch.",
+          postLimpeza: "LIMPEZA",
+          postPreparo: "PREPARO",
+          helperFloat: "AJUDANTE!",
+          helperBusy: "AJUDANTE IS ON IT",
+          faxLabel: "FAXINEIRA",
           boardLbl: "BOARD",
           sliceHint: "CUT IT ON THE BOARD FIRST",
           swipeHint: "SWIPE TO CUT",
@@ -1793,6 +1801,14 @@
           phaseDoneT: "Fase 1 completa!",
           phaseDoneB: "Você fez {$goal} em {days} dias. O boteco está de pé.",
           keepPlaying: "Continuar jogando",
+          autoHelper: "Ajudante",
+          shopHelper: "Contratar Ajudante",
+          shopHelperD: "Um ajudante, dois postos. LIMPEZA: tira copos e pratos, limpa manchas, lava a pia. PREPARO: faz o lanche da chapa que os clientes sentados esperam e deixa o prato no balcão. Toque no ajudante ou num posto para trocar.",
+          postLimpeza: "LIMPEZA",
+          postPreparo: "PREPARO",
+          helperFloat: "AJUDANTE!",
+          helperBusy: "O AJUDANTE JÁ ESTÁ FAZENDO",
+          faxLabel: "FAXINEIRA",
           boardLbl: "TÁBUA",
           sliceHint: "CORTE NA TÁBUA PRIMEIRO",
           swipeHint: "DESLIZE PARA CORTAR",
@@ -2166,6 +2182,14 @@
           phaseDoneT: "フェーズ1クリア！",
           phaseDoneB: "{days}日で {$goal} を稼いだ。店は軌道に乗った。",
           keepPlaying: "プレイを続ける",
+          autoHelper: "Ajudante",
+          shopHelper: "Ajudante を雇う",
+          shopHelperD: "ひとりで2つの持ち場。LIMPEZA：カップと皿を片付け、こぼれを拭き、シンクで洗う。PREPARO：座っているお客様が待つチャパ料理を作り、皿をカウンターに置く。Ajudante か持ち場をタップで切り替え。",
+          postLimpeza: "LIMPEZA",
+          postPreparo: "PREPARO",
+          helperFloat: "AJUDANTE!",
+          helperBusy: "AJUDANTE が作業中",
+          faxLabel: "FAXINEIRA",
           boardLbl: "まな板",
           sliceHint: "先にまな板で切って",
           swipeHint: "スワイプで切る",
@@ -2539,6 +2563,14 @@
           phaseDoneT: "第一阶段完成！",
           phaseDoneB: "你用 {days} 天赚到了 {$goal}。小店站稳了脚跟。",
           keepPlaying: "继续玩",
+          autoHelper: "Ajudante",
+          shopHelper: "雇 Ajudante",
+          shopHelperD: "一个帮手，两个岗位。LIMPEZA：收杯盘、擦污渍、洗水槽。PREPARO：做座位上顾客在等的铁板餐，把盘子放在吧台上。点帮手或岗位切换。",
+          postLimpeza: "LIMPEZA",
+          postPreparo: "PREPARO",
+          helperFloat: "AJUDANTE!",
+          helperBusy: "AJUDANTE 正在做",
+          faxLabel: "FAXINEIRA",
           boardLbl: "砧板",
           sliceHint: "先在砧板上切开",
           swipeHint: "划一下切开",
@@ -3266,9 +3298,9 @@
         for (let k = 0; k < Math.min(state.poisons || 0, MAX_POISONS); k++) out.push({ x: layout['poison' + k + 'X'], y: layout['poison' + k + 'Y'] });
         return out;
       }
-      const CASHIER_HIRE_COST = 140;
-      const SERVER_HIRE_COST = 200;
-      const WASHER_HIRE_COST = 160;
+      const HELPER_HIRE_COST = 300; // R$ 30,00 once, then R$ 3,00 a day (first guess)
+      const LIMPEZA_JOB_SEC = 3.2;  // one cleaning job every few seconds (slower than the player)
+      const PREPARO_SLICE_SEC = 3.0; // cut the pão and add the fillings, then the normal chapa time
       const SERVER_JOB_SEC = 2.4;
       const WASHER_JOB_SEC = 3.0;
       const UNLOCK_CHAPA_COST = 80;
@@ -3360,9 +3392,8 @@
       const CHICKEN_EVERY_WEEKEND = 20; // v6.0 bonus: 3x on weekends
       const TV_CALM = 0.8; // patience drains this much as fast while the TV is on
       const AUTO_SYSTEMS = [
-        { key: 'cashier', own: 'hasCashier', daily: 15, label: 'autoCashier' },
-        { key: 'server', own: 'hasServer', daily: 20, label: 'autoServer' },
-        { key: 'washer', own: 'hasWasher', daily: 15, label: 'autoWasher' },
+        // v6.7 step 4 (Gabe): one Ajudante replaces Cashier, Garçom and Lavador de Pratos. One salary, two posts.
+        { key: 'helper', own: 'hasHelper', daily: 30, label: 'autoHelper' },
         { key: 'rotisserie', own: 'hasRotisserie', daily: 0, label: 'autoRotisserie' }, // no running cost (Gabe); the dog is the catch
         { key: 'tv', own: 'hasTv', daily: 0, label: 'autoTv' }
       ];
@@ -4084,9 +4115,8 @@
         unlockedVitrine: false,
         seatAllowanceLevel: 0,
         poisons: 0, // roach baits owned (0-3), placed as stations poison0..poison2
-        hasCashier: false,
-        hasServer: false,
-        hasWasher: false,
+        hasHelper: false,
+        helper: { post: 'limpeza', moveT: 0, fromX: 0, fromY: 0, cd: 0, job: null, jobT: 0 },
         hasRotisserie: false,
         hasTv: false,
         autoOff: {},
@@ -4344,6 +4374,7 @@
           // v5.8 (Gabe): queijo and presunto stacks beside the chapa; drag them onto the pão.
           list.push({ key: 'queijo', label: 'stQueijo', r: 20 }, { key: 'presunto', label: 'stPresunto', r: 20 });
         }
+        if (state.hasHelper) list.push({ key: 'postLimpeza', label: 'postLimpeza', r: 22 }, { key: 'postPreparo', label: 'postPreparo', r: 22 });
         if (state.unlockedVitrine) list.push({ key: 'vitrine', label: 'stVitrine', r: 46 });
         if (state.hasRotisserie) list.push({ key: 'rotisserie', label: 'stRotisserie', r: 34 });
         list.push({ key: 'tv', label: 'stTv', r: 30 }); // v6.4 (Gabe): Grandpa's broken TV can be moved too
@@ -4410,6 +4441,10 @@
             sinkH: 58,
             sinkX: cx + counterW * 0.86,
             sinkY: row2Y,
+            postLimpezaX: cx + counterW - 20,
+            postLimpezaY: row1Y,
+            postPreparoX: cx + 20,
+            postPreparoY: row1Y,
             boardX: cx + 22,
             boardY: row3Y,
             boardW: 36,
@@ -4509,6 +4544,10 @@
           bottleLeiteY: stationY,
           bottlePingaX: groupPos.pinga,
           bottlePingaY: stationY,
+          postPreparoX: groupPos.chapa ?? (midX + bStep * 2),
+          postPreparoY: stationY + (isShort ? 50 : 66),
+          postLimpezaX: cx + counterW - 144 * sScale,
+          postLimpezaY: stationY + (isShort ? 50 : 66),
           boardX: groupPos.board ?? (midX + bStep * 1.4),
           boardY: stationY,
           boardW: 38,
@@ -4682,6 +4721,188 @@
           const x = layout.cashierX + (col - 1) * 11, y = baseY - row * 2.4;
           ctx.beginPath(); ctx.ellipse(x, y, 5, 2.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
+        ctx.restore();
+      }
+
+      // ---------- v6.7 step 4: the Ajudante ----------
+      function helperPos() {
+        const h = state.helper, k = h.post === 'preparo' ? 'postPreparo' : 'postLimpeza';
+        const tx = layout[k + 'X'], ty = layout[k + 'Y'];
+        if (h.moveT > 0) { const f = 1 - h.moveT / 0.6; return { x: h.fromX + (tx - h.fromX) * f, y: h.fromY + (ty - h.fromY) * f }; }
+        return { x: tx, y: ty };
+      }
+      function helperDropJob() {
+        const h = state.helper;
+        if (h.job && h.job.kind === 'slice') state.bread += 1; // the pão goes back in the basket
+        if (state.chapa.byHelper) state.chapa.byHelper = false; // whatever is on the chapa is yours now
+        h.job = null; h.jobT = 0;
+      }
+      function switchHelperPost(to) {
+        const h = state.helper;
+        if (h.post === to) return;
+        const p0 = helperPos();
+        helperDropJob();
+        h.fromX = p0.x; h.fromY = p0.y; h.moveT = 0.6; h.post = to; h.cd = 0.4;
+        sound.playClink();
+        addFloatingText(layout[(to === 'preparo' ? 'postPreparo' : 'postLimpeza') + 'X'], layout[(to === 'preparo' ? 'postPreparo' : 'postLimpeza') + 'Y'] - 34, tr(to === 'preparo' ? 'postPreparo' : 'postLimpeza'), COLORS.blue);
+      }
+      function helperTapAt(x, y, pad) {
+        if (!state.hasHelper) return false;
+        const hp = helperPos();
+        const onL = Math.hypot(x - layout.postLimpezaX, y - layout.postLimpezaY) <= 22 + pad;
+        const onP = Math.hypot(x - layout.postPreparoX, y - layout.postPreparoY) <= 22 + pad;
+        const onH = Math.hypot(x - hp.x, y - hp.y) <= 22 + pad;
+        if (!onL && !onP && !onH) return false;
+        const to = onL && !onH ? 'limpeza' : (onP && !onH ? 'preparo' : (state.helper.post === 'limpeza' ? 'preparo' : 'limpeza'));
+        switchHelperPost(to);
+        return true;
+      }
+      function playerScrubbing() { return state.scrubLastX !== null || (state.scrubProgress || 0) > 0; }
+      function helperTrail(x2, y2) { const p0 = helperPos(); state.staffTrails.push({ x1: p0.x, y1: p0.y, x2, y2, t: 0.6 }); }
+      function limpezaTick(dt) {
+        const h = state.helper;
+        h.cd -= dt; if (h.cd > 0) return;
+        h.cd = 0.5;
+        const busy = (g) => g === state.draggingGlass || Math.hypot(g.vx, g.vy) >= 16 || state.seats.some((s) => s && (s.drinkGlass === g || s.foodGlass === g));
+        const dirty = state.glasses.filter((g) => g.dirty && !busy(g));
+        const onStool = dirty.find((g) => layout.seatXs.some((sx) => Math.hypot(g.x - sx, g.y - layout.coasterY) <= getCoasterRadius()));
+        const flies = state.puddles.find((p) => p.hasFlies);
+        const canWash = state.sinkQueue.length > 0 && !playerScrubbing();
+        const toSink = (g) => {
+          state.glasses.splice(state.glasses.indexOf(g), 1); state.sinkQueue.push(g.kind);
+          helperTrail(g.x, g.y); state.staffTrails.push({ x1: g.x, y1: g.y, x2: layout.sinkX, y2: layout.sinkY, t: 0.6 });
+          addFloatingText(g.x, g.y - 30, tr('helperFloat'), COLORS.blue); sound.playClink(); seatWaitersAfterClear();
+        };
+        const wipe = (st) => {
+          state.puddles.splice(state.puddles.indexOf(st), 1); helperTrail(st.x, st.y);
+          addParticles(st.x, st.y, '#ffffff', 6, 70); addFloatingText(st.x, st.y - 24, tr('helperFloat'), COLORS.blue); sound.playWipe();
+        };
+        const wash = () => {
+          state.sinkQueue.shift(); state.scrubProgress = 0; helperTrail(layout.sinkX, layout.sinkY);
+          addParticles(layout.sinkX, layout.sinkY, '#ffffff', 6, 65); sound.playClink(); addFloatingText(layout.sinkX, layout.sinkY - 36, tr('washerFloat'), COLORS.ok);
+        };
+        if (onStool) toSink(onStool);
+        else if (canWash && state.sinkQueue.length >= 3) wash();
+        else if (flies) wipe(flies);
+        else if (dirty[0]) toSink(dirty[0]);
+        else if (state.puddles[0]) wipe(state.puddles[0]);
+        else if (canWash) wash();
+        else return;
+        h.cd = LIMPEZA_JOB_SEC;
+      }
+      function helperPlateSpot() {
+        const y = layout.cy + layout.counterH * 0.55;
+        const x0 = Math.max(layout.cx + 40, Math.min(layout.cx + layout.counterW - 40, layout.chapaX));
+        for (const dx of [0, 52, -52, 104, -104, 156, -156, 208, -208]) {
+          const x = Math.max(layout.cx + 30, Math.min(layout.cx + layout.counterW - 30, x0 + dx));
+          if (!state.glasses.some((g) => Math.hypot(g.x - x, g.y - y) < 48) && !isInsidePourRect(x, y)) return { x, y };
+        }
+        return null;
+      }
+      function preparoTick(dt) {
+        const h = state.helper, c = state.chapa;
+        if (h.job) {
+          h.jobT -= dt;
+          if (h.job.kind === 'slice') {
+            if (h.jobT > 0) return;
+            if (c.hasBread) { h.jobT = 0.5; return; } // the chapa is taken: wait
+            state.chapa = freshChapa();
+            state.chapa.hasBread = true; state.chapa.byHelper = true; state.chapa.seq = 'A'; // helper food: no NO CAPRICHO bonus
+            if (h.job.food !== 'PÃO NA CHAPA') state.chapa.hasCheese = true;
+            if (h.job.food === 'MISTO QUENTE') state.chapa.hasHam = true;
+            helperTrail(layout.chapaX, layout.chapaY); sound.playClink();
+            h.job = { kind: 'cook', food: h.job.food };
+            return;
+          }
+          if (!c.byHelper) { h.job = null; return; } // you took it over
+          if (c.burned) { state.chapa = freshChapa(); h.job = null; return; }
+          if (!c.done) return;
+          const spot = getFreePlates() > 0 ? helperPlateSpot() : null;
+          if (!spot) return; // no plate or no room: wait (it can still burn)
+          const pl = createGlass(spot.x, spot.y, 'plate', chapaFoodType());
+          pl.heat = FOOD_HEAT_SEC;
+          state.glasses.push(pl);
+          state.chapa = freshChapa();
+          state.staffTrails.push({ x1: layout.chapaX, y1: layout.chapaY, x2: spot.x, y2: spot.y, t: 0.6 });
+          addFloatingText(spot.x, spot.y - 28, tr('helperFloat'), COLORS.ok); sound.playClink();
+          h.job = null; h.cd = 1;
+          return;
+        }
+        h.cd -= dt; if (h.cd > 0) return;
+        h.cd = 0.6;
+        if (c.hasBread || state.bread <= 0 || (state.board && state.board.pao) || state.draggingSliced || state.draggingIngredient) return;
+        const onCounter = (f) => state.glasses.some((g) => g.kind === 'plate' && !g.dirty && g.foodType === f && !state.seats.some((s) => s && s.foodGlass === g));
+        const want = state.seats
+          .filter((s) => s && !s.asleep && s.food && !s.foodDone && FOODS[s.food].station === 'chapa' && !onCounter(s.food))
+          .sort((a, b) => a.patience / a.maxPatience - b.patience / b.maxPatience)[0];
+        if (!want) return;
+        state.bread -= 1;
+        h.job = { kind: 'slice', food: want.food }; h.jobT = PREPARO_SLICE_SEC;
+      }
+      function updateHelper(dt) {
+        const h = state.helper;
+        if (!autoOn('helper') || state.walk) { if (h.job) helperDropJob(); return; }
+        if (h.moveT > 0) { h.moveT = Math.max(0, h.moveT - dt); return; }
+        if (h.post === 'preparo') preparoTick(dt); else limpezaTick(dt);
+      }
+      function drawPerson(x, y, shirt, apron, s = 1) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8;
+        ctx.fillStyle = shirt; roundRect(ctx, -11, -2, 22, 22, 7); ctx.fill(); ctx.stroke();
+        if (apron) { ctx.fillStyle = apron; roundRect(ctx, -7, 4, 14, 15, 3); ctx.fill(); }
+        ctx.fillStyle = '#d9a77c'; ctx.beginPath(); ctx.arc(0, -10, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = COLORS.ink; ctx.beginPath(); ctx.arc(-3, -11, 1.2, 0, Math.PI * 2); ctx.arc(3, -11, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      function drawHelperPosts() {
+        if (!state.hasHelper) return;
+        const on = autoOn('helper');
+        ctx.save(); ctx.textAlign = 'center';
+        for (const [k, lbl, post] of [['postLimpeza', 'postLimpeza', 'limpeza'], ['postPreparo', 'postPreparo', 'preparo']]) {
+          const x = layout[k + 'X'], y = layout[k + 'Y'], active = on && state.helper.post === post;
+          ctx.strokeStyle = active ? COLORS.blue : '#b9ad9c'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+          ctx.fillStyle = active ? 'rgba(47,111,159,0.10)' : 'rgba(255,255,255,0.35)';
+          ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = active ? COLORS.blue : '#8b7e6d'; ctx.font = '900 7.5px Inter, sans-serif';
+          ctx.fillText(tr(lbl), x, y + 31);
+        }
+        if (on && state.phase !== 'setup') {
+          const p = helperPos(), h = state.helper;
+          const bob = h.moveT > 0 ? Math.abs(Math.sin(performance.now() * 0.02)) * 3 : 0;
+          drawPerson(p.x, p.y - bob, '#4f7a5a', '#f4efe6', 0.95);
+          if (h.job) {
+            const tot = h.job.kind === 'slice' ? PREPARO_SLICE_SEC : 1;
+            const k = h.job.kind === 'slice' ? 1 - Math.max(0, h.jobT) / tot : Math.min(1, state.chapa.cookTimer / COOK_READY_SEC);
+            ctx.strokeStyle = COLORS.gold; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      // Faxineira (v6.7 step 4): on the morning she comes, she walks in during setup, cleans the counter and leaves. Just a show.
+      const FAX_ANIM_SEC = 7;
+      function drawFaxineira() {
+        const a = state.faxAnim; if (!a) return;
+        const t = (performance.now() - a.t0) / 1000;
+        if (t > FAX_ANIM_SEC) { state.faxAnim = null; return; }
+        const y = layout.cy + layout.counterH * 0.5;
+        const x0 = -30, x1 = W + 30, stops = [0.25, 0.5, 0.75].map((f) => layout.cx + layout.counterW * f);
+        // walk 1 s to each stop, wipe 1 s there, then walk out
+        const seg = [[x0, stops[0]], [stops[0], stops[0]], [stops[0], stops[1]], [stops[1], stops[1]], [stops[1], stops[2]], [stops[2], stops[2]], [stops[2], x1]];
+        const i = Math.min(seg.length - 1, Math.floor(t)), f = t - i;
+        const x = seg[i][0] + (seg[i][1] - seg[i][0]) * Math.min(1, f);
+        const wiping = seg[i][0] === seg[i][1];
+        ctx.save();
+        drawPerson(x, y - (wiping ? 0 : Math.abs(Math.sin(t * 9)) * 3), '#c96f8c', '#9fd3e6', 1.1);
+        if (wiping) {
+          const wx = x + Math.sin(t * 12) * 16;
+          ctx.fillStyle = '#9fd3e6'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
+          roundRect(ctx, wx - 9, y + 18, 18, 10, 3); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          for (let k = 0; k < 3; k++) { const sx = x + Math.sin(t * 7 + k * 2) * 26, sy = y + 10 + Math.cos(t * 5 + k) * 12; ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, Math.PI * 2); ctx.fill(); }
+        }
+        ctx.fillStyle = COLORS.ink; ctx.font = '900 8px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tr('faxLabel'), x, y + 40);
         ctx.restore();
       }
 
@@ -5046,9 +5267,7 @@
         addItem(tr('shopLiquid', { n: lq }), tr('shopLiquidD'), lq < 2 ? LIQUID_COSTS[lq] : 0, lq >= 2, () => { state.liquidLvl = lq + 1; });
         addItem(`${tr('shopPoison')} (${state.poisons}/${MAX_POISONS})`, tr('shopPoisonD'), POISON_COST, state.poisons >= MAX_POISONS, () => { state.poisons += 1; });
         const perDay = (k) => (autoDef(k).daily ? ' · ' + tr('perDay', { n: autoDef(k).daily }) : '');
-        addItem(tr('shopCashier'), tr('shopCashierD') + perDay('cashier'), CASHIER_HIRE_COST, state.hasCashier, () => { state.hasCashier = true; });
-        addItem(tr('shopServer'), tr('shopServerD') + perDay('server'), SERVER_HIRE_COST, state.hasServer, () => { state.hasServer = true; });
-        addItem(tr('shopWasher'), tr('shopWasherD') + perDay('washer'), WASHER_HIRE_COST, state.hasWasher, () => { state.hasWasher = true; });
+        addItem(tr('shopHelper'), tr('shopHelperD') + perDay('helper'), HELPER_HIRE_COST, state.hasHelper, () => { state.hasHelper = true; });
         addItem(tr('shopRotisserie'), tr('shopRotisserieD') + perDay('rotisserie'), ROTISSERIE_COST, state.hasRotisserie, () => { state.hasRotisserie = true; });
         addItem(tr('shopTv'), tr('shopTvD') + perDay('tv'), TV_COST, state.hasTv, () => { state.hasTv = true; });
       }
@@ -5135,9 +5354,8 @@
           state.unlockedVitrine = false;
           state.seatAllowanceLevel = 0;
           state.poisons = 0;
-          state.hasCashier = false;
-          state.hasServer = false;
-          state.hasWasher = false;
+          state.hasHelper = false;
+          state.helper = { post: 'limpeza', moveT: 0, fromX: 0, fromY: 0, cd: 0, job: null, jobT: 0 };
           state.hasRotisserie = false;
           state.hasTv = false;
           state.autoOff = {};
@@ -5258,6 +5476,7 @@
       // Setup phase (Gabe, 2026-12-19): every day starts with the counter frozen and the stations editable.
       // Nothing moves and no client comes in until the player presses "Open the store".
       function enterSetup() {
+        if (state.faxDay && state.faxDay === state.day && state.faxShownDay !== state.day) { state.faxShownDay = state.day; state.faxAnim = { t0: performance.now() }; }
         state.phase = 'setup';
         state.layoutMode = true;
         state.draggingStationKey = null;
@@ -5651,6 +5870,7 @@
           const c = state.chapa;
           if (!c.hasBread) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaNeedPao'), COLORS.danger); return; }
           if (c.burned) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('burned'), COLORS.danger); return; }
+          if (c.byHelper) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('helperBusy'), COLORS.blue); return; }
           if (ing === 'queijo') {
             if (c.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('alreadyOn'), COLORS.gold); return; }
             c.hasCheese = true; c.seq = (c.seq || '') + 'Q';
@@ -6006,6 +6226,8 @@
             }
           }
         }
+
+        if (helperTapAt(pos.x, pos.y, touchPad * 0.5)) return;
 
         if (isInsideBoard(pos.x, pos.y, touchPad * 0.5)) {
           if (state.board.sliced) { state.draggingSliced = true; return; }
@@ -6658,9 +6880,7 @@
         state.seatAllowanceLevel = 3;
         state.poisons = MAX_POISONS;
         state.liquidLvl = 2;
-        state.hasCashier = true;
-        state.hasServer = true;
-        state.hasWasher = true;
+        state.hasHelper = true;
         state.hasRotisserie = true;
         state.hasTv = true;
         resetGame(true, false);
@@ -6675,9 +6895,7 @@
         state.seatAllowanceLevel = 3;
         state.poisons = MAX_POISONS;
         state.liquidLvl = 2;
-        state.hasCashier = true;
-        state.hasServer = true;
-        state.hasWasher = true;
+        state.hasHelper = true;
         state.hasRotisserie = true;
         state.hasTv = true;
         computeLayout();
@@ -6706,70 +6924,8 @@
 
         updatePayers(dt);
 
-        // Staff Automation: Hired Cashier auto-collects cash from counter
-        if (autoOn('cashier') && state.moneyDrops.length > 0) {
-          state.cashierTimer += dt;
-          if (state.cashierTimer >= 1.8) {
-            state.cashierTimer = 0;
-            const m = state.moneyDrops.shift();
-            if (m) {
-              state.score += m.amount;
-              sound.playCoin(m.amount >= 16);
-              popCashBadge();
-              addParticles(layout.cashierX, layout.cashierY, COLORS.gold, 8, 90);
-              addFloatingText(layout.cashierX, layout.cashierY - 36, tr('cashierFloat', { n: m.amount }), COLORS.ok);
-            }
-          }
-        } else {
-          state.cashierTimer = 0;
-        }
+        updateHelper(dt);
 
-        // Staff Automation: the hired garçom keeps the counter clean (Gabe, 2026-12-19): one job every few seconds,
-        // dirty cups/plates to the SINK (the ones blocking a stool first), then stains (fly-covered first). He doesn't wash.
-        if (autoOn('server')) {
-          state.serverTimer += dt;
-          if (state.serverTimer >= SERVER_JOB_SEC) {
-            const busy = (g) => g === state.draggingGlass || Math.hypot(g.vx, g.vy) >= 16 || state.seats.some((s) => s && (s.drinkGlass === g || s.foodGlass === g));
-            const dirty = state.glasses.filter((g) => g.dirty && !busy(g));
-            const onStool = dirty.find((g) => layout.seatXs.some((sx) => Math.hypot(g.x - sx, g.y - layout.coasterY) <= getCoasterRadius()));
-            const g = onStool || dirty[0];
-            const stain = state.puddles.find((p) => p.hasFlies) || state.puddles[0];
-            if (g) {
-              state.serverTimer = 0;
-              state.glasses.splice(state.glasses.indexOf(g), 1);
-              state.sinkQueue.push(g.kind);
-              state.staffTrails.push({ x1: g.x, y1: g.y, x2: layout.sinkX, y2: layout.sinkY, t: 0.6 });
-              addFloatingText(g.x, g.y - 30, tr('serverFloat'), COLORS.blue);
-              sound.playClink();
-              seatWaitersAfterClear();
-            } else if (stain) {
-              state.serverTimer = 0;
-              state.puddles.splice(state.puddles.indexOf(stain), 1);
-              addParticles(stain.x, stain.y, '#ffffff', 6, 70);
-              addFloatingText(stain.x, stain.y - 24, tr('serverFloat'), COLORS.blue);
-              sound.playWipe();
-            } else {
-              state.serverTimer = SERVER_JOB_SEC; // idle: ready for the next mess
-            }
-          }
-        } else {
-          state.serverTimer = 0;
-        }
-
-        // Staff Automation: the dishwasher scrubs whatever is in the SINK.
-        if (autoOn('washer') && state.sinkQueue.length > 0) {
-          state.washerTimer += dt;
-          if (state.washerTimer >= WASHER_JOB_SEC) {
-            state.washerTimer = 0;
-            state.sinkQueue.shift();
-            state.scrubProgress = 0;
-            addParticles(layout.sinkX, layout.sinkY, '#ffffff', 6, 65);
-            sound.playClink();
-            addFloatingText(layout.sinkX, layout.sinkY - 36, tr('washerFloat'), COLORS.ok);
-          }
-        } else {
-          state.washerTimer = 0;
-        }
         if (autoOn('rotisserie') && !state.walk) {
           const rm = rotisserieMult();
           state.chickenAcc = (state.chickenAcc || 0) + dt * CHICKEN_RATE * rm;
@@ -7725,7 +7881,7 @@
         ctx.fillStyle = '#48bb78'; ctx.font = '900 8px monospace'; ctx.textAlign = 'center';
         ctx.fillText('R$', cashierX, cashierY - cashierH / 2 + 17);
         ctx.fillStyle = '#e2e8f0'; ctx.font = '800 7px Inter, sans-serif';
-        ctx.fillText(autoOn('cashier') ? tr('auto') : tr('cashier'), cashierX, cashierY + cashierH / 2 - 3);
+        ctx.fillText(tr('cashier'), cashierX, cashierY + cashierH / 2 - 3);
 
         const mlx = layout.refillLeiteX, mly = layout.refillLeiteY;
         ctx.fillStyle = COLORS.leite; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
@@ -8246,12 +8402,14 @@
         drawBelowCounterStations();
         drawFornadaBtn(); // on top of the stations below the counter
         drawCaixaPile();
+        drawHelperPosts();
         drawGlassesAndAim();
         drawPayCoins();
         drawMoneyDrops();
         drawSideViewCutaway();
         drawEffects();
         drawStaffTrails();
+        drawFaxineira();
         drawHeldTool();
         drawLayoutOverlay();
         drawGuide();
@@ -8639,8 +8797,8 @@
         { id: 'bread', when: () => state.seats.some((s) => s && s.bread && !s.breadDone), target: () => seatFace(state.seats.findIndex((s) => s && s.bread && !s.breadDone)) },
         { id: 'fornada', when: () => state.bread <= 2 && state.fornadaTimer <= 0, target: () => ring(layout.basketX, layout.basketY + 47, 38) },
         { id: 'complain', when: () => state.seats.some((s) => s && s.complaints > 0), target: () => seatFace(state.seats.findIndex((s) => s && s.complaints > 0)) },
-        { id: 'garcom', when: () => state.hasServer, target: () => ring(layout.sinkX, layout.sinkY, 46) },
-        { id: 'washer', when: () => state.hasWasher, target: () => ring(layout.sinkX, layout.sinkY, 46) },
+        { id: 'garcom', when: () => state.hasHelper, target: () => ring(layout.sinkX, layout.sinkY, 46) },
+        { id: 'washer', when: () => false, target: () => ring(layout.sinkX, layout.sinkY, 46) },
         { id: 'bonita', when: () => state.seats.some((s) => s && s.char.arch === 'bonita'), target: () => seatFace(state.seats.findIndex((s) => s && s.char.arch === 'bonita')) }
       ];
       const tipsBtn = document.getElementById('btn-tips');
