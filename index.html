@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.7-food-first</title>
+  <title>Balcão Curling v6.7.1-food-first</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -1420,6 +1420,7 @@
           phaseDoneT: "Phase 1 complete!",
           phaseDoneB: "You made {$goal} in {days} days. The boteco is on its feet.",
           keepPlaying: "Keep playing",
+          bagHas: "BAG: {t}",
           autoHelper: "Ajudante",
           shopHelper: "Hire Ajudante",
           shopHelperD: "One helper, two posts. LIMPEZA: clears cups and plates, wipes stains, washes the sink. PREPARO: makes the chapa food seated clients wait for and leaves the plate on the counter. Tap the helper or a post to switch.",
@@ -1801,6 +1802,7 @@
           phaseDoneT: "Fase 1 completa!",
           phaseDoneB: "Você fez {$goal} em {days} dias. O boteco está de pé.",
           keepPlaying: "Continuar jogando",
+          bagHas: "NO SACO: {t}",
           autoHelper: "Ajudante",
           shopHelper: "Contratar Ajudante",
           shopHelperD: "Um ajudante, dois postos. LIMPEZA: tira copos e pratos, limpa manchas, lava a pia. PREPARO: faz o lanche da chapa que os clientes sentados esperam e deixa o prato no balcão. Toque no ajudante ou num posto para trocar.",
@@ -2182,6 +2184,7 @@
           phaseDoneT: "フェーズ1クリア！",
           phaseDoneB: "{days}日で {$goal} を稼いだ。店は軌道に乗った。",
           keepPlaying: "プレイを続ける",
+          bagHas: "袋: {t}",
           autoHelper: "Ajudante",
           shopHelper: "Ajudante を雇う",
           shopHelperD: "ひとりで2つの持ち場。LIMPEZA：カップと皿を片付け、こぼれを拭き、シンクで洗う。PREPARO：座っているお客様が待つチャパ料理を作り、皿をカウンターに置く。Ajudante か持ち場をタップで切り替え。",
@@ -2563,6 +2566,7 @@
           phaseDoneT: "第一阶段完成！",
           phaseDoneB: "你用 {days} 天赚到了 {$goal}。小店站稳了脚跟。",
           keepPlaying: "继续玩",
+          bagHas: "袋子：{t}",
           autoHelper: "Ajudante",
           shopHelper: "雇 Ajudante",
           shopHelperD: "一个帮手，两个岗位。LIMPEZA：收杯盘、擦污渍、洗水槽。PREPARO：做座位上顾客在等的铁板餐，把盘子放在吧台上。点帮手或岗位切换。",
@@ -5663,6 +5667,8 @@
           if (item.count !== seat.breadCount || !!item.milk !== !!seat.milk) {
             sound.playClink();
             addFloatingText(item.x, item.y - 24, bagOrderText(seat), COLORS.danger);
+            const has = [item.count > 0 ? tr('breadOrder', { n: item.count }) : '', item.milk ? tr('milkOrder') : ''].filter(Boolean).join(' + ') || '0';
+            addFloatingText(item.x, item.y - 44, tr('bagHas', { t: has }), COLORS.gold);
             item.rejectedBy = seat;
             return false;
           }
@@ -7113,7 +7119,7 @@
             if (!seat.drinking && !seat.eating && seat.drinkDone && seat.foodDone && seat.breadDone) finishClientOrder(i, seat);
             continue;
           }
-          if (seat && !seat.asleep && !seat.breadDone && breadGone) {
+          if (seat && !seat.asleep && !seat.breadDone && breadGone && !(seat.visit === 'takeaway' && seat.milk && seat.breadCount === 0)) {
             // Basket empty, no fornada coming, no bag on the counter: they give up on bread, grumble, lose some patience.
             if (seat.visit === 'takeaway') {
               sound.playGrunt();
