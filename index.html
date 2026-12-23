@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.7.4-food-first</title>
+  <title>Balcão Curling v6.7.5-food-first</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -136,6 +136,7 @@
       white-space: nowrap;
     }
 
+    #top-left-datetime .dt-sub { font-size: 9px; font-weight: 800; color: #8b5e1a; white-space: nowrap; line-height: 1.1; }
     /* Recipes & Fiado Pop-up Modals */
     #pour-controls { display: none !important; }
     /* The HTML panels scale with the canvas (set from resize()); zoom also scales their top offsets, so JS sets logical px. */
@@ -823,6 +824,7 @@
         <div class="dt-item">
           <span class="cash-label">Clock</span>
           <span class="dt-val" id="hud-time">2:30</span>
+          <span class="dt-sub" id="hud-close"></span>
         </div>
       </div>
     </div>
@@ -850,6 +852,7 @@
       <button class="hud-btn hidden" id="btn-layout-toggle" title="Rearrange your counter stations">Layout</button>
       <button class="hud-btn hidden" id="btn-layout-reset">Reset layout</button>
       <button class="hud-btn" id="btn-pause">Pause</button>
+      <button class="hud-btn" id="btn-close-shop">Close shop</button>
       <button class="hud-btn" id="btn-restart">Restart</button>
     </div>
 
@@ -1420,6 +1423,10 @@
           phaseDoneT: "Phase 1 complete!",
           phaseDoneB: "You made {$goal} in {days} days. The boteco is on its feet.",
           keepPlaying: "Keep playing",
+          closesAt: "closes {t} · {left}",
+          closeShopBtn: "Close shop",
+          closeSure: "Close now?",
+          closingNow: "CLOSING: last clients only",
           bagHas: "BAG: {t}",
           autoHelper: "Ajudante",
           shopHelper: "Hire Ajudante",
@@ -1802,6 +1809,10 @@
           phaseDoneT: "Fase 1 completa!",
           phaseDoneB: "Você fez {$goal} em {days} dias. O boteco está de pé.",
           keepPlaying: "Continuar jogando",
+          closesAt: "fecha {t} · {left}",
+          closeShopBtn: "Fechar loja",
+          closeSure: "Fechar agora?",
+          closingNow: "FECHANDO: só os últimos clientes",
           bagHas: "NO SACO: {t}",
           autoHelper: "Ajudante",
           shopHelper: "Contratar Ajudante",
@@ -2184,6 +2195,10 @@
           phaseDoneT: "フェーズ1クリア！",
           phaseDoneB: "{days}日で {$goal} を稼いだ。店は軌道に乗った。",
           keepPlaying: "プレイを続ける",
+          closesAt: "閉店 {t} · 残り {left}",
+          closeShopBtn: "閉店する",
+          closeSure: "今閉める？",
+          closingNow: "閉店中：残りのお客様だけ",
           bagHas: "袋: {t}",
           autoHelper: "Ajudante",
           shopHelper: "Ajudante を雇う",
@@ -2566,6 +2581,10 @@
           phaseDoneT: "第一阶段完成！",
           phaseDoneB: "你用 {days} 天赚到了 {$goal}。小店站稳了脚跟。",
           keepPlaying: "继续玩",
+          closesAt: "{t} 关门 · 剩 {left}",
+          closeShopBtn: "关店",
+          closeSure: "现在关？",
+          closingNow: "打烊中：只剩最后的客人",
           bagHas: "袋子：{t}",
           autoHelper: "Ajudante",
           shopHelper: "雇 Ajudante",
@@ -3308,7 +3327,7 @@
       const SERVER_JOB_SEC = 2.4;
       const WASHER_JOB_SEC = 3.0;
       const UNLOCK_CHAPA_COST = 80;
-      const UNLOCK_VITRINE_COST = 120;
+      const UNLOCK_VITRINE_COST = 250; // v6.7.5 (Gabe): it came too fast at 120
       const MAX_GLASSES = 8;
       const MAX_PLATES = 8;
       const MAX_WALKOUTS = 3;
@@ -3423,6 +3442,7 @@
       const DOG_LOVE = 0.75;       // patience drain multiplier for dog lovers
       const DOG_ANNOY = 1.8;       // Doutores' drain while he begs
       const BONITA_CHANCE = 0.10;
+      const BONITA_SONG_ON = false;
       const DOG_BONITA_WEIGHT = 1.5; // Bonita stays rare (Gabe: under 10%): about 5-6% normally, about 8% with the dog
       function dogSitting() { return !!state.dog && state.dog.state === 'sit'; }
       function dogMood(seat) {
@@ -3906,6 +3926,7 @@
         // Bonita's shimmer (Gabe, v6.1): a one-shot, played once when a Bonita sits down (her bonus is on); the shift music
         // ducks under it for the clip's length. Clip = Gabe's "ethereal_shimmering" upload, cropped to 2.4-8.0 s.
         syncBonita() {
+          if (!BONITA_SONG_ON) return; // v6.7.5 (Gabe): no song when Bonita arrives (it got annoying)
           const c = this.bonita, ac = this.ctx;
           if (!ac || c.state !== 'ready') return;
           c.played = c.played || new Set();
@@ -4302,6 +4323,9 @@
       }
 
       function getMaxPests() {
+        // v6.7.5 (Gabe): food is there from day 1 now, so roaches ramp up by day instead: 1 on days 1-2, 2 on days 3-4.
+        if (state.day <= 2) return 1;
+        if (state.day <= 4) return 2;
         if (!hasFoodUnlocked()) return 1;
         return (state.unlockedChapa && state.unlockedVitrine) ? 3 : 2;
       }
@@ -4981,10 +5005,12 @@
         // v6.3 (Gabe): one Bonita at a time, flat 10% per arrival (15% while the dog sits, until she shows up; then 10% again).
         const bonitaHere = state.seats.some((x) => x && x.char.arch === 'bonita') || (state.queue || []).some((q) => q.char.arch === 'bonita');
         if (!dogSitting()) state.bonitaSinceDog = false;
-        if (!bonitaHere && state.day >= ARCHETYPES.bonita.fromDay) {
+        // v6.7.5 (Gabe): she is the joker, so at most one Bonita visit a day.
+        if (!bonitaHere && state.day >= ARCHETYPES.bonita.fromDay && state.bonitaDay !== state.day) {
           const boost = dogSitting() && !state.bonitaSinceDog ? DOG_BONITA_WEIGHT : 1;
           if (Math.random() < BONITA_CHANCE * boost) {
             if (dogSitting()) state.bonitaSinceDog = true;
+            state.bonitaDay = state.day;
             const bs = CHARACTERS.filter((c) => c.arch === 'bonita');
             return bs[Math.floor(Math.random() * bs.length)];
           }
@@ -5253,6 +5279,12 @@
           ? 'FREE'
           : (state.elapsed >= shiftDur ? 'CLOSED' : formatClock(clockMin()));
         document.getElementById('hud-score').textContent = money(state.score);
+        // v6.7.5 (Gabe): how long the day has left, in real time, and when the shop closes.
+        const closeEl = document.getElementById('hud-close');
+        if (closeEl) {
+          const left = Math.max(0, Math.ceil(shiftDur - state.elapsed));
+          closeEl.textContent = !state.timerEnabled || state.walk ? '' : (left <= 0 ? tr('closingNow') : tr('closesAt', { t: formatClock(dayEndMin()), left: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` }));
+        }
         document.getElementById('hud-clients').textContent = `${state.served}`;
         document.getElementById('hud-cups').textContent = `${state.glassesLeft}/${MAX_GLASSES}`;
         const platesStat = document.getElementById('hud-plates-stat');
@@ -5281,6 +5313,7 @@
             onBuy();
             sound.playCoin(true);
             updateHUD();
+            document.getElementById('overlay-msg').textContent = tr('cashNow', { n: state.score }); // v6.7.5 (Gabe): show what's left
             updateBottleUI();
             renderShop();
           });
@@ -5474,7 +5507,7 @@
         state.puddles = [];
         state.pest = null;
         state.pests = [];
-        state.pestTimer = 10;
+        state.pestTimer = state.day <= 2 ? 25 : 10;
         state.chapa = freshChapa();
         state.board = freshBoard(); state.boardSwipe = null; state.draggingSliced = false;
         state.particles = [];
@@ -6617,6 +6650,7 @@
         document.getElementById('btn-layout-toggle').textContent = state.layoutMode ? t.doneBtn : t.layoutBtn;
         document.getElementById('btn-layout-reset').textContent = tr('resetLayoutBtn');
         document.getElementById('btn-pause').textContent = state.phase === 'paused' ? t.resumeBtn : t.pauseBtn;
+        document.getElementById('btn-close-shop').textContent = tr('closeShopBtn');
         document.getElementById('btn-restart').textContent = t.restartBtn;
         document.getElementById('gm-restart-game').textContent = t.restartGameBtn;
         document.getElementById('btn-menu-close').textContent = t.closeBtn;
@@ -6798,6 +6832,21 @@
 
       // Bar button restarts the current day (score back to the day's start); the Menu holds the full restart (Gabe, 2026-12-19).
       document.getElementById('btn-restart').addEventListener('click', () => { closeGameMenu(false); resetGame(false, true); });
+      // v6.7.5 (Gabe): close the shop whenever you want. Tap twice (the first tap asks); no new clients, the day ends when the last one leaves.
+      document.getElementById('btn-close-shop').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        if (state.phase !== 'playing' || state.walk || !state.timerEnabled || state.elapsed >= getShiftDuration()) return;
+        if (!btn.dataset.armed) {
+          btn.dataset.armed = '1'; btn.textContent = tr('closeSure'); btn.classList.add('active');
+          setTimeout(() => { delete btn.dataset.armed; btn.textContent = tr('closeShopBtn'); btn.classList.remove('active'); }, 3000);
+          return;
+        }
+        delete btn.dataset.armed; btn.textContent = tr('closeShopBtn'); btn.classList.remove('active');
+        state.elapsed = getShiftDuration();
+        state.queue = [];
+        addFloatingText(W * 0.5, H * 0.22, tr('closingNow'), COLORS.gold);
+        updateHUD();
+      });
       document.getElementById('gm-restart-game').addEventListener('click', () => { closeGameMenu(false); resetGame(false); });
 
       // ---------- In-game menu ----------
@@ -7266,7 +7315,7 @@
               vx: (Math.random() > 0.5 ? 1 : -1) * 52,
               vy: (Math.random() - 0.5) * 32
             });
-            const foodSpeedup = hasFoodUnlocked() ? 0.6 : 1.0;
+            const foodSpeedup = state.day <= 2 ? 1.6 : (state.day <= 4 ? 1.0 : (hasFoodUnlocked() ? 0.6 : 1.0)); // v6.7.5: fewer early on
             state.pestTimer = (12 + Math.random() * 9) * foodSpeedup;
           }
         }
