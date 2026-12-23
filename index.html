@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.7.1-food-first</title>
+  <title>Balcão Curling v6.7.2-food-first</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -8108,7 +8108,6 @@
       function drawBreadBag(x, y, s, count = 0, milk = false) {
         ctx.save();
         ctx.translate(x, y); ctx.scale(s, s);
-        if (milk) drawMilkBag(9, -14, 0.75);
         ctx.fillStyle = '#c9a36b'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8;
         roundRect(ctx, -15, -16, 30, 32, 4); ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#b48a52'; ctx.fillRect(-15, -16, 30, 6);
@@ -8117,9 +8116,13 @@
           ctx.beginPath(); ctx.ellipse(-5, -12, 7, 5, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           if (count > 1) { ctx.beginPath(); ctx.ellipse(6, -11, 7, 5, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
         }
-        // How many pães are inside.
+        // How many pães are inside. v6.7.2 (Gabe read the "0" as "no milk"): the milk sits on the bag's front, big enough to see;
+        // a milk-only bag shows no number at all.
         ctx.fillStyle = count > 0 ? COLORS.ink : '#7a5a30'; ctx.font = '900 13px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(String(count), 0, 11);
+        if (milk) {
+          if (count > 0) ctx.fillText(String(count), -6, 11);
+          drawMilkBag(count > 0 ? 7 : 0, count > 0 ? 5 : 3, count > 0 ? 0.75 : 1);
+        } else ctx.fillText(String(count), 0, 11);
         ctx.restore();
       }
 
