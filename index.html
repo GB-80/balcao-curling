@@ -2800,8 +2800,8 @@
         { key: 'midMorning',  from: 510,  spawn: 1.4, w: { regular: 2.4, cop: 1.0, deadbeat: 1.0, clt: 0.5, boss: 0.6, cachaceiro: 0.35, bonita: 0.7, patricinha: 0.6, maraja: 0.6 }, drinks: { PINGA: 0.4 }, visit: { take: 0.45, eat: 0.43, drink: 0.12 } },
         { key: 'lunch',       from: 690,  spawn: 0.85, food: 0.2, w: { clt: 2.0, boss: 1.8, cop: 1.3, regular: 0.8, deadbeat: 0.8, cachaceiro: 0.35, bonita: 1.0, patricinha: 1.2, maraja: 1.0 }, drinks: { PINGA: 0.5 }, foods: { 'MISTO QUENTE': 2, 'QUEIJO QUENTE': 1.5, COXINHA: 2, QUIBE: 2 }, visit: { take: 0.12, eat: 0.73, drink: 0.15 } },
         { key: 'afternoon',   from: 840,  spawn: 1.1, w: { patricinha: 2.0, deadbeat: 1.2, regular: 1.0, cachaceiro: 0.5, cop: 1.0, clt: 0.6, boss: 0.6, bonita: 0.8, maraja: 0.6 }, drinks: { PINGA: 0.8 }, foods: { COXINHA: 2, QUIBE: 2 }, visit: { take: 0.22, eat: 0.58, drink: 0.2 } },
-        { key: 'eveningRush', from: 1020, spawn: 0.6, rush: true, w: { clt: 2.0, cachaceiro: 0.5, regular: 1.0, cop: 1.0, deadbeat: 1.0, patricinha: 1.0, boss: 0.8, bonita: 0.9, maraja: 0.8 }, drinks: { CAFÉ: 2, PINGA: 1.5 }, visit: { take: 0.5, eat: 0.3, drink: 0.2 } },
-        { key: 'night',       from: 1170, spawn: 1.0, w: { cachaceiro: 0.55, maraja: 1.8, deadbeat: 1.6, patricinha: 1.4, cop: 1.0, bonita: 1.0, regular: 0.6, clt: 0.6, boss: 0.4 }, drinks: { PINGA: 2.0 }, visit: { take: 0.15, eat: 0.6, drink: 0.25 } }
+        { key: 'eveningRush', from: 1020, spawn: 0.6, rush: true, w: { clt: 2.0, cachaceiro: 0.38, regular: 1.0, cop: 1.0, deadbeat: 1.0, patricinha: 1.0, boss: 0.8, bonita: 0.9, maraja: 0.8 }, drinks: { CAFÉ: 2, PINGA: 1.5 }, visit: { take: 0.5, eat: 0.3, drink: 0.2 } },
+        { key: 'night',       from: 1170, spawn: 1.0, w: { cachaceiro: 0.3, maraja: 1.8, deadbeat: 1.6, patricinha: 1.4, cop: 1.0, bonita: 1.0, regular: 0.6, clt: 0.6, boss: 0.4 }, drinks: { PINGA: 2.0 }, visit: { take: 0.2, eat: 0.65, drink: 0.15 } }
       ];
       function dayPeriod() {
         if (state.walk || state.scenario) return DAY_PERIODS[1];
