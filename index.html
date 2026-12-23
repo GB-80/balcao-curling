@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.7.2-food-first</title>
+  <title>Balcão Curling v6.7.3-food-first</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -3513,10 +3513,13 @@
         const st = state.itemStats[pk] = state.itemStats[pk] || { bag: 0, food: 0, drink: 0 };
         st[kind] += 1;
       }
+      function bagNeedP(seat) { return Math.max(0, (seat.breadCount || 0) - (seat.gotCount || 0)); }
+      function bagNeedL(seat) { return !!seat.milk && !seat.gotMilk; }
       function bagOrderText(seat) {
+        // What is still missing (an order can arrive in more than one bag).
         const parts = [];
-        if (seat.breadCount > 0) parts.push(tr('breadOrder', { n: seat.breadCount }));
-        if (seat.milk) parts.push(tr('milkOrder'));
+        if (bagNeedP(seat) > 0) parts.push(tr('breadOrder', { n: bagNeedP(seat) }));
+        if (bagNeedL(seat)) parts.push(tr('milkOrder'));
         return parts.join(' + ');
       }
       function ledgerAdd(k, v) {
@@ -4243,7 +4246,7 @@
           if (seat.food === 'QUEIJO QUENTE') g.push(['pao', 'queijo']);
           else if (seat.food === 'MISTO QUENTE') g.push(['pao', 'queijo', 'presunto']);
         }
-        if (seat.bread && !seat.breadDone && seat.milk && seat.breadCount > 0) g.push(['milk', 'paoW']);
+        if (seat.bread && !seat.breadDone && bagNeedL(seat) && bagNeedP(seat) > 0) g.push(['milk', 'paoW']);
         return g;
       }
       function giveCapricho(seatIdx, seat, amount) {
@@ -4280,6 +4283,16 @@
 
       function getCoasterRadius() {
         return tune.coasterRadius + state.seatAllowanceLevel * 12;
+      }
+      // v6.7.3 (Gabe): the delivery area is the client's arm reach: a half circle centred on the counter's top edge,
+      // right in front of the client.
+      function reachR() { return (layout.coasterY - layout.cy) + getCoasterRadius() * 0.9; }
+      function reachDist(x, y, s) { return y < layout.cy - 8 ? Infinity : Math.hypot(x - layout.seatXs[s], y - layout.cy); }
+      function inReach(x, y, s, pad = 0) { return reachDist(x, y, s) <= reachR() + pad; }
+      function seatsInReach(x, y, pad = 0) {
+        const out = [];
+        for (let s = 0; s < state.numSeats; s++) if (inReach(x, y, s, pad)) out.push(s);
+        return out.sort((a, b) => reachDist(x, y, a) - reachDist(x, y, b));
       }
 
       function getMaxPests() {
@@ -4769,7 +4782,7 @@
         h.cd = 0.5;
         const busy = (g) => g === state.draggingGlass || Math.hypot(g.vx, g.vy) >= 16 || state.seats.some((s) => s && (s.drinkGlass === g || s.foodGlass === g));
         const dirty = state.glasses.filter((g) => g.dirty && !busy(g));
-        const onStool = dirty.find((g) => layout.seatXs.some((sx) => Math.hypot(g.x - sx, g.y - layout.coasterY) <= getCoasterRadius()));
+        const onStool = dirty.find((g) => layout.seatXs.some((sx, s) => inReach(g.x, g.y, s)));
         const flies = state.puddles.find((p) => p.hasFlies);
         const canWash = state.sinkQueue.length > 0 && !playerScrubbing();
         const toSink = (g) => {
@@ -4795,11 +4808,14 @@
         h.cd = LIMPEZA_JOB_SEC;
       }
       function helperPlateSpot() {
-        const y = layout.cy + layout.counterH * 0.55;
+        // Out of every client's reach (so it isn't served by itself), off the pour zone, not on top of another item.
         const x0 = Math.max(layout.cx + 40, Math.min(layout.cx + layout.counterW - 40, layout.chapaX));
-        for (const dx of [0, 52, -52, 104, -104, 156, -156, 208, -208]) {
-          const x = Math.max(layout.cx + 30, Math.min(layout.cx + layout.counterW - 30, x0 + dx));
-          if (!state.glasses.some((g) => Math.hypot(g.x - x, g.y - y) < 48) && !isInsidePourRect(x, y)) return { x, y };
+        for (const fy of [0.62, 0.72, 0.52]) {
+          const y = layout.cy + layout.counterH * fy;
+          for (const dx of [0, 52, -52, 104, -104, 156, -156, 208, -208]) {
+            const x = Math.max(layout.cx + 30, Math.min(layout.cx + layout.counterW - 30, x0 + dx));
+            if (!state.glasses.some((g) => Math.hypot(g.x - x, g.y - y) < 48) && !isInsidePourRect(x, y) && !seatsInReach(x, y, 26).length) return { x, y };
+          }
         }
         return null;
       }
@@ -4950,9 +4966,7 @@
       }
 
       function hasDirtyOnCoaster(seatIdx) {
-        const sx = layout.seatXs[seatIdx], cy = layout.coasterY;
-        const r = getCoasterRadius();
-        return state.glasses.some((g) => g.dirty && g.kind === 'cup' && Math.hypot(g.x - sx, g.y - cy) <= r * 0.9);
+        return state.glasses.some((g) => g.dirty && g.kind === 'cup' && inReach(g.x, g.y, seatIdx, -6));
       }
 
       function pickCharacter() {
@@ -5664,7 +5678,10 @@
             item.rejectedBy = seat;
             return false;
           }
-          if (item.count !== seat.breadCount || !!item.milk !== !!seat.milk) {
+          // v6.7.3 (Gabe): an order can come in more than one bag (pães in one, leite in another). Each bag must hold only
+          // what is still missing; the order is done when everything has arrived.
+          const needP = bagNeedP(seat), needL = bagNeedL(seat);
+          if ((item.count === 0 && !item.milk) || item.count > needP || (item.milk && !needL)) {
             sound.playClink();
             addFloatingText(item.x, item.y - 24, bagOrderText(seat), COLORS.danger);
             const has = [item.count > 0 ? tr('breadOrder', { n: item.count }) : '', item.milk ? tr('milkOrder') : ''].filter(Boolean).join(' + ') || '0';
@@ -5672,8 +5689,19 @@
             item.rejectedBy = seat;
             return false;
           }
+          const firstBag = !(seat.gotCount > 0 || seat.gotMilk);
+          seat.gotCount = (seat.gotCount || 0) + item.count;
+          if (item.milk) seat.gotMilk = true;
+          if (bagNeedP(seat) > 0 || bagNeedL(seat)) {
+            const bi0 = state.glasses.indexOf(item);
+            if (bi0 >= 0) state.glasses.splice(bi0, 1);
+            sound.playClink();
+            addFloatingText(layout.seatXs[seatIdx], layout.coasterY - 24, '✓ ' + bagOrderText(seat) + '?', COLORS.gold);
+            seat.patience = Math.min(seat.maxPatience, seat.patience + seat.maxPatience * 0.15);
+            return true;
+          }
           countItem('bag');
-          if (seat.milk && seat.breadCount > 0 && item.seq && item.seq[0] === 'L') giveCapricho(seatIdx, seat, (BREAD_PAY_EACH * seat.breadCount + MILK_PAY) * CAPRICHO_MUL);
+          if (firstBag && seat.milk && seat.breadCount > 0 && item.seq && item.seq[0] === 'L') giveCapricho(seatIdx, seat, (BREAD_PAY_EACH * seat.breadCount + MILK_PAY) * CAPRICHO_MUL);
           seat.breadDone = true;
           seat.breadHotSale = clockMin() - state.breadBakedMin < BREAD_HOT_MIN; // v6.0: hot pães pay double
           const bi = state.glasses.indexOf(item);
@@ -6043,10 +6071,8 @@
             g.vx = 0; g.vy = 0;
             squashRoachesUnder(g.x, g.y, g.radius + 10); // v6.4 (Gabe): putting an order down smashes a roach under it
             if (!g.dirty) {
-              for (let s = 0; s < state.numSeats; s++) {
-                if (Math.hypot(pos.x - layout.seatXs[s], pos.y - layout.coasterY) <= getCoasterRadius() + 10) {
-                  if (tryDeliverItem(g, s)) return;
-                }
+              for (const s of seatsInReach(pos.x, pos.y, 10)) {
+                if (tryDeliverItem(g, s)) return;
               }
             }
             if (tune.launchMode === 'flick' && state.flickTrail.length > 1 && performance.now() - state.flickTrail[state.flickTrail.length - 1].t < 80) {
@@ -7119,12 +7145,12 @@
             if (!seat.drinking && !seat.eating && seat.drinkDone && seat.foodDone && seat.breadDone) finishClientOrder(i, seat);
             continue;
           }
-          if (seat && !seat.asleep && !seat.breadDone && breadGone && !(seat.visit === 'takeaway' && seat.milk && seat.breadCount === 0)) {
+          if (seat && !seat.asleep && !seat.breadDone && breadGone && !(seat.visit === 'takeaway' && bagNeedP(seat) === 0)) {
             // Basket empty, no fornada coming, no bag on the counter: they give up on bread, grumble, lose some patience.
             if (seat.visit === 'takeaway') {
               sound.playGrunt();
               addFloatingText(layout.seatXs[i], layout.cy - 68, tr('noBread'), COLORS.danger);
-              if (seat.milk) { seat.breadCount = 0; seat.complainTimer = 0.8; continue; } // milk only now
+              if (seat.milk || seat.gotCount > 0) { seat.breadCount = seat.gotCount || 0; seat.complainTimer = 0.8; if (!bagNeedL(seat)) { seat.breadDone = true; if (seat.drinkDone && seat.foodDone) finishClientOrder(i, seat); } continue; } // what's left is milk only (or they take what they got)
               state.seats[i] = null; state.seatCool[i] = 1; continue;                    // nothing left to buy: they go
             }
             seat.bread = false; seat.breadDone = true;
@@ -7312,9 +7338,9 @@
               for (let s = 0; s < state.numSeats; s++) {
                 if (state.seats[s] && !state.seats[s].asleep) {
                   const dx = layout.seatXs[s] - g.x;
-                  const dy = layout.coasterY - g.y;
+                  const dy = layout.cy + reachR() * 0.45 - g.y;
                   const d = Math.hypot(dx, dy);
-                  if (d > 8 && d < getCoasterRadius() * tune.assistRangeRadii) {
+                  if (d > 8 && d < reachR() * 1.1) {
                     const pull = tune.seatAssist * tune.assistPull * dt;
                     g.vx += (dx / d) * pull;
                     g.vy += (dy / d) * pull;
@@ -7337,21 +7363,17 @@
             g.vy = nSpd > 0 ? (g.vy / nSpd) * nextSpd : 0;
 
             if (nextSpd === 0 && !g.dirty) {
-              for (let s = 0; s < state.numSeats; s++) {
-                if (Math.hypot(g.x - layout.seatXs[s], g.y - layout.coasterY) <= getCoasterRadius() + 14) {
-                  if (tryDeliverItem(g, s)) break;
-                }
+              for (const s of seatsInReach(g.x, g.y, 8)) {
+                if (tryDeliverItem(g, s)) break;
               }
             }
           } else if (!g.dirty && g !== state.draggingGlass) {
-            for (let s = 0; s < state.numSeats; s++) {
+            for (const s of seatsInReach(g.x, g.y, 8)) {
               const seat = state.seats[s];
               if (!seat || seat.asleep) continue;
               const needsItem = (g.kind === 'cup' && !seat.drinkDone && !seat.drinking) || (g.kind === 'plate' && g.foodType && !seat.foodDone && !seat.eating)
                 || (g.kind === 'bag' && !seat.breadDone);
-              if (needsItem && Math.hypot(g.x - layout.seatXs[s], g.y - layout.coasterY) <= getCoasterRadius() + 14) {
-                if (tryDeliverItem(g, s)) break;
-              }
+              if (needsItem && tryDeliverItem(g, s)) break;
             }
           }
 
@@ -7383,7 +7405,7 @@
         }
 
         for (const g of state.glasses) {
-          if (g.rejectedBy && !state.seats.some((seat, s) => seat && Math.hypot(g.x - layout.seatXs[s], g.y - layout.coasterY) <= getCoasterRadius() + 14)) g.rejectedBy = null;
+          if (g.rejectedBy && !state.seats.some((seat, s) => seat && inReach(g.x, g.y, s, 8))) g.rejectedBy = null;
         }
 
         for (let i = state.glasses.length - 1; i >= 0; i--) {
@@ -7619,14 +7641,14 @@
           const sx = layout.seatXs[i];
           const cy = layout.coasterY;
 
+          // v6.7.3: arm reach, a half circle hanging from the counter edge in front of the client.
+          const rr = reachR(), ey = layout.cy;
           ctx.fillStyle = 'rgba(47, 111, 159, 0.10)';
           ctx.strokeStyle = 'rgba(47, 111, 159, 0.35)';
           ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(sx, cy, coasterR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
+          ctx.beginPath(); ctx.arc(sx, ey, rr, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.strokeStyle = 'rgba(212, 155, 26, 0.7)';
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(sx, cy, coasterR * 0.45, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(sx, ey, rr * 0.45, 0, Math.PI); ctx.stroke();
 
           if (state.waitingAtSeat[i]) {
             const wy = layout.cy - 54;
@@ -8233,9 +8255,9 @@
 
             let color = COLORS.danger;
             for (let i = 0; i < state.numSeats; i++) {
-              const d = Math.hypot(lx - layout.seatXs[i], ly - layout.coasterY);
-              if (d <= coasterR * 0.45) { color = COLORS.gold; break; }
-              if (d <= coasterR) { color = COLORS.ok; break; }
+              const d = reachDist(lx, ly, i);
+              if (d <= reachR() * 0.45) { color = COLORS.gold; break; }
+              if (d <= reachR()) { color = COLORS.ok; break; }
             }
             ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]);
             ctx.beginPath(); ctx.moveTo(state.dragStart.x, state.dragStart.y); ctx.lineTo(lx, ly); ctx.stroke();
@@ -8680,7 +8702,7 @@
           target: () => (state.deviceMode === 'pc' ? (pourCup() ? ring(pourCup().x, pourCup().y, 30) : null) : ring(layout.bottleCafeX, layout.bottleCafeY, 32)) },
         { id: 'drop', pc: true, done: () => !state.heldBottle, target: () => null },
         { id: 'slide', done: () => !!state.seats[0] && state.seats[0].drinkDone,
-          target: () => { const g = cleanCups()[0]; return g ? ring(g.x, g.y, 30) : null; }, to: () => ring(layout.seatXs[0], layout.coasterY, getCoasterRadius()) },
+          target: () => { const g = cleanCups()[0]; return g ? ring(g.x, g.y, 30) : null; }, to: () => ring(layout.seatXs[0], layout.cy + reachR() * 0.45, reachR() * 0.6) },
         { id: 'drink', auto: true, done: () => state.payers.length > 0, target: () => null },
         { id: 'cash', auto: true, done: () => state.payers.length === 0, target: () => ring(layout.cashierX, layout.cashierY, 36) },
         { id: 'sink', done: () => state.sinkQueue.length > 0, target: () => { const g = state.glasses.find((x) => x.dirty); return g ? ring(g.x, g.y, 30) : null; }, to: () => ring(layout.sinkX, layout.sinkY, 44) },
@@ -8798,7 +8820,7 @@
         { id: 'wrong', when: () => state.glasses.some((g) => g.rejectedBy), target: () => { const g = state.glasses.find((x) => x.rejectedBy); return g ? ring(g.x, g.y, 30) : null; } },
         { id: 'cold', when: () => state.glasses.some((g) => g.cold && !g.dirty), target: () => { const g = state.glasses.find((x) => x.cold && !x.dirty); return g ? ring(g.x, g.y, 30) : null; } },
         { id: 'flies', when: () => state.puddles.some((p) => p.hasFlies), target: () => { const p = state.puddles.find((x) => x.hasFlies); return p ? ring(p.x, p.y, 30) : null; } },
-        { id: 'waiting', when: () => state.waitingAtSeat.some(Boolean), target: () => ring(layout.seatXs[state.waitingAtSeat.findIndex(Boolean)], layout.coasterY, getCoasterRadius()) },
+        { id: 'waiting', when: () => state.waitingAtSeat.some(Boolean), target: () => ring(layout.seatXs[state.waitingAtSeat.findIndex(Boolean)], layout.cy + reachR() * 0.45, reachR() * 0.6) },
         { id: 'cafeLow', when: () => state.supplies.cafe < 0.3 && state.cafeBrewTimer <= 0, target: () => ring(layout.refillCafeX, layout.refillCafeY, 32) },
         { id: 'leiteLow', when: () => state.supplies.leite < 0.3 && state.leiteBoilTimer <= 0, target: () => ring(layout.refillLeiteX, layout.refillLeiteY, 32) },
         { id: 'cupsLow', when: () => getFreeCups() <= 2 && state.glassesLeft > 2, target: () => ring(layout.sinkX, layout.sinkY, 46) },
