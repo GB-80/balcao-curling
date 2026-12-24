@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.7.5-food-first</title>
+  <title>Balcão Curling v6.8-progression</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -1423,6 +1423,29 @@
           phaseDoneT: "Phase 1 complete!",
           phaseDoneB: "You made {$goal} in {days} days. The boteco is on its feet.",
           keepPlaying: "Keep playing",
+          chapaBroken: "BROKEN: fix it in Upgrades",
+          shopFixChapa: "Fix the chapa",
+          shopFixChapaD: "Pão na chapa on the menu. Frios (queijo, presunto) arrive after day 2.",
+          shopChapa2: "Bigger chapa",
+          shopChapa2D: "Two sandwiches at once.",
+          beerCrate: "BEER",
+          beerOrder: "{n} BEERS",
+          beerOrder1: "1 BEER",
+          contaOpen: "TAB OPEN",
+          contaBack: "to the table…",
+          contaTicket: "TAB",
+          newMenu: "New on the menu: {x}",
+          menuFrios: "frios (queijo quente, misto quente)",
+          menuBeer: "beer on a tab",
+          menuDoces: "doces (sonho, bomba, torta)",
+          sumFiado: "Fiado paid back",
+          sumBeer: "Beer",
+          fiadoLine: "Fiado: {t}",
+          fiadoPaidS: "{name} paid",
+          fiadoDoubleS: "{name} paid DOUBLE",
+          fiadoSkipS: "{name} skipped",
+          fiadoDouble: "{name} PAID DOUBLE +{$amount}!",
+          docesCase: "DOCES",
           closesAt: "closes {t} · {left}",
           closeShopBtn: "Close shop",
           closeSure: "Close now?",
@@ -1441,8 +1464,8 @@
           swipeHint: "SWIPE TO CUT",
           addQueijo: "+ QUEIJO",
           boardBusy: "BOARD IS BUSY",
-          milkCrate: "LEITE",
-          milkOrder: "LEITE",
+          milkCrate: "MILK BAG",
+          milkOrder: "MILK BAG",
           bagHasMilk: "Milk already in",
           soldLine: "Sold: {a} bread & milk · {b} food · {c} drinks",
           starsWalk: "Walkouts today: {n}",
@@ -1809,6 +1832,29 @@
           phaseDoneT: "Fase 1 completa!",
           phaseDoneB: "Você fez {$goal} em {days} dias. O boteco está de pé.",
           keepPlaying: "Continuar jogando",
+          chapaBroken: "QUEBRADA: conserte nas Melhorias",
+          shopFixChapa: "Consertar a chapa",
+          shopFixChapaD: "Pão na chapa no cardápio. Os frios (queijo, presunto) chegam depois do dia 2.",
+          shopChapa2: "Chapa maior",
+          shopChapa2D: "Dois lanches ao mesmo tempo.",
+          beerCrate: "CERVEJA",
+          beerOrder: "{n} CERVEJAS",
+          beerOrder1: "1 CERVEJA",
+          contaOpen: "CONTA ABERTA",
+          contaBack: "pra mesa…",
+          contaTicket: "CONTA",
+          newMenu: "Novidade no cardápio: {x}",
+          menuFrios: "frios (queijo quente, misto quente)",
+          menuBeer: "cerveja na conta",
+          menuDoces: "doces (sonho, bomba, torta)",
+          sumFiado: "Fiado recebido",
+          sumBeer: "Cerveja",
+          fiadoLine: "Fiado: {t}",
+          fiadoPaidS: "{name} pagou",
+          fiadoDoubleS: "{name} pagou em DOBRO",
+          fiadoSkipS: "{name} deu calote",
+          fiadoDouble: "{name} PAGOU EM DOBRO +{$amount}!",
+          docesCase: "DOCES",
           closesAt: "fecha {t} · {left}",
           closeShopBtn: "Fechar loja",
           closeSure: "Fechar agora?",
@@ -1827,8 +1873,8 @@
           swipeHint: "DESLIZE PARA CORTAR",
           addQueijo: "+ QUEIJO",
           boardBusy: "TÁBUA OCUPADA",
-          milkCrate: "LEITE",
-          milkOrder: "LEITE",
+          milkCrate: "SACO DE LEITE",
+          milkOrder: "SACO DE LEITE",
           bagHasMilk: "Já tem leite",
           soldLine: "Vendido: {a} pão e leite · {b} comida · {c} bebidas",
           starsWalk: "Saíram sem pagar hoje: {n}",
@@ -2195,6 +2241,29 @@
           phaseDoneT: "フェーズ1クリア！",
           phaseDoneB: "{days}日で {$goal} を稼いだ。店は軌道に乗った。",
           keepPlaying: "プレイを続ける",
+          chapaBroken: "故障中：アップグレードで修理",
+          shopFixChapa: "チャパを修理",
+          shopFixChapaD: "パン・ナ・チャパがメニューに。フリオス（チーズ、ハム）は2日目のあとに届く。",
+          shopChapa2: "大きいチャパ",
+          shopChapa2D: "サンドを2つ同時に。",
+          beerCrate: "ビール",
+          beerOrder: "ビール {n}",
+          beerOrder1: "ビール 1",
+          contaOpen: "伝票オープン",
+          contaBack: "テーブルへ…",
+          contaTicket: "伝票",
+          newMenu: "新メニュー：{x}",
+          menuFrios: "フリオス（ケージョ・ケンチ、ミスト・ケンチ）",
+          menuBeer: "ビール（伝票払い）",
+          menuDoces: "ドッセ（ソーニョ、ボンバ、トルタ）",
+          sumFiado: "ツケ回収",
+          sumBeer: "ビール",
+          fiadoLine: "Fiado：{t}",
+          fiadoPaidS: "{name} 支払い",
+          fiadoDoubleS: "{name} 倍返し",
+          fiadoSkipS: "{name} 踏み倒し",
+          fiadoDouble: "{name} 倍返し +{$amount}！",
+          docesCase: "DOCES",
           closesAt: "閉店 {t} · 残り {left}",
           closeShopBtn: "閉店する",
           closeSure: "今閉める？",
@@ -2213,8 +2282,8 @@
           swipeHint: "スワイプで切る",
           addQueijo: "+ QUEIJO",
           boardBusy: "まな板は使用中",
-          milkCrate: "LEITE",
-          milkOrder: "LEITE",
+          milkCrate: "牛乳袋",
+          milkOrder: "牛乳袋",
           bagHasMilk: "牛乳はもう入っています",
           soldLine: "販売：パンと牛乳 {a} · 料理 {b} · 飲み物 {c}",
           starsWalk: "今日の途中退店：{n}",
@@ -2581,6 +2650,29 @@
           phaseDoneT: "第一阶段完成！",
           phaseDoneB: "你用 {days} 天赚到了 {$goal}。小店站稳了脚跟。",
           keepPlaying: "继续玩",
+          chapaBroken: "坏了：在升级里修理",
+          shopFixChapa: "修好 chapa",
+          shopFixChapaD: "菜单加上 Pão na chapa。冷切（奶酪、火腿）第2天后到货。",
+          shopChapa2: "大号 chapa",
+          shopChapa2D: "一次做两个三明治。",
+          beerCrate: "啤酒",
+          beerOrder: "啤酒 {n}",
+          beerOrder1: "啤酒 1",
+          contaOpen: "开单",
+          contaBack: "回桌…",
+          contaTicket: "账单",
+          newMenu: "菜单新增：{x}",
+          menuFrios: "冷切（Queijo quente、Misto quente）",
+          menuBeer: "记账啤酒",
+          menuDoces: "甜点（Sonho、Bomba、Torta）",
+          sumFiado: "赊账收回",
+          sumBeer: "啤酒",
+          fiadoLine: "Fiado：{t}",
+          fiadoPaidS: "{name} 已还",
+          fiadoDoubleS: "{name} 双倍还",
+          fiadoSkipS: "{name} 赖账",
+          fiadoDouble: "{name} 双倍还钱 +{$amount}！",
+          docesCase: "DOCES",
           closesAt: "{t} 关门 · 剩 {left}",
           closeShopBtn: "关店",
           closeSure: "现在关？",
@@ -2599,8 +2691,8 @@
           swipeHint: "划一下切开",
           addQueijo: "+ QUEIJO",
           boardBusy: "砧板正在使用",
-          milkCrate: "LEITE",
-          milkOrder: "LEITE",
+          milkCrate: "袋装牛奶",
+          milkOrder: "袋装牛奶",
           bagHasMilk: "已经有牛奶了",
           soldLine: "售出：面包和牛奶 {a} · 食物 {b} · 饮品 {c}",
           starsWalk: "今天离店客人：{n}",
@@ -2858,7 +2950,7 @@
         { id: 'cachPensDrag',  src: 'cachaceiro', tgt: 'regular', range: 1, shift: 'any', trigger: 'near', effect: 'speed', mag: 0.6 },
         { id: 'cachPaysZe',    src: 'cachaceiro', tgt: 'deadbeat', range: 1, shift: 'night', trigger: 'arrive', effect: 'tip', tip: 0, noFiado: true, chance: 1, delay: 2, bark: 'Deixa comigo!' },
         { id: 'cachLoud',      src: 'cachaceiro', tgt: 'boss', range: 1, shift: 'any', trigger: 'near', effect: 'patience', mag: 1.4 },
-        { sig: true, id: 'pensScoldsZe',  src: 'regular', tgt: 'deadbeat', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: false, chance: 0.7, delay: 1.8, bark: 'Vai trabalhar, vagabundo!' },
+        { sig: true, id: 'pensScoldsZe',  src: 'regular', tgt: 'deadbeat', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: false, chance: 0.7, delay: 1.8, bark: 'Vai trabalhar, vagabundo!', notIfFiado: true }, // v6.8 (Gabe): not while she asks fiado herself
         { id: 'pensCalms',     src: 'regular', tgt: 'boss|clt', range: 1, shift: 'any', trigger: 'near', effect: 'patience', mag: 0.7 },
         { id: 'pensCalmsTip',  src: 'regular', tgt: 'boss|clt', range: 1, shift: 'any', trigger: 'arrive', effect: 'tip', tip: 3, chance: 1, delay: 1 },
         { id: 'pensCalmsPm',   src: 'regular+m', tgt: 'cop', range: 1, shift: 'any', trigger: 'near', effect: 'patience', mag: 0.7 },
@@ -2871,6 +2963,7 @@
         { sig: true, id: 'lawyerScaresPm', src: 'lawyer', tgt: 'fearsLawyer', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 1, delay: 1.5, bark: 'Advogado? Tô fora.' },
         { id: 'pmNervesDoutor', src: 'cop', tgt: 'boss', range: 0, shift: 'any', trigger: 'near', effect: 'patience', mag: 1.4 },
         { id: 'pmRushesClt',   src: 'cop', tgt: 'clt', range: 0, shift: 'any', trigger: 'near', effect: 'speed', mag: 1.5 },
+        { sig: true, id: 'doutorOneUp', src: 'boss', tgt: 'boss', range: 2, shift: 'any', trigger: 'arrive', effect: 'oneUp', chance: 0.3, delay: 2.5, bark: 'Pra mim o mesmo... e mais um!' }, // v6.8 (Gabe)
         { sig: true, id: 'carteirada',    src: 'boss', tgt: 'clt', range: 1, shift: 'morning', trigger: 'near', effect: 'priority', mag: 0.3, bark: 'Eu pedi primeiro...' },
         { id: 'doutorPaysClt', src: 'boss', tgt: 'clt', range: 1, shift: 'night', trigger: 'arrive', effect: 'tip', tip: 6, chance: 1, delay: 2, bark: 'Deixa comigo!' },
         { sig: true, id: 'zeBegs',        src: 'deadbeat', tgt: 'clt|boss', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 0.6, delay: 2, bark: 'Me arruma um trocado?' },
@@ -2928,6 +3021,7 @@
       }
       function socialActive(seat) { return seat && !seat.asleep && !(seat.drinkDone && seat.foodDone && seat.breadDone && !seat.drinking && !seat.eating); }
       function ruleFits(r, a, b, ia, ib) {
+        if (r.notIfFiado && a.fiado && !a.noFiado) return false;
         return (r.shift === 'any' || r.shift === getShift()) && (r.range === 0 || Math.abs(ia - ib) <= r.range)
           && tagMatch(a.char, r.src) && tagMatch(b.char, r.tgt);
       }
@@ -2990,6 +3084,7 @@
       // A client who leaves because of a neighbour: pays half of what was served; a penalty bolt is half a walkout.
       function boltSeat(i, penalty) {
         const seat = state.seats[i]; if (!seat) return;
+        if (seat.conta) closeConta(seat.conta, i, seat);
         let earn = 0;
         if (seat.drinkDone && !seat.recipe.none) earn += seat.recipe.pay ? seat.recipe.pay : 3;
         if (seat.food && seat.foodDone) earn += FOODS[seat.food].pay;
@@ -3035,7 +3130,7 @@
         socialCue(ti, si, kind, null);
         if (kind === 'pinga') {
           for (const s of r.rodada ? [src, tgt] : [tgt]) {
-            if (s.char.arch === 'cop' || s.visit === 'takeaway') continue;
+            if (s.char.arch === 'cop' || s.visit === 'takeaway' || s.visit === 'conta') continue;
             if (s.recipe.none) { s.recipe = RECIPES.find((x) => x.name === 'PINGA'); s.drinkDone = false; s.pingasLeft = r.lightweight ? 2 : 1; } // v6.7: an eater gets an extra pinga
             else if (!s.drinkDone && s.recipe.name !== 'PINGA') { s.recipe = RECIPES.find((x) => x.name === 'PINGA'); s.pingasLeft = r.lightweight ? 2 : 1; }
             else if (s.recipe.name === 'PINGA') s.pingasLeft += 1;
@@ -3047,6 +3142,16 @@
           tgt.socialTip = (tgt.socialTip || 0) + (r.tip || 0);
           if (r.noFiado) tgt.noFiado = true;
           sound.playCoin(true);
+        } else if (kind === 'oneUp') {
+          // v6.8 (Gabe): two Doutores outdo each other by ordering more food (the priciest on the menu).
+          const foods = getAvailableFoods();
+          if (!src.food && foods.length && src.visit !== 'takeaway' && src.visit !== 'conta') {
+            const best = foods.reduce((a, b) => (FOODS[b].pay > FOODS[a].pay ? b : a));
+            src.food = best; src.foodDone = false;
+            src.patience = Math.min(src.maxPatience, src.patience + src.maxPatience * 0.3);
+            addFloatingText(layout.seatXs[si], layout.cy - 80, '+ ' + best, COLORS.gold);
+          }
+          sound.playClink();
         } else if (kind === 'payAll') {
           state.seats.forEach((s, k) => { if (s && k !== si) s.socialTip = (s.socialTip || 0) + (r.mag || 0); });
           src.socialTip = (src.socialTip || 0) + (r.tip || 0);
@@ -3141,7 +3246,7 @@
         for (const i of rod) state.seats[i].socialSpeed *= 2;
         for (let j = 0; j < state.numSeats; j++) {
           const b = state.seats[j];
-          if (!socialActive(b) || b.leaving || rod.includes(j) || b.visit === 'takeaway' || !tagMatch(b.char, RODADA_PUSH_TGT)) continue;
+          if (!socialActive(b) || b.leaving || rod.includes(j) || b.visit === 'takeaway' || b.visit === 'conta' || !tagMatch(b.char, RODADA_PUSH_TGT)) continue;
           const key = `${b.uid}>rodadaPush`;
           if (state.socialRolled.has(key)) continue;
           state.socialRolled.add(key);
@@ -3349,9 +3454,38 @@
         'QUEIJO QUENTE': { pay: 10, station: 'chapa',   shape: 'queijo' },
         'MISTO QUENTE':  { pay: 15, station: 'chapa',   shape: 'misto' },
         'COXINHA': { pay: 8, station: 'vitrine', shape: 'coxinha' },
-        'QUIBE':   { pay: 8, station: 'vitrine', shape: 'quibe' }
+        'QUIBE':   { pay: 8, station: 'vitrine', shape: 'quibe' },
+        // v6.8 (Gabe): the doces case, late game.
+        'SONHO': { pay: 6, station: 'doces', shape: 'sonho' },
+        'BOMBA': { pay: 8, station: 'doces', shape: 'bomba' },
+        'TORTA': { pay: 12, station: 'doces', shape: 'torta' }
       };
       const VITRINE_FOODS = ['COXINHA', 'QUIBE'];
+      const DOCE_FOODS = ['SONHO', 'BOMBA', 'TORTA'];
+      const DOCES_MAX = 4, DOCES_RESTOCK_SEC = 16;
+      // v6.8 (Gabe): progression. The menu grows by itself on fixed days; equipment is bought when you choose.
+      const FRIOS_DAY = 3, BEER_DAY = 4, DOCES_DAY = 6;
+      const FIX_CHAPA_COST = 150, CHAPA2_COST = 350;
+      // v6.8 (Gabe): beer on a tab ("abre uma conta"). They take bottles to a table we don't see, come back for more
+      // rounds, and pay everything at the caixa at the end.
+      const BEER_PAY = 12; // R$ 1,20 a garrafa (Hypothesis)
+      const CONTA_ARCH = ['regular', 'clt', 'cop', 'boss', 'maraja'];
+      const CONTA_CHANCE = { lunch: 0.05, afternoon: 0.07, eveningRush: 0.12, night: 0.15 }; // mostly after work
+      const ZE_DOUBLE_CHANCE = 0.2; // v6.8 (Gabe): sometimes Zé pays the tab back double
+      function friosOn() { return state.day >= FRIOS_DAY || !!state.devAllMenu; }
+      function beerOn() { return !state.walk && !state.scenario && (state.day >= BEER_DAY || !!state.devAllMenu); }
+      function docesOn() { return !state.walk && (state.day >= DOCES_DAY || !!state.devAllMenu); }
+      function chapaWorks() { return state.unlockedChapa && state.chapaFixed; }
+      function chapaSlots() { return state.chapa2 ? 2 : 1; }
+      function chapaSlotX(k) { return chapaSlots() === 2 ? layout.chapaX + (k === 0 ? -1 : 1) * layout.chapaW / 4 : layout.chapaX; }
+      function chapaSlotAt(x) { return chapaSlots() === 2 && x >= layout.chapaX ? 1 : 0; }
+      function freeChapaSlot() { for (let k = 0; k < chapaSlots(); k++) if (!state.chapas[k].hasBread) return k; return state.chapaSlot || 0; }
+      function newMenuToday() {
+        if (state.day === FRIOS_DAY) return tr('menuFrios');
+        if (state.day === BEER_DAY) return tr('menuBeer');
+        if (state.day === DOCES_DAY) return tr('menuDoces');
+        return '';
+      }
       // Bread from day 1 (Gabe, 2026-12-19): a basket of paper bags of pão francês on the counter. Most clients add a bag to
       // their order; drag a bag out and slide it like a cup. Tap the basket to pay for a fornada that refills it.
       // v2 (Gabe, 2026-12-19): each order wants a random count of pães in a paper bag. Bags come from the SACOS stack;
@@ -3361,7 +3495,7 @@
       const BREAD_CHANCE = 0.6;
       const BAG_MAX = 6;
       const MILK_PAY = 6; // v6.7: leite de saquinho, R$ 0,60 (separate from the leite you pour)
-      const BREAD_COUNTS = [1, 2, 2, 3, 3, 4, 4, 5, 6];
+      const BREAD_COUNTS = [2, 2, 3, 3, 4, 4, 5, 6]; // v6.8 (Gabe): nobody buys just 1 pão
       const FORNADA_COST = 12;
       // ---------- Phase 1 (v5.0, Gabe 2026-12-19) ----------
       // Scope of phase 1: reach R$ 5000. Checked at the end of a won day.
@@ -3382,6 +3516,7 @@
       function pickVisit(char) {
         if (char.arch === 'cachaceiro') return 'drink';
         if (state.walk || state.scenario) return 'drink';
+        if (beerOn() && CONTA_ARCH.includes(char.arch) && Math.random() < (CONTA_CHANCE[dayPeriod().key] || 0)) return 'conta';
         const v = dayPeriod().visit || { take: 0.3, eat: 0.4, drink: 0.3 };
         // Fresh bread pulls take-away up; an empty basket with no fornada coming pushes it down (milk only).
         const take = v.take * (breadHot() ? 1.25 : (state.bread <= 0 && state.fornadaTimer <= 0 ? 0.5 : 1));
@@ -3395,7 +3530,7 @@
         const per = dayPeriod();
         const wk = isWeekend() ? 0.7 : 1;
         if (!breadHot()) {
-          return { chance: (per.rush ? 0.6 : 0.3) * wk, count: () => 1 + Math.floor(Math.random() * 3) };
+          return { chance: (per.rush ? 0.6 : 0.3) * wk, count: () => 2 + Math.floor(Math.random() * 3) };
         }
         const minLeft = BREAD_HOT_MIN - (clockMin() - state.breadBakedMin);
         const secLeft = minLeft / 60 * SEC_PER_GAME_HOUR;
@@ -3404,7 +3539,7 @@
         const want = Math.max(0, state.bread - owed) * (0.85 + Math.random() * 0.3);
         const perClient = want / expected;
         const chance = Math.min(0.95, Math.max(0.75, perClient / 2.5)) * (isWeekend() ? 0.85 : 1); // v6.4: most clients buy on a fresh fornada
-        return { chance, count: () => Math.max(1, Math.min(6, Math.round(perClient / Math.max(0.3, chance) * (0.7 + Math.random() * 0.6)))) };
+        return { chance, count: () => Math.max(2, Math.min(6, Math.round(perClient / Math.max(0.3, chance) * (0.7 + Math.random() * 0.6)))) };
       }
       // Automated systems are on/off toggles on the setup card; staff cost a salary each day they work (TV and rotisserie are free).
       // own: the state flag set when bought. daily: R$ charged when the store opens, only for those switched on.
@@ -3538,6 +3673,7 @@
       function bagOrderText(seat) {
         // What is still missing (an order can arrive in more than one bag).
         const parts = [];
+        if (seat.beerWant) { const nb = seat.beerWant - (seat.beerGot || 0); if (nb > 0) parts.push(tr('beerOrder', { n: nb })); }
         if (bagNeedP(seat) > 0) parts.push(tr('breadOrder', { n: bagNeedP(seat) }));
         if (bagNeedL(seat)) parts.push(tr('milkOrder'));
         return parts.join(' + ');
@@ -4146,6 +4282,8 @@
         day: 1,
         numSeats: 2,
         unlockedChapa: true, // v6.7: the chapa is there from day 1
+        chapaFixed: false, chapa2: false, devAllMenu: false, // v6.8 (Gabe): it starts broken; fixing it is the first upgrade
+        contas: [], tabReturns: [], fiadoLog: [], docesTimer: 0,
         unlockedVitrine: false,
         seatAllowanceLevel: 0,
         poisons: 0, // roach baits owned (0-3), placed as stations poison0..poison2
@@ -4222,7 +4360,7 @@
         pest: null,
         pests: [],
         pestTimer: 9,
-        chapa: { hasBread: false, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false },
+        chapas: [freshChapa(), freshChapa()], chapaSlot: 0, // v6.8: up to two spots; state.chapa is the active one
         particles: [],
         floatingTexts: [],
         nextOrderTimer: 7.5,
@@ -4233,7 +4371,7 @@
         tallyInterval: null,
         copFearTimer: 0,
         uidCounter: 0, bolts: 0, socialTick: 0, socialQueue: [], socialLinks: [], nearLinks: [], socialRolled: new Set(), scenario: null, socialDebug: false, socialLog: [], queue: [], lastShift: 'morning', nightBlend: 0,
-        vitrine: { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX },
+        vitrine: { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX, 'SONHO': DOCES_MAX, 'BOMBA': DOCES_MAX, 'TORTA': DOCES_MAX },
         vitrineTimer: 0,
         bread: BREAD_MAX,
         fornadaTimer: 0,
@@ -4246,8 +4384,13 @@
         pendingFiado: null
       };
 
+      Object.defineProperty(state, 'chapa', {
+        get() { return this.chapas[this.chapaSlot || 0]; },
+        set(v) { this.chapas[this.chapaSlot || 0] = v; },
+        enumerable: true
+      });
       function hasFoodUnlocked() {
-        return state.unlockedChapa || state.unlockedVitrine;
+        return chapaWorks() || state.unlockedVitrine || docesOn();
       }
 
       // v5.8: what's on the chapa decides the order name (pão na chapa, queijo quente, misto quente).
@@ -4303,8 +4446,9 @@
 
       function getAvailableFoods() {
         const list = [];
-        if (state.unlockedChapa) list.push('PÃO NA CHAPA', 'QUEIJO QUENTE', 'MISTO QUENTE');
+        if (chapaWorks()) { list.push('PÃO NA CHAPA'); if (friosOn()) list.push('QUEIJO QUENTE', 'MISTO QUENTE'); }
         if (state.unlockedVitrine) list.push('COXINHA', 'QUIBE');
+        if (docesOn()) list.push(...DOCE_FOODS);
         return list;
       }
 
@@ -4419,10 +4563,12 @@
           list.push({ key: 'chapa', label: 'stChapa', r: 46 });
           list.push({ key: 'board', label: 'boardLbl', r: 22 }); // v6.7 step 2: tábua for slicing the pão
           // v5.8 (Gabe): queijo and presunto stacks beside the chapa; drag them onto the pão.
-          list.push({ key: 'queijo', label: 'stQueijo', r: 20 }, { key: 'presunto', label: 'stPresunto', r: 20 });
+          if (friosOn()) list.push({ key: 'queijo', label: 'stQueijo', r: 20 }, { key: 'presunto', label: 'stPresunto', r: 20 });
         }
         if (state.hasHelper) list.push({ key: 'postLimpeza', label: 'postLimpeza', r: 22 }, { key: 'postPreparo', label: 'postPreparo', r: 22 });
         if (state.unlockedVitrine) list.push({ key: 'vitrine', label: 'stVitrine', r: 46 });
+        if (beerOn()) list.push({ key: 'beer', label: 'beerCrate', r: 24 });
+        if (docesOn()) list.push({ key: 'doces', label: 'docesCase', r: 40 });
         if (state.hasRotisserie) list.push({ key: 'rotisserie', label: 'stRotisserie', r: 34 });
         list.push({ key: 'tv', label: 'stTv', r: 30 }); // v6.4 (Gabe): Grandpa's broken TV can be moved too
         for (let k = 0; k < Math.min(state.poisons || 0, MAX_POISONS); k++) list.push({ key: 'poison' + k, label: 'bait', r: 24 });
@@ -4443,7 +4589,8 @@
           const counterH = Math.max(185, Math.min(250, H * 0.30));
           // Portrait (Gabe, 2026-12-19): push the play area down toward the thumbs, so the station rows end just above the
           // bottom HUD (about 56 px); the counter never goes above where it used to be.
-          const cy = Math.max(122, H * 0.19, H - 60 - counterH - 236);
+          const cy = Math.max(122, H * 0.19, H - 60 - counterH - (docesOn() ? 306 : 236));
+          const bx = beerOn() ? [0.17, 0.39, 0.61] : [0.22, 0.50, 0.78]; // v6.8: the beer crate joins the drinks row
           const seatXs = [];
           for (let i = 0; i < n; i++) {
             seatXs.push(cx + counterW * ((i + 0.5) / n));
@@ -4468,12 +4615,18 @@
             plateStackY: cy + counterH - 36,
             spawnX: cx + counterW * 0.5,
             spawnY: cy + counterH - 38,
-            bottleCafeX: cx + counterW * 0.22,
+            bottleCafeX: cx + counterW * bx[0],
             bottleCafeY: row1Y,
-            bottleLeiteX: cx + counterW * 0.50,
+            bottleLeiteX: cx + counterW * bx[1],
             bottleLeiteY: row1Y,
-            bottlePingaX: cx + counterW * 0.78,
+            bottlePingaX: cx + counterW * bx[2],
             bottlePingaY: row1Y,
+            beerX: cx + counterW * 0.81,
+            beerY: row1Y,
+            docesX: cx + counterW * 0.5,
+            docesY: row3Y + 72,
+            docesW: Math.min(140, counterW * 0.42),
+            docesH: 54,
             cashierX: cx + counterW * 0.11,
             cashierY: row2Y,
             cashierW: 48,
@@ -4551,7 +4704,7 @@
           { key: 'leite', w: 54 },
           { key: 'pinga', w: 54 }
         ];
-        if (state.unlockedChapa) groupItems.push({ key: 'board', w: 40 }, { key: 'chapa', w: cw }, { key: 'ing', w: 40 });
+        if (state.unlockedChapa) { groupItems.push({ key: 'board', w: 40 }, { key: 'chapa', w: cw }); if (friosOn()) groupItems.push({ key: 'ing', w: 40 }); }
         if (state.unlockedVitrine) groupItems.push({ key: 'vitrine', w: vw });
         const totalGroupW = groupItems.reduce((sum, item) => sum + item.w, 0) + groupGap * (groupItems.length - 1);
         let gx = midX - totalGroupW * 0.5;
@@ -4575,6 +4728,12 @@
           sacksY: cy + counterH - (isShort ? 36 : 46),
           milkX: cx + counterW - 52 * sScale - 128,
           milkY: cy + counterH - (isShort ? 36 : 46),
+          beerX: cx + counterW - 52 * sScale - 184,
+          beerY: cy + counterH - (isShort ? 36 : 46),
+          docesX: groupPos.leite,
+          docesY: stationY + (isShort ? 50 : 66),
+          docesW: Math.max(96, 120 * sScale),
+          docesH: isShort ? 46 : 54,
           spawnX: cx + counterW * 0.5,
           spawnY: cy + counterH - (isShort ? 34 : 44),
           cashierX: cx + 34 * sScale,
@@ -4698,13 +4857,27 @@
           x, sx: x, tx: layout.cashierX, phase: walks ? 'bounce' : 'coins', t: 0, amount, perfect: !!perfect
         });
       }
+      // v6.8: someone who isn't at the counter walks in from the door to pay (Zé's fiado, a conta from the tables).
+      function payFromDoor(char, amount, opts = {}) {
+        if (!(amount > 0)) return;
+        const x0 = layout.cx + layout.counterW - 12;
+        state.payers.push({
+          fig: { char, drinking: true, eating: false, complaints: 0, complainTimer: 0, cue: null, look: -1, asleep: false, leaving: null, drunkLevel: 0, recipe: NO_DRINK },
+          x: x0, sx: x0, tx: layout.cashierX, phase: 'walk', t: 0, amount, perfect: false, text: opts.text || null, ledger: opts.ledger || null, log: opts.log || null
+        });
+      }
+      function payerBook(pr) {
+        if (pr.ledger) ledgerAdd(pr.ledger, pr.amount);
+        if (pr.log) state.fiadoLog.push(pr.log);
+      }
       function payerLand(pr) {
+        payerBook(pr);
         state.score += pr.amount;
         state.caixaTake = (state.caixaTake || 0) + pr.amount;
         sound.playCoin(pr.amount >= 16);
         popCashBadge();
         addParticles(layout.cashierX, layout.cashierY - 10, COLORS.gold, 10, 100);
-        addFloatingText(layout.cashierX, layout.cashierY - 40, tr(pr.perfect ? 'perfectCash' : 'plainCash', { amount: pr.amount }), COLORS.gold);
+        addFloatingText(layout.cashierX, layout.cashierY - 40, pr.text || tr(pr.perfect ? 'perfectCash' : 'plainCash', { amount: pr.amount }), COLORS.gold);
       }
       function updatePayers(dt) {
         for (let i = state.payers.length - 1; i >= 0; i--) {
@@ -4719,9 +4892,63 @@
           else if (pr.phase === 'gone' && pr.t >= 0.4) state.payers.splice(i, 1);
         }
       }
+      function contaRoundDone(i, seat) {
+        const ct = seat.conta;
+        ct.owed += BEER_PAY * (seat.beerGot || 0);
+        countItem('drink');
+        state.served += 1;
+        if (ct.round < ct.rounds && !(state.timerEnabled && state.elapsed >= getShiftDuration())) {
+          ct.away = true; ct.back = 22 + Math.random() * 22;
+          addFloatingText(layout.seatXs[i], layout.cy - 68, tr('contaBack'), COLORS.gold);
+          state.seats[i] = null; state.seatCool[i] = 0.6;
+          return;
+        }
+        closeConta(ct, i, seat);
+        state.seats[i] = null;
+      }
+      function closeConta(ct, i = -1, seat = null) {
+        const k = state.contas.indexOf(ct);
+        if (k < 0) return;
+        state.contas.splice(k, 1);
+        const amount = Math.round(ct.owed * payMultiplier());
+        if (!(amount > 0)) return;
+        ledgerAdd('beer', ct.owed); ledgerAdd('bonus', amount - ct.owed);
+        if (i >= 0 && seat) payAtCaixa(i, seat, amount, false, true);
+        else payFromDoor(ct.char, amount);
+      }
+      function updateTabsAndContas(dt) {
+        const closing = state.timerEnabled && state.elapsed >= getShiftDuration();
+        for (const ct of [...state.contas]) {
+          if (!ct.away) continue;
+          ct.back -= dt;
+          if (closing) { closeConta(ct); continue; }
+          if (ct.back <= 0) {
+            ct.away = false; ct.queued = true;
+            state.queue.push({ char: ct.char, wait: queueWaitSec(), maxWait: queueWaitSec(), conta: ct });
+          }
+        }
+        for (const tb of state.tabReturns || []) {
+          if (tb.done || state.elapsed < tb.at) continue;
+          tb.done = true;
+          const ch = CHARACTERS.find((c) => c.key === tb.key) || CHARACTERS.find((c) => c.name === tb.name) || CHARACTERS[0];
+          payFromDoor(ch, tb.amount, { text: tr(tb.double ? 'fiadoDouble' : 'fiadoPaid', { name: tb.name, amount: tb.amount }), ledger: 'fiado', log: tr(tb.double ? 'fiadoDoubleS' : 'fiadoPaidS', { name: tb.name }) });
+        }
+      }
+      function settleDayTabs() {
+        // Day end: open contas pay what they owe; tabs due today that haven't walked in yet count as paid.
+        for (const ct of [...(state.contas || [])]) {
+          const k = state.contas.indexOf(ct); state.contas.splice(k, 1);
+          if (ct.owed > 0) { const a = Math.round(ct.owed * payMultiplier()); state.score += a; ledgerAdd('beer', ct.owed); ledgerAdd('bonus', a - ct.owed); }
+        }
+        for (const tb of state.tabReturns || []) {
+          if (tb.done) continue;
+          tb.done = true; state.score += tb.amount; ledgerAdd('fiado', tb.amount);
+          state.fiadoLog.push(tr(tb.double ? 'fiadoDoubleS' : 'fiadoPaidS', { name: tb.name }));
+        }
+      }
       function flushPayers() {
         // Day end: anyone still on the way counts as paid.
-        for (const pr of state.payers || []) if (pr.phase !== 'gone') { state.score += pr.amount; state.caixaTake = (state.caixaTake || 0) + pr.amount; }
+        for (const pr of state.payers || []) if (pr.phase !== 'gone') { payerBook(pr); state.score += pr.amount; state.caixaTake = (state.caixaTake || 0) + pr.amount; }
         state.payers = [];
       }
       function drawPayers() {
@@ -4781,7 +5008,7 @@
       function helperDropJob() {
         const h = state.helper;
         if (h.job && h.job.kind === 'slice') state.bread += 1; // the pão goes back in the basket
-        if (state.chapa.byHelper) state.chapa.byHelper = false; // whatever is on the chapa is yours now
+        for (const c of state.chapas) if (c.byHelper) c.byHelper = false; // whatever is on the chapa is yours now
         h.job = null; h.jobT = 0;
       }
       function switchHelperPost(to) {
@@ -4893,7 +5120,14 @@
         const h = state.helper;
         if (!autoOn('helper') || state.walk) { if (h.job) helperDropJob(); return; }
         if (h.moveT > 0) { h.moveT = Math.max(0, h.moveT - dt); return; }
-        if (h.post === 'preparo') preparoTick(dt); else limpezaTick(dt);
+        if (h.post === 'preparo') {
+          if (!chapaWorks()) return;
+          const prevSlot = state.chapaSlot;
+          state.chapaSlot = h.job && h.job.slot != null ? h.job.slot : freeChapaSlot();
+          preparoTick(dt);
+          if (h.job && h.job.slot == null) h.job.slot = state.chapaSlot;
+          state.chapaSlot = prevSlot;
+        } else limpezaTick(dt);
       }
       function drawPerson(x, y, shirt, apron, s = 1) {
         ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
@@ -5028,7 +5262,7 @@
         for (const k of classes) { roll -= wOf(k); if (roll < 0) { cls = k; break; } }
         const pool = CHARACTERS.filter((c) => c.arch === cls);
         // Avoid twins: prefer someone who isn't already seated or in line.
-        const here = new Set(state.seats.filter(Boolean).map((x) => x.char.key).concat((state.queue || []).map((q) => q.char.key)));
+        const here = new Set(state.seats.filter(Boolean).map((x) => x.char.key).concat((state.queue || []).map((q) => q.char.key)).concat((state.contas || []).map((c) => c.char.key)));
         let fresh = pool.filter((c) => !here.has(c.key));
         if (cls === 'cop' && copDrinking && fresh.some((c) => c.sex === 'f')) fresh = fresh.filter((c) => c.sex === 'f');
         const from = fresh.length ? fresh : pool;
@@ -5042,8 +5276,9 @@
       function queueWaitSec() { return state.day <= 2 ? 45 : 36; } // more time for bread bags (Gabe, 2026-12-19)
       function updateQueue(dt) {
         for (const q of state.queue) if (!state.walk) q.wait -= dt * tvCalm();
+        for (const q of state.queue) if (q.wait <= 0 && q.conta) closeConta(q.conta); // tired of the line: they pay what they owe and go
         state.queue = state.queue.filter((q) => q.wait > 0);
-        while (state.queue.length && getOpenSeats(state.queue[0].char).length) spawnOrder(-1, state.queue.shift().char, true);
+        while (state.queue.length && getOpenSeats(state.queue[0].char).length) { const q0 = state.queue.shift(); spawnOrder(-1, q0.char, true, q0.conta || null); }
       }
       function updateSlingQueue(dt) {
         for (const q of state.slingQueue) {
@@ -5093,7 +5328,7 @@
         ctx.beginPath(); ctx.moveTo(x0 - 6, y + r + 6); ctx.lineTo(x0 + 6, y + r + 6); ctx.lineTo(x0, y + r + 13); ctx.fill();
       }
 
-      function spawnOrder(preferredSeat = -1, forceChar = null, fromQueue = false) {
+      function spawnOrder(preferredSeat = -1, forceChar = null, fromQueue = false, conta = null) {
         const char = forceChar || pickCharacter();
         const openSeats = getOpenSeats(char);
         if (!fromQueue && (openSeats.length === 0 || state.queue.length > 0)) {
@@ -5106,7 +5341,7 @@
           : openSeats[0]; // clients take the first free seat (MECHANICS: pairing)
 
         const A = archOf(char);
-        const visit = pickVisit(char);
+        const visit = conta ? 'conta' : pickVisit(char);
         const menu = A.drinks ? RECIPES.filter((r) => A.drinks.includes(r.name)) : RECIPES;
         const per = dayPeriod();
         const rw = (r) => (per.drinks || {})[r.name] ?? 1;
@@ -5126,12 +5361,13 @@
         let food = null;
         const wantsFood = availFoods.length > 0 && (visit === 'eat' || (char.arch === 'cachaceiro' && Math.random() < 0.5));
         if (wantsFood) {
-          const fw = (f) => (per.foods || {})[f] ?? 1;
+          const sweetTooth = ['patricinha', 'bonita', 'boss'].includes(char.arch);
+          const fw = (f) => ((per.foods || {})[f] ?? 1) * (DOCE_FOODS.includes(f) ? (sweetTooth ? 3 : 0.7) : 1);
           let froll = Math.random() * availFoods.reduce((sum, f) => sum + fw(f), 0);
           food = availFoods[availFoods.length - 1];
           for (const f of availFoods) { froll -= fw(f); if (froll < 0) { food = f; break; } }
         }
-        if (visit === 'takeaway' || (visit === 'eat' && Math.random() >= EAT_DRINK_CHANCE)) { recipe = NO_DRINK; }
+        if (visit === 'takeaway' || visit === 'conta' || (visit === 'eat' && Math.random() >= EAT_DRINK_CHANCE)) { recipe = NO_DRINK; }
         let wantsBread = false, breadCountWanted = 0, wantsMilk = false;
         if (visit === 'takeaway') {
           const breadOk = state.bread > 0 || state.fornadaTimer > 0;
@@ -5181,6 +5417,15 @@
           fiado: char.arch === 'deadbeat' || (state.fiadoOpen && (state.fiadoWitnesses || []).includes(char.key) && !FIADO_NEVER.includes(char.arch) && Math.random() < FIADO_SPREAD_CHANCE)
         };
         // Fiado askers wait twice as long (Gabe, 2026-12-19): they're in no hurry, they're not paying.
+        if (visit === 'conta') {
+          const so = state.seats[idx];
+          const ct = conta || { char, rounds: 2 + Math.floor(Math.random() * 3), round: 0, owed: 0, away: false, back: 0 };
+          ct.round += 1; ct.away = false; ct.queued = false;
+          so.conta = ct; so.fiado = false;
+          so.beerWant = Math.random() < 0.5 ? 2 : (Math.random() < 0.6 ? 1 : 3); so.beerGot = 0;
+          so.bread = true; so.breadDone = false; so.breadCount = 0; so.milk = false;
+          if (!conta) { state.contas.push(ct); setTimeout(() => addFloatingText(layout.seatXs[idx], layout.cy - 68, tr('contaOpen'), COLORS.gold), 400); }
+        }
         if (state.seats[idx].fiado) { state.seats[idx].patience *= 2; state.seats[idx].maxPatience *= 2; }
         if (char.arch === 'cop') sound.playRadio();
       }
@@ -5321,6 +5566,8 @@
           box.appendChild(row);
         };
 
+        addItem(tr('shopFixChapa'), tr('shopFixChapaD'), FIX_CHAPA_COST, state.chapaFixed, () => { state.chapaFixed = true; });
+        if (state.chapaFixed) addItem(tr('shopChapa2'), tr('shopChapa2D'), CHAPA2_COST, state.chapa2, () => { state.chapa2 = true; });
         addItem(tr('shopVitrine'), tr('shopVitrineD'), UNLOCK_VITRINE_COST, state.unlockedVitrine, () => { state.unlockedVitrine = true; });
         // v6.4 (Gabe): slingshot upgrade removed for now; the Faxineira takes its place (pay each time you want her).
         const faxBooked = state.faxDay === state.day + 1;
@@ -5340,7 +5587,7 @@
         const box = document.getElementById('day-summary');
         if (!box) return;
         const L = state.ledger || {};
-        const earnRows = [['sumDrinks', 'drinks'], ['sumFood', 'food'], ['sumBread', 'bread'], ['sumFrango', 'frango'], ['sumTips', 'tips'], ['sumBonus', 'bonus'], ['sumOther', 'other']];
+        const earnRows = [['sumDrinks', 'drinks'], ['sumFood', 'food'], ['sumBread', 'bread'], ['sumBeer', 'beer'], ['sumFiado', 'fiado'], ['sumFrango', 'frango'], ['sumTips', 'tips'], ['sumBonus', 'bonus'], ['sumOther', 'other']];
         const costRows = [['sumSalaries', 'salaries'], ['sumRefills', 'refills'], ['sumFornadas', 'fornadas'], ['sumBroken', 'broken']];
         const row = (label, v, cls) => `<div class="sum-row ${cls}"><span>${tr(label)}</span><span>${money(v)}</span></div>`;
         const st = state.dayStarsGot || 0;
@@ -5351,12 +5598,14 @@
         html += row('sumTotal', earnT, 'tot') + `</div><div class="sum-col"><div class="sum-h">${tr('sumExpenses')}</div>`;
         for (const [l, k] of costRows) if (L[k]) { html += row(l, L[k], 'neg'); costT += L[k]; }
         html += row('sumTotal', costT, 'tot neg') + `</div>`;
+        if ((state.fiadoLog || []).length) html += `<div class="sum-net">${tr('fiadoLine', { t: state.fiadoLog.join(' · ') })}</div>`;
         html += `<div class="sum-net">${tr('soldLine', { a: L.n_bag || 0, b: L.n_food || 0, c: L.n_drink || 0 })}</div>`;
         html += `<div class="sum-net">${tr('sumNet')} ${money(earnT - costT)} · ${tr('goalLabel', { n: PHASE1_GOAL })}</div>`;
         box.innerHTML = html;
         box.classList.toggle('hidden', !won);
       }
       function endGame(won, msg) {
+        settleDayTabs();
         flushPayers();
         if (won && state.moneyDrops.length) {
           const left = state.moneyDrops.reduce((a, m) => a + m.amount, 0);
@@ -5414,6 +5663,7 @@
         } else {
           state.day = 1;
           state.unlockedChapa = true;
+          state.chapaFixed = false; state.chapa2 = false; state.devAllMenu = false;
           state.unlockedVitrine = false;
           state.seatAllowanceLevel = 0;
           state.poisons = 0;
@@ -5452,16 +5702,18 @@
         document.getElementById('btn-layout-reset')?.classList.add('hidden');
         state.pendingFiado = null;
         document.getElementById('fiado-modal')?.classList.add('hidden');
+        state.tabReturns = []; state.fiadoLog = [];
         if (nextDay && state.fiadoTabs.length > 0) {
           const remaining = [];
           for (const tab of state.fiadoTabs) {
             if (state.day >= tab.payDay) {
               if (tab.willPay) {
                 if (isPayday()) tab.amount = Math.round(tab.amount * 1.5); // v6.0: payday, tabs come back with interest
-                state.score += tab.amount;
-                addFloatingText(W * 0.5, H * 0.22, tr('fiadoPaid', { name: tab.name, amount: tab.amount }), COLORS.ok);
-                sound.playCoin(true);
+                // v6.8 (Gabe): they walk in during the day and pay at the caixa, so you see it. Sometimes Zé pays double.
+                const dbl = (tab.isZe || tab.name === 'Zé do Fiado') && Math.random() < ZE_DOUBLE_CHANCE;
+                state.tabReturns.push({ name: tab.name, key: tab.key, amount: tab.amount * (dbl ? 2 : 1), double: dbl, at: 8 + Math.random() * 50 });
               } else {
+                state.fiadoLog.push(tr('fiadoSkipS', { name: tab.name }));
                 addFloatingText(W * 0.5, H * 0.22, tr('fiadoSkipped', { name: tab.name }), COLORS.danger);
               }
             } else {
@@ -5508,7 +5760,8 @@
         state.pest = null;
         state.pests = [];
         state.pestTimer = state.day <= 2 ? 25 : 10;
-        state.chapa = freshChapa();
+        state.chapas = [freshChapa(), freshChapa()]; state.chapaSlot = 0;
+        state.contas = []; state.docesTimer = 0;
         state.board = freshBoard(); state.boardSwipe = null; state.draggingSliced = false;
         state.particles = [];
         state.floatingTexts = [];
@@ -5516,7 +5769,7 @@
         state.shakeTime = 0;
         state.copFearTimer = 0;
         state.queue = []; state.bolts = 0; state.socialTick = 0; state.socialQueue = []; state.socialLinks = []; state.nearLinks = []; state.socialRolled = new Set(); state.scenario = null; state.lastShift = 'morning'; state.nightBlend = 0;
-        state.vitrine = { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX };
+        state.vitrine = { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX, 'SONHO': DOCES_MAX, 'BOMBA': DOCES_MAX, 'TORTA': DOCES_MAX };
         state.vitrineTimer = 0;
         state.bread = BREAD_MAX;
         state.breadBakedMin = DAY_START_MIN; // the store opens with a fresh fornada
@@ -5596,6 +5849,13 @@
         return state.unlockedVitrine && Math.abs(x - layout.vitrineX) <= layout.vitrineW * 0.5 && Math.abs(y - layout.vitrineY) <= layout.vitrineH * 0.5;
       }
 
+      function isInsideDoces(x, y) {
+        return docesOn() && Math.abs(x - layout.docesX) <= layout.docesW * 0.5 && Math.abs(y - layout.docesY) <= layout.docesH * 0.5;
+      }
+      function docesFoodAt(x) {
+        const k = Math.floor((x - (layout.docesX - layout.docesW / 2)) / (layout.docesW / 3));
+        return DOCE_FOODS[Math.max(0, Math.min(2, k))];
+      }
       function vitrineFoodAt(x) {
         return VITRINE_FOODS[x < layout.vitrineX ? 0 : 1];
       }
@@ -5630,7 +5890,7 @@
             : ((seat.recipe.pay || 0) + (seat.food ? FOODS[seat.food].pay : 0)) * A0.payMul + A0.payBonus + breadEarn;
           // No pop-up (Gabe, 2026-12-19): serving a fiado asker IS saying yes (slapping them is the no). The tab goes on the book.
           state.fiadoTabs.push({
-            name: seat.char.name,
+            name: seat.char.name, key: seat.char.key, isZe,
             amount: tabAmount,
             payDay: state.day + 1 + Math.floor(Math.random() * 2),
             willPay: Math.random() < (isZe ? 0.65 : 0.85)
@@ -5717,6 +5977,27 @@
         // Already refused by this customer while it sits here: stay quiet (no clink/text every frame).
         if (item.rejectedBy === seat) return false;
 
+        if (item.kind === 'bag' && (item.isBeer || seat.conta)) {
+          // v6.8: a conta client only takes beer; beer only goes to a conta client.
+          if (!item.isBeer || !seat.conta || (seat.beerGot || 0) >= seat.beerWant) {
+            sound.playClink();
+            addFloatingText(item.x, item.y - 24, seat.conta ? bagOrderText(seat) : tr('noBreadWanted'), COLORS.danger);
+            item.rejectedBy = seat;
+            return false;
+          }
+          seat.beerGot = (seat.beerGot || 0) + 1;
+          const bi = state.glasses.indexOf(item);
+          if (bi >= 0) state.glasses.splice(bi, 1);
+          sound.playClink();
+          if (seat.beerGot < seat.beerWant) {
+            addFloatingText(layout.seatXs[seatIdx], layout.coasterY - 24, '✓ ' + bagOrderText(seat) + '?', COLORS.gold);
+            seat.patience = Math.min(seat.maxPatience, seat.patience + seat.maxPatience * 0.15);
+            return true;
+          }
+          addParticles(layout.seatXs[seatIdx], layout.coasterY, '#c8902e', 8, 90);
+          contaRoundDone(seatIdx, seat);
+          return true;
+        }
         if (item.kind === 'bag') {
           if (seat.breadDone) {
             addFloatingText(item.x, item.y - 24, tr('noBreadWanted'), COLORS.danger);
@@ -5899,6 +6180,9 @@
         if (state.draggingSliced) {
           state.draggingSliced = false;
           if (isInsideChapa(pos.x, pos.y)) {
+            if (!chapaWorks()) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaBroken'), COLORS.danger); return; }
+            state.chapaSlot = chapaSlotAt(pos.x);
+            if (state.chapa.hasBread) state.chapaSlot = freeChapaSlot();
             if (state.chapa.hasBread) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaBusy'), COLORS.danger); return; }
             state.board = freshBoard();
             state.chapa = freshChapa();
@@ -5931,7 +6215,7 @@
           }
           // One pão per drag, dropped into a paper bag on the counter.
           let bag = null, bd = 36;
-          for (const g of state.glasses) { const d = Math.hypot(pos.x - g.x, pos.y - g.y); if (g.kind === 'bag' && !g.isMilk && d <= bd) { bag = g; bd = d; } }
+          for (const g of state.glasses) { const d = Math.hypot(pos.x - g.x, pos.y - g.y); if (g.kind === 'bag' && !g.isMilk && !g.isBeer && d <= bd) { bag = g; bd = d; } }
           if (!bag) { addFloatingText(pos.x, pos.y - 20, tr('needBag'), COLORS.danger); return; }
           if (bag.count >= BAG_MAX) { addFloatingText(bag.x, bag.y - 26, tr('bagFull'), COLORS.danger); return; }
           state.bread -= 1;
@@ -5947,6 +6231,8 @@
           const ing = state.draggingIngredient;
           state.draggingIngredient = null;
           if (!isInsideChapa(pos.x, pos.y)) return;
+          state.chapaSlot = chapaSlotAt(pos.x);
+          if (!state.chapa.hasBread && chapaSlots() === 2) state.chapaSlot = 1 - state.chapaSlot;
           const c = state.chapa;
           if (!c.hasBread) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaNeedPao'), COLORS.danger); return; }
           if (c.burned) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('burned'), COLORS.danger); return; }
@@ -5976,6 +6262,16 @@
           return;
         }
 
+        if (state.draggingBeer) {
+          state.draggingBeer = false;
+          if (Math.hypot(pos.x - layout.beerX, pos.y - layout.beerY) <= 30) return;
+          if (!(isInsidePourRect(pos.x, pos.y) || (pos.y > layout.cy && pos.y < layout.cy + layout.counterH))) return;
+          const bt = createGlass(pos.x, pos.y, 'bag');
+          bt.count = 0; bt.milk = false; bt.isBeer = true; bt.seq = []; bt.radius = 14;
+          state.glasses.push(bt);
+          sound.playClink();
+          return;
+        }
         if (state.draggingFromSacks) {
           state.draggingFromSacks = false;
           if (isInsidePourRect(pos.x, pos.y) || (pos.y > layout.cy && pos.y < layout.cy + layout.counterH)) {
@@ -5989,6 +6285,7 @@
 
         if (state.draggingFromPlateStack) {
           state.draggingFromPlateStack = false;
+          if (isInsideChapa(pos.x, pos.y)) state.chapaSlot = chapaSlotAt(pos.x);
           if (isInsideChapa(pos.x, pos.y) && state.chapa.hasBread && state.chapa.done && !state.chapa.burned) {
             if (state.chapa.hasHam && !state.chapa.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('addQueijo'), COLORS.danger); return; }
             const foodType = chapaFoodType();
@@ -6057,7 +6354,7 @@
           state.dragMode = null;
           // v6.5 (Gabe): tap a bag (no drag) to take one pão back out into the basket.
           const bt = state.bagTap; state.bagTap = null;
-          if (g.kind === 'bag' && !g.isMilk && bt && Math.hypot(pos.x - bt.x, pos.y - bt.y) < 8 && performance.now() - bt.t < 400) {
+          if (g.kind === 'bag' && !g.isMilk && !g.isBeer && bt && Math.hypot(pos.x - bt.x, pos.y - bt.y) < 8 && performance.now() - bt.t < 400) {
             if (state.dragStart) { g.x = state.dragStart.x; g.y = state.dragStart.y; }
             g.vx = 0; g.vy = 0;
             const last = (g.seq && g.seq.length) ? g.seq.pop() : (g.count > 0 ? 'P' : (g.milk ? 'L' : null));
@@ -6285,6 +6582,12 @@
           return;
         }
 
+        if (isInsideDoces(pos.x, pos.y)) {
+          const food = docesFoodAt(pos.x);
+          if (state.vitrine[food] <= 0) addFloatingText(layout.docesX, layout.docesY - 40, tr('noItem', { item: food }), COLORS.danger);
+          else state.draggingVitrineFood = food; // doces go on a plate, like the vitrine
+          return;
+        }
         if (isInsideVitrine(pos.x, pos.y)) {
           const food = vitrineFoodAt(pos.x);
           if (state.vitrine[food] <= 0) {
@@ -6295,7 +6598,7 @@
           return;
         }
 
-        if (state.unlockedChapa) {
+        if (state.unlockedChapa && friosOn()) {
           for (const ing of ['queijo', 'presunto']) {
             if (Math.hypot(pos.x - layout[ing + 'X'], pos.y - layout[ing + 'Y']) <= 20 + touchPad) {
               state.draggingIngredient = ing; // v5.8: drag a slice onto the pão on the chapa
@@ -6314,6 +6617,8 @@
         }
 
         if (isInsideChapa(pos.x, pos.y)) {
+          if (!chapaWorks()) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaBroken'), COLORS.danger); return; }
+          state.chapaSlot = chapaSlotAt(pos.x); // v6.8: which spot on a bigger chapa
           if (!state.chapa.hasBread) {
             addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaNeedPao'), COLORS.gold);
             return;
@@ -6415,6 +6720,10 @@
           return;
         }
 
+        if (beerOn() && Math.hypot(pos.x - layout.beerX, pos.y - layout.beerY) <= 24 + touchPad) {
+          state.draggingBeer = true; // v6.8: one cold bottle per drag
+          return;
+        }
         if (Math.hypot(pos.x - layout.milkX, pos.y - layout.milkY) <= 24 + touchPad) {
           state.draggingMilk = true; // v6.7: drag a leite de saquinho into a paper bag
           return;
@@ -6520,7 +6829,7 @@
         if (state.boardSwipe && state.board && !state.board.sliced) addFloatingText(layout.boardX, layout.boardY - 30, tr('swipeHint'), COLORS.gold);
         state.boardSwipe = null;
         if (state.phase === 'playing') releaseDrag(pos);
-        else { state.draggingSliced = false; state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.draggingFromBasket = false; state.draggingFromSacks = false; state.draggingMilk = false; state.draggingIngredient = null; }
+        else { state.draggingSliced = false; state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.draggingFromBasket = false; state.draggingFromSacks = false; state.draggingMilk = false; state.draggingBeer = false; state.draggingIngredient = null; }
         updateBottleUI();
       };
       window.addEventListener('pointerup', endPointer);
@@ -6725,7 +7034,7 @@
         const pf = state.pendingFiado;
         if (pf) {
           state.fiadoTabs.push({
-            name: pf.name,
+            name: pf.name, isZe: !!pf.isZe, key: (state.seats[pf.seatIdx] && state.seats[pf.seatIdx].char.key) || null,
             amount: pf.amount,
             payDay: state.day + 1 + Math.floor(Math.random() * 2),
             willPay: Math.random() < (pf.isZe ? 0.65 : 0.85)
@@ -6969,6 +7278,7 @@
 
       function advanceDayAndUnlockAll() {
         state.unlockedChapa = true;
+        state.chapaFixed = true; state.chapa2 = true; state.devAllMenu = true;
         state.unlockedVitrine = true;
         state.seatAllowanceLevel = 3;
         state.poisons = MAX_POISONS;
@@ -6984,6 +7294,7 @@
       // Dev (v5.0): unlock every shop upgrade without changing the day.
       function unlockAllUpgrades() {
         state.unlockedChapa = true;
+        state.chapaFixed = true; state.chapa2 = true; state.devAllMenu = true;
         state.unlockedVitrine = true;
         state.seatAllowanceLevel = 3;
         state.poisons = MAX_POISONS;
@@ -7016,6 +7327,7 @@
         if (state.copFearTimer > 0) state.copFearTimer -= dt;
 
         updatePayers(dt);
+        if (!state.walk) updateTabsAndContas(dt);
 
         updateHelper(dt);
 
@@ -7072,6 +7384,10 @@
         for (const t of state.staffTrails) t.t -= dt;
         state.staffTrails = state.staffTrails.filter((t) => t.t > 0);
 
+        if (docesOn() && DOCE_FOODS.some((f) => state.vitrine[f] < DOCES_MAX)) {
+          state.docesTimer = (state.docesTimer || 0) + dt;
+          if (state.docesTimer >= DOCES_RESTOCK_SEC) { state.docesTimer = 0; const f = DOCE_FOODS.find((k) => state.vitrine[k] < DOCES_MAX); state.vitrine[f] += 1; }
+        }
         if (state.unlockedVitrine && VITRINE_FOODS.some((f) => state.vitrine[f] < VITRINE_MAX)) {
           state.vitrineTimer += dt;
           if (state.vitrineTimer >= VITRINE_RESTOCK_SEC) {
@@ -7100,6 +7416,9 @@
           }
         }
 
+        const chapaSlotNow = state.chapaSlot;
+        for (let ck = 0; ck < chapaSlots(); ck++) {
+        state.chapaSlot = ck;
         if (state.chapa.hasBread && !state.chapa.burned) {
           state.chapa.cookTimer += dt;
           if (!state.chapa.done && state.chapa.cookTimer >= COOK_READY_SEC) {
@@ -7115,6 +7434,8 @@
             addFloatingText(layout.chapaX, layout.chapaY - 34, tr('burned'), COLORS.danger);
           }
         }
+        }
+        state.chapaSlot = chapaSlotNow;
 
         const activePourKey = state.pouringLiquid || (state.spacePouring ? state.heldBottle : null);
         const pourGlass = (state.deviceMode === 'pc' && state.pouringLiquid)
@@ -7206,7 +7527,7 @@
             if (!seat.drinking && !seat.eating && seat.drinkDone && seat.foodDone && seat.breadDone) finishClientOrder(i, seat);
             continue;
           }
-          if (seat && !seat.asleep && !seat.breadDone && breadGone && !(seat.visit === 'takeaway' && bagNeedP(seat) === 0)) {
+          if (seat && !seat.asleep && !seat.breadDone && breadGone && seat.visit !== 'conta' && !(seat.visit === 'takeaway' && bagNeedP(seat) === 0)) {
             // Basket empty, no fornada coming, no bag on the counter: they give up on bread, grumble, lose some patience.
             if (seat.visit === 'takeaway') {
               sound.playGrunt();
@@ -7241,6 +7562,7 @@
               for (const g of [seat.drinkGlass, seat.foodGlass]) {
                 if (g) { g.dirty = true; g.dirtyAge = 0; g.cafe = 0; g.leite = 0; g.pinga = 0; g.foodType = null; }
               }
+              if (seat.conta) closeConta(seat.conta, i, seat);
               state.seats[i] = null;
               state.walkouts += 1; breakStreak();
               addFloatingText(layout.seatXs[i], layout.cy - 20, tr(lv.kind === 'roachWalk' ? 'freakedOut' : 'walkout'), COLORS.danger);
@@ -8011,27 +8333,50 @@
           roundRect(ctx, chapaX - chapaW / 2, chapaY - chapaH / 2, chapaW, chapaH, 10); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#36393e';
           roundRect(ctx, chapaX - chapaW / 2 + 8, chapaY - chapaH / 2 + 8, chapaW - 16, chapaH - 22, 6); ctx.fill();
-          if (state.chapa.hasBread && !state.draggingFood) {
+          const slotNow = state.chapaSlot, nSlots = chapaSlots();
+          if (!chapaWorks()) {
+            // v6.8 (Gabe): it starts broken. Tape across it and a hand-written sign.
+            ctx.strokeStyle = '#d8c27a'; ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.moveTo(chapaX - chapaW / 2 + 10, chapaY - chapaH / 2 + 10); ctx.lineTo(chapaX + chapaW / 2 - 10, chapaY + chapaH / 2 - 16); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(chapaX + chapaW / 2 - 10, chapaY - chapaH / 2 + 10); ctx.lineTo(chapaX - chapaW / 2 + 10, chapaY + chapaH / 2 - 16); ctx.stroke();
+            ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.2;
+            ctx.save(); ctx.translate(chapaX, chapaY - 4); ctx.rotate(-0.08);
+            roundRect(ctx, -30, -9, 60, 16, 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = COLORS.danger; ctx.font = '900 9px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('QUEBRADA', 0, 3);
+            ctx.restore();
+          } else {
+          if (nSlots === 2) { ctx.strokeStyle = '#2a2d31'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(chapaX, chapaY - chapaH / 2 + 10); ctx.lineTo(chapaX, chapaY + chapaH / 2 - 16); ctx.stroke(); }
+          const bw = nSlots === 2 ? Math.min(48, chapaW / 2 - 10) : 48;
+          for (let ck = 0; ck < nSlots; ck++) {
+          state.chapaSlot = ck;
+          const chapaX = chapaSlotX(ck);
+          if (state.chapa.hasBread && !(state.draggingFood && ck === slotNow)) {
             ctx.fillStyle = state.chapa.burned ? COLORS.breadBurn : (state.chapa.done ? COLORS.breadDone : COLORS.bread);
             ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.5;
-            roundRect(ctx, chapaX - 24, chapaY - 18, 48, 26, 6); ctx.fill(); ctx.stroke();
-            if (state.chapa.hasCheese && !state.chapa.burned) { ctx.fillStyle = COLORS.cheese; ctx.fillRect(chapaX - 18, chapaY - 12, 36, 6); }
-            if (state.chapa.hasHam && !state.chapa.burned) { ctx.fillStyle = COLORS.ham; ctx.fillRect(chapaX - 18, chapaY - 6, 36, 5); }
+            roundRect(ctx, chapaX - bw / 2, chapaY - 18, bw, 26, 6); ctx.fill(); ctx.stroke();
+            if (state.chapa.hasCheese && !state.chapa.burned) { ctx.fillStyle = COLORS.cheese; ctx.fillRect(chapaX - bw * 0.375, chapaY - 12, bw * 0.75, 6); }
+            if (state.chapa.hasHam && !state.chapa.burned) { ctx.fillStyle = COLORS.ham; ctx.fillRect(chapaX - bw * 0.375, chapaY - 6, bw * 0.75, 5); }
             if (!state.chapa.burned) {
               const prog = Math.min(1, state.chapa.cookTimer / COOK_READY_SEC);
-              ctx.fillStyle = '#e2e8f0'; ctx.fillRect(chapaX - 26, chapaY + 12, 52, 4);
+              ctx.fillStyle = '#e2e8f0'; ctx.fillRect(chapaX - bw / 2 - 2, chapaY + 12, bw + 4, 4);
               ctx.fillStyle = state.chapa.done ? COLORS.ok : COLORS.gold;
-              ctx.fillRect(chapaX - 26, chapaY + 12, 52 * prog, 4);
+              ctx.fillRect(chapaX - bw / 2 - 2, chapaY + 12, (bw + 4) * prog, 4);
             }
           }
           ctx.fillStyle = '#fff'; ctx.font = '800 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
           ctx.fillText(
-            state.chapa.burned ? tr('trash') : (state.chapa.done ? tr('drag') : (!state.chapa.hasBread ? 'CHAPA (+PÃO)' : tr('cooking'))),
+            state.chapa.burned ? tr('trash') : (state.chapa.done ? tr('drag') : (!state.chapa.hasBread ? (nSlots === 2 ? '+PÃO' : 'CHAPA (+PÃO)') : tr('cooking'))),
             chapaX, chapaY + chapaH / 2 - 5
           );
+          }
+          state.chapaSlot = slotNow;
+          }
           drawBoard();
-          drawIngredientStack(layout.queijoX, layout.queijoY, COLORS.cheese, tr('stQueijo'));
-          drawIngredientStack(layout.presuntoX, layout.presuntoY, COLORS.ham, tr('stPresunto'));
+          if (friosOn()) {
+            drawIngredientStack(layout.queijoX, layout.queijoY, COLORS.cheese, tr('stQueijo'));
+            drawIngredientStack(layout.presuntoX, layout.presuntoY, COLORS.ham, tr('stPresunto'));
+          }
         }
 
         if (state.unlockedVitrine) {
@@ -8046,6 +8391,21 @@
             ctx.fillStyle = state.vitrine[food] > 0 ? COLORS.ink : COLORS.danger;
             ctx.font = '800 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText(`${food} ${state.vitrine[food]}`, fx, vitrineY + vitrineH / 2 - 5);
+          });
+        }
+        if (docesOn()) {
+          // v6.8 (Gabe): doces case: sonho, bomba de chocolate, torta de morango.
+          const { docesX, docesY, docesW, docesH } = layout;
+          ctx.fillStyle = '#f3e6ef'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2.5;
+          roundRect(ctx, docesX - docesW / 2, docesY - docesH / 2, docesW, docesH, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fffaf6';
+          roundRect(ctx, docesX - docesW / 2 + 5, docesY - docesH / 2 + 5, docesW - 10, docesH - 20, 6); ctx.fill();
+          DOCE_FOODS.forEach((food, i) => {
+            const fx = docesX - docesW / 2 + docesW * (i + 0.5) / 3;
+            if (state.vitrine[food] > 0) drawFoodItem(fx, docesY - 7, food);
+            ctx.fillStyle = state.vitrine[food] > 0 ? COLORS.ink : COLORS.danger;
+            ctx.font = '800 7px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`${food} ${state.vitrine[food]}`, fx, docesY + docesH / 2 - 4);
           });
         }
 
@@ -8109,6 +8469,21 @@
           ctx.fillStyle = cold ? '#7f8c9a' : '#d9953a';
           ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.quadraticCurveTo(x + 14, y + 8, x + 6, y + 11);
           ctx.lineTo(x - 6, y + 11); ctx.quadraticCurveTo(x - 14, y + 8, x, y - 12); ctx.fill(); ctx.stroke();
+        } else if (shape === 'sonho') {
+          ctx.fillStyle = cold ? '#9aa5b1' : '#e0a95c';
+          ctx.beginPath(); ctx.ellipse(x, y, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff6dc'; ctx.fillRect(x - 11, y - 1.5, 22, 3.5);
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          for (const [dx, dy] of [[-6, -6], [0, -7], [5, -5], [-3, 5], [6, 4]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, 1.2, 0, Math.PI * 2); ctx.fill(); }
+        } else if (shape === 'bomba') {
+          ctx.fillStyle = cold ? '#9aa5b1' : '#d9a55c';
+          roundRect(ctx, x - 15, y - 6, 30, 12, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#4a2a17'; roundRect(ctx, x - 13, y - 6, 26, 6, 3); ctx.fill();
+        } else if (shape === 'torta') {
+          ctx.fillStyle = cold ? '#9aa5b1' : '#f1dcae';
+          ctx.beginPath(); ctx.moveTo(x - 13, y + 9); ctx.lineTo(x + 13, y + 9); ctx.lineTo(x + 2, y - 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#d4313b';
+          for (const [dx, dy] of [[-4, 4], [3, 4], [0, -2], [8, 6], [-9, 7]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, 2.6, 0, Math.PI * 2); ctx.fill(); }
         } else if (shape === 'quibe') {
           ctx.fillStyle = cold ? '#6c7a89' : '#8a5a2b';
           ctx.beginPath(); ctx.ellipse(x, y, 15, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -8187,6 +8562,44 @@
         else if (k === 'milk') drawMilkBag(x, y + 2, 0.5);
         ctx.restore();
       }
+      // v6.8: 600 ml beer bottle (amber glass, label, cap), seen from the front.
+      function drawBeerBottle(x, y, s = 1) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.fillStyle = '#7a4a12'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-6, 12); ctx.lineTo(-6, -2); ctx.quadraticCurveTo(-6, -6, -2.5, -8); ctx.lineTo(-2.5, -13); ctx.lineTo(2.5, -13); ctx.lineTo(2.5, -8); ctx.quadraticCurveTo(6, -6, 6, -2); ctx.lineTo(6, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f2e6c4'; ctx.fillRect(-5, 0, 10, 7);
+        ctx.fillStyle = '#c0392b'; ctx.fillRect(-3, -15, 6, 3);
+        ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(-4.5, -4, 1.6, 14);
+        ctx.restore();
+      }
+      function drawBeerCrate() {
+        const x = layout.beerX, y = layout.beerY;
+        ctx.save();
+        ctx.fillStyle = '#c9302c'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8;
+        roundRect(ctx, x - 20, y - 10, 40, 24, 4); ctx.fill(); ctx.stroke();
+        for (let k = -1; k <= 1; k++) drawBeerBottle(x + k * 11, y - 10, 0.75);
+        ctx.fillStyle = '#fff'; ctx.fillRect(x - 12, y + 4, 24, 5);
+        ctx.fillStyle = COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tr('beerCrate'), x, y + 25);
+        ctx.restore();
+      }
+      // v6.8: open contas hang by the caixa as small paper tickets.
+      function drawContaTickets() {
+        const list = state.contas || [];
+        if (!list.length) return;
+        ctx.save();
+        list.slice(0, 5).forEach((ct, k) => {
+          const x = layout.cashierX - 18 + k * 13, y = layout.cashierY - (layout.cashierH || 50) / 2 - 14 - (k % 2) * 3;
+          ctx.fillStyle = '#fffdf3'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1;
+          ctx.save(); ctx.translate(x, y); ctx.rotate((k - 2) * 0.08);
+          ctx.fillRect(-7, -9, 14, 18); ctx.strokeRect(-7, -9, 14, 18);
+          ctx.fillStyle = COLORS.ink; ctx.font = '800 6px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(ct.char.name.slice(0, 3), 0, -2);
+          ctx.fillStyle = '#7a4a12'; ctx.fillText(String(ct.round), 0, 6);
+          ctx.restore();
+        });
+        ctx.restore();
+      }
       function drawMilkCrate() {
         const x = layout.milkX, y = layout.milkY;
         ctx.save();
@@ -8235,7 +8648,7 @@
         const coasterR = getCoasterRadius();
         for (const original of state.glasses) {
           const g = displayedItem(original);
-          if (g.kind === 'bag') { if (g.isMilk) drawMilkBag(g.x, g.y, 1.35); else drawBreadBag(g.x, g.y, 1, g.count, g.milk); continue; }
+          if (g.kind === 'bag') { if (g.isBeer) drawBeerBottle(g.x, g.y, 1.25); else if (g.isMilk) drawMilkBag(g.x, g.y, 1.35); else drawBreadBag(g.x, g.y, 1, g.count, g.milk); continue; }
           if (g.kind === 'plate') {
             ctx.fillStyle = g.dirty ? '#c8c2b7' : '#fdfbf7';
             ctx.strokeStyle = g.cold ? COLORS.blue : COLORS.ink;
@@ -8296,6 +8709,7 @@
         }
         if (state.draggingFromSacks) drawBreadBag(state.pointer.x, state.pointer.y, 0.95, 0);
         if (state.draggingMilk) drawMilkBag(state.pointer.x, state.pointer.y, 1.1);
+        if (state.draggingBeer) drawBeerBottle(state.pointer.x, state.pointer.y, 1.1);
         if (state.draggingSliced) drawSlicedPao(state.pointer.x, state.pointer.y, 1);
         if (state.draggingIngredient) {
           ctx.fillStyle = state.draggingIngredient === 'queijo' ? COLORS.cheese : COLORS.ham; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
@@ -8502,9 +8916,11 @@
         drawStacks();
         drawBasket();
         drawMilkCrate();
+        if (beerOn()) drawBeerCrate();
         drawBelowCounterStations();
         drawFornadaBtn(); // on top of the stations below the counter
         drawCaixaPile();
+        drawContaTickets();
         drawHelperPosts();
         drawGlassesAndAim();
         drawPayCoins();
@@ -8730,7 +9146,7 @@
           const setT = (id, t) => { const el = document.getElementById(id); if (el.textContent !== t) el.textContent = t; };
           setT('setup-title', tr('setupTitle', { day: state.day, wd: tr('wdl' + dayOfWeek()) }));
           setT('setup-banner', tr('setupBanner', { day: state.day }).replace(/^[^:：]*[:：]\s*/, ''));
-          setT('setup-hint', tr(isWeekend() ? 'setupWeekend' : 'setupWeekday'));
+          setT('setup-hint', tr(isWeekend() ? 'setupWeekend' : 'setupWeekday') + (newMenuToday() ? ' · ' + tr('newMenu', { x: newMenuToday() }) : ''));
           renderSetupAuto();
         }
       }
