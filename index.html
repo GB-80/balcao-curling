@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.8-progression</title>
+  <title>Balcão Curling v6.8.1-manteiga</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -1192,7 +1192,7 @@
           stSink: 'SINK',
           stPlates: 'PLATES',
           stChapa: 'CHAPA',
-          stQueijo: 'QUEIJO',
+          stQueijo: 'QUEIJO', stManteiga: 'MANTEIGA',
           stPresunto: 'PRESUNTO',
           chapaNeedPao: 'DRAG A PÃO HERE',
           chapaBusy: 'CHAPA BUSY',
@@ -1462,7 +1462,7 @@
           boardLbl: "BOARD",
           sliceHint: "CUT IT ON THE BOARD FIRST",
           swipeHint: "SWIPE TO CUT",
-          addQueijo: "+ QUEIJO",
+          addQueijo: "+ QUEIJO", addManteiga: "+ MANTEIGA",
           boardBusy: "BOARD IS BUSY",
           milkCrate: "MILK BAG",
           milkOrder: "MILK BAG",
@@ -1601,7 +1601,7 @@
           stSink: 'PIA',
           stPlates: 'PRATOS',
           stChapa: 'CHAPA',
-          stQueijo: 'QUEIJO',
+          stQueijo: 'QUEIJO', stManteiga: 'MANTEIGA',
           stPresunto: 'PRESUNTO',
           chapaNeedPao: 'ARRASTE UM PÃO AQUI',
           chapaBusy: 'CHAPA OCUPADA',
@@ -1871,7 +1871,7 @@
           boardLbl: "TÁBUA",
           sliceHint: "CORTE NA TÁBUA PRIMEIRO",
           swipeHint: "DESLIZE PARA CORTAR",
-          addQueijo: "+ QUEIJO",
+          addQueijo: "+ QUEIJO", addManteiga: "+ MANTEIGA",
           boardBusy: "TÁBUA OCUPADA",
           milkCrate: "SACO DE LEITE",
           milkOrder: "SACO DE LEITE",
@@ -2010,7 +2010,7 @@
           stSink: 'シンク',
           stPlates: '皿',
           stChapa: 'CHAPA',
-          stQueijo: 'QUEIJO',
+          stQueijo: 'QUEIJO', stManteiga: 'MANTEIGA',
           stPresunto: 'PRESUNTO',
           chapaNeedPao: 'ここにパンをドラッグ',
           chapaBusy: 'Chapa使用中',
@@ -2280,7 +2280,7 @@
           boardLbl: "まな板",
           sliceHint: "先にまな板で切って",
           swipeHint: "スワイプで切る",
-          addQueijo: "+ QUEIJO",
+          addQueijo: "+ QUEIJO", addManteiga: "+ MANTEIGA",
           boardBusy: "まな板は使用中",
           milkCrate: "牛乳袋",
           milkOrder: "牛乳袋",
@@ -2419,7 +2419,7 @@
           stSink: '水槽',
           stPlates: '盘子',
           stChapa: 'CHAPA',
-          stQueijo: 'QUEIJO',
+          stQueijo: 'QUEIJO', stManteiga: 'MANTEIGA',
           stPresunto: 'PRESUNTO',
           chapaNeedPao: '把面包拖到这里',
           chapaBusy: 'Chapa 占用中',
@@ -2689,7 +2689,7 @@
           boardLbl: "砧板",
           sliceHint: "先在砧板上切开",
           swipeHint: "划一下切开",
-          addQueijo: "+ QUEIJO",
+          addQueijo: "+ QUEIJO", addManteiga: "+ MANTEIGA",
           boardBusy: "砧板正在使用",
           milkCrate: "袋装牛奶",
           milkOrder: "袋装牛奶",
@@ -4396,7 +4396,7 @@
       // v5.8: what's on the chapa decides the order name (pão na chapa, queijo quente, misto quente).
       function chapaFoodType() { return state.chapa.hasHam ? 'MISTO QUENTE' : (state.chapa.hasCheese ? 'QUEIJO QUENTE' : 'PÃO NA CHAPA'); }
       function freshChapa() {
-        return { hasBread: false, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false, seq: '' };
+        return { hasBread: false, hasButter: false, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false, seq: '' };
       }
       // v6.7 step 2 (NO CAPRICHO): the recipe order pays +30% on that item. B = pão, Q = queijo, H = presunto.
       const CAPRICHO_MUL = 0.3;
@@ -4413,7 +4413,8 @@
         const g = [];
         if (!seat.recipe.none && !seat.drinkDone && (seat.recipe.name === 'MÉDIA' || seat.recipe.name === 'PINGADO')) g.push(['cafe', 'leite']);
         if (seat.food && !seat.foodDone) {
-          if (seat.food === 'QUEIJO QUENTE') g.push(['pao', 'queijo']);
+          if (seat.food === 'PÃO NA CHAPA') g.push(['pao', 'manteiga']);
+          else if (seat.food === 'QUEIJO QUENTE') g.push(['pao', 'queijo']);
           else if (seat.food === 'MISTO QUENTE') g.push(['pao', 'queijo', 'presunto']);
         }
         if (seat.bread && !seat.breadDone && bagNeedL(seat) && bagNeedP(seat) > 0) g.push(['milk', 'paoW']);
@@ -4563,6 +4564,7 @@
           list.push({ key: 'chapa', label: 'stChapa', r: 46 });
           list.push({ key: 'board', label: 'boardLbl', r: 22 }); // v6.7 step 2: tábua for slicing the pão
           // v5.8 (Gabe): queijo and presunto stacks beside the chapa; drag them onto the pão.
+          list.push({ key: 'manteiga', label: 'stManteiga', r: 20 }); // v6.8.1 (Gabe): butter, needed for pão na chapa
           if (friosOn()) list.push({ key: 'queijo', label: 'stQueijo', r: 20 }, { key: 'presunto', label: 'stPresunto', r: 20 });
         }
         if (state.hasHelper) list.push({ key: 'postLimpeza', label: 'postLimpeza', r: 22 }, { key: 'postPreparo', label: 'postPreparo', r: 22 });
@@ -4653,10 +4655,12 @@
             chapaY: row3Y,
             chapaW: Math.min(100, counterW * 0.25),
             chapaH: 58,
+            manteigaX: cx + counterW * 0.44,
+            manteigaY: friosOn() ? row3Y - 28 : row3Y,
             queijoX: cx + counterW * 0.44,
-            queijoY: row3Y - 15,
+            queijoY: row3Y + 2,
             presuntoX: cx + counterW * 0.44,
-            presuntoY: row3Y + 17,
+            presuntoY: row3Y + 31,
             vitrineX: cx + counterW * 0.74,
             vitrineY: row3Y,
             vitrineW: Math.min(130, counterW * 0.40),
@@ -4704,7 +4708,7 @@
           { key: 'leite', w: 54 },
           { key: 'pinga', w: 54 }
         ];
-        if (state.unlockedChapa) { groupItems.push({ key: 'board', w: 40 }, { key: 'chapa', w: cw }); if (friosOn()) groupItems.push({ key: 'ing', w: 40 }); }
+        if (state.unlockedChapa) { groupItems.push({ key: 'board', w: 40 }, { key: 'chapa', w: cw }, { key: 'ing', w: 40 }); }
         if (state.unlockedVitrine) groupItems.push({ key: 'vitrine', w: vw });
         const totalGroupW = groupItems.reduce((sum, item) => sum + item.w, 0) + groupGap * (groupItems.length - 1);
         let gx = midX - totalGroupW * 0.5;
@@ -4762,10 +4766,12 @@
           chapaY: stationY,
           chapaW: cw,
           chapaH: isShort ? 56 : 70,
+          manteigaX: groupPos.ing ?? (midX + bStep * 3),
+          manteigaY: friosOn() ? stationY - (isShort ? 28 : 30) : stationY,
           queijoX: groupPos.ing ?? (midX + bStep * 3),
-          queijoY: stationY - (isShort ? 15 : 18),
+          queijoY: stationY,
           presuntoX: groupPos.ing ?? (midX + bStep * 3),
-          presuntoY: stationY + (isShort ? 15 : 18),
+          presuntoY: stationY + (isShort ? 28 : 30),
           vitrineX: groupPos.vitrine ?? (midX + bStep * 3.5),
           vitrineY: stationY,
           vitrineW: vw,
@@ -5085,6 +5091,7 @@
             if (c.hasBread) { h.jobT = 0.5; return; } // the chapa is taken: wait
             state.chapa = freshChapa();
             state.chapa.hasBread = true; state.chapa.byHelper = true; state.chapa.seq = 'A'; // helper food: no NO CAPRICHO bonus
+            state.chapa.hasButter = true;
             if (h.job.food !== 'PÃO NA CHAPA') state.chapa.hasCheese = true;
             if (h.job.food === 'MISTO QUENTE') state.chapa.hasHam = true;
             helperTrail(layout.chapaX, layout.chapaY); sound.playClink();
@@ -6237,7 +6244,10 @@
           if (!c.hasBread) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaNeedPao'), COLORS.danger); return; }
           if (c.burned) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('burned'), COLORS.danger); return; }
           if (c.byHelper) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('helperBusy'), COLORS.blue); return; }
-          if (ing === 'queijo') {
+          if (ing === 'manteiga') {
+            if (c.hasButter) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('alreadyOn'), COLORS.gold); return; }
+            c.hasButter = true; // not part of the NO CAPRICHO order (that stays queijo, then presunto)
+          } else if (ing === 'queijo') {
             if (c.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('alreadyOn'), COLORS.gold); return; }
             c.hasCheese = true; c.seq = (c.seq || '') + 'Q';
           } else {
@@ -6288,6 +6298,7 @@
           if (isInsideChapa(pos.x, pos.y)) state.chapaSlot = chapaSlotAt(pos.x);
           if (isInsideChapa(pos.x, pos.y) && state.chapa.hasBread && state.chapa.done && !state.chapa.burned) {
             if (state.chapa.hasHam && !state.chapa.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('addQueijo'), COLORS.danger); return; }
+            if (!state.chapa.hasHam && !state.chapa.hasCheese && !state.chapa.hasButter) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('addManteiga'), COLORS.danger); return; }
             const foodType = chapaFoodType();
             const capr = chapaCapricho(state.chapa);
             state.chapa = freshChapa();
@@ -6598,8 +6609,8 @@
           return;
         }
 
-        if (state.unlockedChapa && friosOn()) {
-          for (const ing of ['queijo', 'presunto']) {
+        if (state.unlockedChapa) {
+          for (const ing of friosOn() ? ['manteiga', 'queijo', 'presunto'] : ['manteiga']) {
             if (Math.hypot(pos.x - layout[ing + 'X'], pos.y - layout[ing + 'Y']) <= 20 + touchPad) {
               state.draggingIngredient = ing; // v5.8: drag a slice onto the pão on the chapa
               return;
@@ -6631,6 +6642,7 @@
           }
           if (state.chapa.done) {
             if (state.chapa.hasHam && !state.chapa.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('addQueijo'), COLORS.danger); return; }
+            if (!state.chapa.hasHam && !state.chapa.hasCheese && !state.chapa.hasButter) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('addManteiga'), COLORS.danger); return; }
             state.draggingFood = true;
             return;
           }
@@ -8355,6 +8367,7 @@
             ctx.fillStyle = state.chapa.burned ? COLORS.breadBurn : (state.chapa.done ? COLORS.breadDone : COLORS.bread);
             ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.5;
             roundRect(ctx, chapaX - bw / 2, chapaY - 18, bw, 26, 6); ctx.fill(); ctx.stroke();
+            if (state.chapa.hasButter && !state.chapa.burned) { ctx.fillStyle = 'rgba(250,236,150,0.95)'; ctx.fillRect(chapaX - bw * 0.3, chapaY - 15, bw * 0.6, 3); }
             if (state.chapa.hasCheese && !state.chapa.burned) { ctx.fillStyle = COLORS.cheese; ctx.fillRect(chapaX - bw * 0.375, chapaY - 12, bw * 0.75, 6); }
             if (state.chapa.hasHam && !state.chapa.burned) { ctx.fillStyle = COLORS.ham; ctx.fillRect(chapaX - bw * 0.375, chapaY - 6, bw * 0.75, 5); }
             if (!state.chapa.burned) {
@@ -8373,6 +8386,7 @@
           state.chapaSlot = slotNow;
           }
           drawBoard();
+          drawIngredientStack(layout.manteigaX, layout.manteigaY, '#fff6c4', tr('stManteiga'));
           if (friosOn()) {
             drawIngredientStack(layout.queijoX, layout.queijoY, COLORS.cheese, tr('stQueijo'));
             drawIngredientStack(layout.presuntoX, layout.presuntoY, COLORS.ham, tr('stPresunto'));
@@ -8560,6 +8574,7 @@
         else if (k === 'paoW') { ctx.fillStyle = COLORS.breadDone; ctx.beginPath(); ctx.ellipse(x, y, 5.2, 3.6, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
         else if (k === 'queijo' || k === 'presunto') { ctx.fillStyle = k === 'queijo' ? COLORS.cheese : COLORS.ham; ctx.fillRect(x - 4, y - 3.5, 8, 7); ctx.strokeRect(x - 4, y - 3.5, 8, 7); }
         else if (k === 'milk') drawMilkBag(x, y + 2, 0.5);
+        else if (k === 'manteiga') { ctx.fillStyle = '#fff6c4'; ctx.fillRect(x - 4, y - 2.5, 8, 5); ctx.strokeRect(x - 4, y - 2.5, 8, 5); }
         ctx.restore();
       }
       // v6.8: 600 ml beer bottle (amber glass, label, cap), seen from the front.
