@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.6-stars</title>
+  <title>Balcão Curling v6.8.1-manteiga</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -136,6 +136,7 @@
       white-space: nowrap;
     }
 
+    #top-left-datetime .dt-sub { font-size: 9px; font-weight: 800; color: #8b5e1a; white-space: nowrap; line-height: 1.1; }
     /* Recipes & Fiado Pop-up Modals */
     #pour-controls { display: none !important; }
     /* The HTML panels scale with the canvas (set from resize()); zoom also scales their top offsets, so JS sets logical px. */
@@ -823,6 +824,7 @@
         <div class="dt-item">
           <span class="cash-label">Clock</span>
           <span class="dt-val" id="hud-time">2:30</span>
+          <span class="dt-sub" id="hud-close"></span>
         </div>
       </div>
     </div>
@@ -850,6 +852,7 @@
       <button class="hud-btn hidden" id="btn-layout-toggle" title="Rearrange your counter stations">Layout</button>
       <button class="hud-btn hidden" id="btn-layout-reset">Reset layout</button>
       <button class="hud-btn" id="btn-pause">Pause</button>
+      <button class="hud-btn" id="btn-close-shop">Close shop</button>
       <button class="hud-btn" id="btn-restart">Restart</button>
     </div>
 
@@ -1189,7 +1192,7 @@
           stSink: 'SINK',
           stPlates: 'PLATES',
           stChapa: 'CHAPA',
-          stQueijo: 'QUEIJO',
+          stQueijo: 'QUEIJO', stManteiga: 'MANTEIGA',
           stPresunto: 'PRESUNTO',
           chapaNeedPao: 'DRAG A PÃO HERE',
           chapaBusy: 'CHAPA BUSY',
@@ -1257,9 +1260,9 @@
           w_slide_t: "Slide it",
           w_slide_b: "Pull the cup back like a slingshot, aim at Seu Pedro's coaster and let go.",
           w_drink_t: "Enjoy, Seu Pedro",
-          w_drink_b: "He drinks in a few sips, then leaves money on the counter.",
+          w_drink_b: "He drinks in a few sips, then gets up to pay.",
           w_cash_t: "Get paid",
-          w_cash_b: "Drag the money into the CASHIER.",
+          w_cash_b: "Watch him pay at the CAIXA. The money goes straight in.",
           w_sink_t: "Clear the coaster",
           w_sink_b: "Drag the dirty cup into the SINK. Nobody sits at a dirty spot.",
           w_scrub_t: "Wash it",
@@ -1420,6 +1423,51 @@
           phaseDoneT: "Phase 1 complete!",
           phaseDoneB: "You made {$goal} in {days} days. The boteco is on its feet.",
           keepPlaying: "Keep playing",
+          chapaBroken: "BROKEN: fix it in Upgrades",
+          shopFixChapa: "Fix the chapa",
+          shopFixChapaD: "Pão na chapa on the menu. Frios (queijo, presunto) arrive after day 2.",
+          shopChapa2: "Bigger chapa",
+          shopChapa2D: "Two sandwiches at once.",
+          beerCrate: "BEER",
+          beerOrder: "{n} BEERS",
+          beerOrder1: "1 BEER",
+          contaOpen: "TAB OPEN",
+          contaBack: "to the table…",
+          contaTicket: "TAB",
+          newMenu: "New on the menu: {x}",
+          menuFrios: "frios (queijo quente, misto quente)",
+          menuBeer: "beer on a tab",
+          menuDoces: "doces (sonho, bomba, torta)",
+          sumFiado: "Fiado paid back",
+          sumBeer: "Beer",
+          fiadoLine: "Fiado: {t}",
+          fiadoPaidS: "{name} paid",
+          fiadoDoubleS: "{name} paid DOUBLE",
+          fiadoSkipS: "{name} skipped",
+          fiadoDouble: "{name} PAID DOUBLE +{$amount}!",
+          docesCase: "DOCES",
+          closesAt: "closes {t} · {left}",
+          closeShopBtn: "Close shop",
+          closeSure: "Close now?",
+          closingNow: "CLOSING: last clients only",
+          bagHas: "BAG: {t}",
+          autoHelper: "Ajudante",
+          shopHelper: "Hire Ajudante",
+          shopHelperD: "One helper, two posts. LIMPEZA: clears cups and plates, wipes stains, washes the sink. PREPARO: makes the chapa food seated clients wait for and leaves the plate on the counter. Tap the helper or a post to switch.",
+          postLimpeza: "LIMPEZA",
+          postPreparo: "PREPARO",
+          helperFloat: "AJUDANTE!",
+          helperBusy: "AJUDANTE IS ON IT",
+          faxLabel: "FAXINEIRA",
+          boardLbl: "BOARD",
+          sliceHint: "CUT IT ON THE BOARD FIRST",
+          swipeHint: "SWIPE TO CUT",
+          addQueijo: "+ QUEIJO", addManteiga: "+ MANTEIGA",
+          boardBusy: "BOARD IS BUSY",
+          milkCrate: "MILK BAG",
+          milkOrder: "MILK BAG",
+          bagHasMilk: "Milk already in",
+          soldLine: "Sold: {a} bread & milk · {b} food · {c} drinks",
           starsWalk: "Walkouts today: {n}",
           repUp: "3 stars! Prices +5% for good (now +{n}%)",
           repNow: "Reputation: prices +{n}%",
@@ -1449,7 +1497,7 @@
           tutSteps: [
             { title: '1. Pour the Drink', body: 'Drag a clean cup from CUPS into the Pour Zone. Click a bottle (Café, Leite, or Pinga) and hold left-click over the cup to pour the matching recipe. Check Cardápio anytime.' },
             { title: '2. Slide or Place', body: 'Press Space (or right-click) to drop the bottle on PC. Pull back like a slingshot or drag the cup straight into the customer\'s blue coaster zone to serve it.' },
-            { title: '3. Collect Cash', body: 'After finishing their order, customers leave cash on the counter. Drag the bills to the CASHIER register to earn your R$.' },
+            { title: '3. Getting Paid', body: 'After finishing their order, clients walk to the CAIXA and pay. The money goes straight in; no change, no dragging.' },
             { title: '4. Clean & Slap', body: 'Hold C (or drag the CLOTH) to wipe spills before flies arrive. Drag dirty cups into the SINK and scrub back-and-forth. Slap sleeping drunks, roaches, or fiado deadbeats!' },
             { title: '5. Layout & Upgrades', body: 'Tap Layout to rearrange any station block on the counter. At the end of each day, spend your R$ on the Chapa, Vitrine, Cashier, and Server!' }
           ]
@@ -1553,7 +1601,7 @@
           stSink: 'PIA',
           stPlates: 'PRATOS',
           stChapa: 'CHAPA',
-          stQueijo: 'QUEIJO',
+          stQueijo: 'QUEIJO', stManteiga: 'MANTEIGA',
           stPresunto: 'PRESUNTO',
           chapaNeedPao: 'ARRASTE UM PÃO AQUI',
           chapaBusy: 'CHAPA OCUPADA',
@@ -1621,9 +1669,9 @@
           w_slide_t: "Deslize",
           w_slide_b: "Puxe o copo para trás como um estilingue, mire no porta-copo do Seu Pedro e solte.",
           w_drink_t: "Bom proveito, Seu Pedro",
-          w_drink_b: "Ele bebe em alguns goles e deixa o dinheiro no balcão.",
+          w_drink_b: "Ele bebe em alguns goles e vai pagar.",
           w_cash_t: "Receba",
-          w_cash_b: "Arraste o dinheiro até o CAIXA.",
+          w_cash_b: "Veja ele pagar no CAIXA. O dinheiro entra direto.",
           w_sink_t: "Libere o lugar",
           w_sink_b: "Arraste o copo sujo para a PIA. Ninguém senta num lugar sujo.",
           w_scrub_t: "Lave",
@@ -1784,6 +1832,51 @@
           phaseDoneT: "Fase 1 completa!",
           phaseDoneB: "Você fez {$goal} em {days} dias. O boteco está de pé.",
           keepPlaying: "Continuar jogando",
+          chapaBroken: "QUEBRADA: conserte nas Melhorias",
+          shopFixChapa: "Consertar a chapa",
+          shopFixChapaD: "Pão na chapa no cardápio. Os frios (queijo, presunto) chegam depois do dia 2.",
+          shopChapa2: "Chapa maior",
+          shopChapa2D: "Dois lanches ao mesmo tempo.",
+          beerCrate: "CERVEJA",
+          beerOrder: "{n} CERVEJAS",
+          beerOrder1: "1 CERVEJA",
+          contaOpen: "CONTA ABERTA",
+          contaBack: "pra mesa…",
+          contaTicket: "CONTA",
+          newMenu: "Novidade no cardápio: {x}",
+          menuFrios: "frios (queijo quente, misto quente)",
+          menuBeer: "cerveja na conta",
+          menuDoces: "doces (sonho, bomba, torta)",
+          sumFiado: "Fiado recebido",
+          sumBeer: "Cerveja",
+          fiadoLine: "Fiado: {t}",
+          fiadoPaidS: "{name} pagou",
+          fiadoDoubleS: "{name} pagou em DOBRO",
+          fiadoSkipS: "{name} deu calote",
+          fiadoDouble: "{name} PAGOU EM DOBRO +{$amount}!",
+          docesCase: "DOCES",
+          closesAt: "fecha {t} · {left}",
+          closeShopBtn: "Fechar loja",
+          closeSure: "Fechar agora?",
+          closingNow: "FECHANDO: só os últimos clientes",
+          bagHas: "NO SACO: {t}",
+          autoHelper: "Ajudante",
+          shopHelper: "Contratar Ajudante",
+          shopHelperD: "Um ajudante, dois postos. LIMPEZA: tira copos e pratos, limpa manchas, lava a pia. PREPARO: faz o lanche da chapa que os clientes sentados esperam e deixa o prato no balcão. Toque no ajudante ou num posto para trocar.",
+          postLimpeza: "LIMPEZA",
+          postPreparo: "PREPARO",
+          helperFloat: "AJUDANTE!",
+          helperBusy: "O AJUDANTE JÁ ESTÁ FAZENDO",
+          faxLabel: "FAXINEIRA",
+          boardLbl: "TÁBUA",
+          sliceHint: "CORTE NA TÁBUA PRIMEIRO",
+          swipeHint: "DESLIZE PARA CORTAR",
+          addQueijo: "+ QUEIJO", addManteiga: "+ MANTEIGA",
+          boardBusy: "TÁBUA OCUPADA",
+          milkCrate: "SACO DE LEITE",
+          milkOrder: "SACO DE LEITE",
+          bagHasMilk: "Já tem leite",
+          soldLine: "Vendido: {a} pão e leite · {b} comida · {c} bebidas",
           starsWalk: "Saíram sem pagar hoje: {n}",
           repUp: "3 estrelas! Preços +5% de vez (agora +{n}%)",
           repNow: "Reputação: preços +{n}%",
@@ -1813,7 +1906,7 @@
           tutSteps: [
             { title: '1. Prepare a Bebida', body: 'Arraste um copo limpo da pilha COPOS para a zona de preparo. Clique na garrafa (Café, Leite ou Pinga) e segure o clique sobre o copo para encher conforme o pedido.' },
             { title: '2. Deslize ou Entregue', body: 'Aperte Espaço (ou botão direito) para soltar a garrafa no PC. Puxe para trás como estilingue ou arraste o copo direto até o círculo azul do cliente.' },
-            { title: '3. Recolha o Dinheiro', body: 'Quando terminam, os clientes deixam o dinheiro no balcão. Arraste as notas até o CAIXA para somar no seu total.' },
+            { title: '3. Recebendo', body: 'Quando terminam, os clientes vão até o CAIXA e pagam. O dinheiro entra direto; sem troco, sem arrastar.' },
             { title: '4. Limpe e Dê Tapa', body: 'Segure C (ou arraste o PANO) para limpar manchas antes das moscas. Lave copos sujos na PIA esfregando. Dê tapa em bêbados dormindo, baratas ou caloteiros!' },
             { title: '5. Layout e Melhorias', body: 'Clique em Layout para mover as estações do balcão. Ao fim do dia, compre a Chapa, Vitrine, Caixa automático e Garçom!' }
           ]
@@ -1917,7 +2010,7 @@
           stSink: 'シンク',
           stPlates: '皿',
           stChapa: 'CHAPA',
-          stQueijo: 'QUEIJO',
+          stQueijo: 'QUEIJO', stManteiga: 'MANTEIGA',
           stPresunto: 'PRESUNTO',
           chapaNeedPao: 'ここにパンをドラッグ',
           chapaBusy: 'Chapa使用中',
@@ -1985,9 +2078,9 @@
           w_slide_t: "滑らせる",
           w_slide_b: "スリングショットのようにカップを引き、Seu Pedroのコースターを狙って離します。",
           w_drink_t: "ごゆっくり",
-          w_drink_b: "何口かで飲み終えて、カウンターにお金を置きます。",
+          w_drink_b: "何口かで飲み終えて、支払いに向かいます。",
           w_cash_t: "代金を受け取る",
-          w_cash_b: "お金をレジへドラッグ。",
+          w_cash_b: "CAIXA（レジ）で支払うのを見ましょう。お金はそのまま入ります。",
           w_sink_t: "コースターを空ける",
           w_sink_b: "汚れたカップをシンクへドラッグ。汚れた席には誰も座りません。",
           w_scrub_t: "洗う",
@@ -2148,6 +2241,51 @@
           phaseDoneT: "フェーズ1クリア！",
           phaseDoneB: "{days}日で {$goal} を稼いだ。店は軌道に乗った。",
           keepPlaying: "プレイを続ける",
+          chapaBroken: "故障中：アップグレードで修理",
+          shopFixChapa: "チャパを修理",
+          shopFixChapaD: "パン・ナ・チャパがメニューに。フリオス（チーズ、ハム）は2日目のあとに届く。",
+          shopChapa2: "大きいチャパ",
+          shopChapa2D: "サンドを2つ同時に。",
+          beerCrate: "ビール",
+          beerOrder: "ビール {n}",
+          beerOrder1: "ビール 1",
+          contaOpen: "伝票オープン",
+          contaBack: "テーブルへ…",
+          contaTicket: "伝票",
+          newMenu: "新メニュー：{x}",
+          menuFrios: "フリオス（ケージョ・ケンチ、ミスト・ケンチ）",
+          menuBeer: "ビール（伝票払い）",
+          menuDoces: "ドッセ（ソーニョ、ボンバ、トルタ）",
+          sumFiado: "ツケ回収",
+          sumBeer: "ビール",
+          fiadoLine: "Fiado：{t}",
+          fiadoPaidS: "{name} 支払い",
+          fiadoDoubleS: "{name} 倍返し",
+          fiadoSkipS: "{name} 踏み倒し",
+          fiadoDouble: "{name} 倍返し +{$amount}！",
+          docesCase: "DOCES",
+          closesAt: "閉店 {t} · 残り {left}",
+          closeShopBtn: "閉店する",
+          closeSure: "今閉める？",
+          closingNow: "閉店中：残りのお客様だけ",
+          bagHas: "袋: {t}",
+          autoHelper: "Ajudante",
+          shopHelper: "Ajudante を雇う",
+          shopHelperD: "ひとりで2つの持ち場。LIMPEZA：カップと皿を片付け、こぼれを拭き、シンクで洗う。PREPARO：座っているお客様が待つチャパ料理を作り、皿をカウンターに置く。Ajudante か持ち場をタップで切り替え。",
+          postLimpeza: "LIMPEZA",
+          postPreparo: "PREPARO",
+          helperFloat: "AJUDANTE!",
+          helperBusy: "AJUDANTE が作業中",
+          faxLabel: "FAXINEIRA",
+          boardLbl: "まな板",
+          sliceHint: "先にまな板で切って",
+          swipeHint: "スワイプで切る",
+          addQueijo: "+ QUEIJO", addManteiga: "+ MANTEIGA",
+          boardBusy: "まな板は使用中",
+          milkCrate: "牛乳袋",
+          milkOrder: "牛乳袋",
+          bagHasMilk: "牛乳はもう入っています",
+          soldLine: "販売：パンと牛乳 {a} · 料理 {b} · 飲み物 {c}",
           starsWalk: "今日の途中退店：{n}",
           repUp: "3つ星！価格が永久に+5%（現在 +{n}%）",
           repNow: "評判：価格 +{n}%",
@@ -2177,7 +2315,7 @@
           tutSteps: [
             { title: '1. ドリンクを注ぐ', body: 'カップの山から空のカップを注ぎゾーンへドラッグします。ボトル（Café、Leite、Pinga）を選び、カップの上で長押ししてレシピ通りに注ぎましょう。' },
             { title: '2. スライドして提供', body: 'PCではSpaceキー（または右クリック）でボトルを置きます。スリングショットのように引っ張るか、直接青いコースター内へ置いて提供します。' },
-            { title: '3. お金を回収', body: 'お客様が飲み終えるとカウンターにお金が残ります。お札をレジまでドラッグして売上にしましょう。' },
+            { title: '3. お会計', body: '注文を終えたお客様は CAIXA（レジ）まで歩いて支払います。お金はそのまま売上に入ります。おつりもドラッグも不要です。' },
             { title: '4. 掃除と対処', body: 'Cキー長押し（またはふきんをドラッグ）でこぼした汚れを拭きます。汚れたカップはシンクで左右にこすって洗い、ゴキブリや酔っぱらいはタップして追い払えます。' },
             { title: '5. 配置とアップグレード', body: '「配置」ボタンで各設備ブロックを自由に移動できます。1日の終わりにChapa、Vitrine、自動レジ、サーバーを解放できます。' }
           ]
@@ -2281,7 +2419,7 @@
           stSink: '水槽',
           stPlates: '盘子',
           stChapa: 'CHAPA',
-          stQueijo: 'QUEIJO',
+          stQueijo: 'QUEIJO', stManteiga: 'MANTEIGA',
           stPresunto: 'PRESUNTO',
           chapaNeedPao: '把面包拖到这里',
           chapaBusy: 'Chapa 占用中',
@@ -2349,9 +2487,9 @@
           w_slide_t: "滑过去",
           w_slide_b: "像弹弓一样把杯子往后拉，瞄准 Seu Pedro 的杯垫，然后松手。",
           w_drink_t: "请慢用",
-          w_drink_b: "他喝几口，然后把钱留在吧台上。",
+          w_drink_b: "他喝几口，然后起身去付钱。",
           w_cash_t: "收钱",
-          w_cash_b: "把钱拖到收银。",
+          w_cash_b: "看他在 CAIXA（收银台）付钱，钱直接入账。",
           w_sink_t: "清理杯垫",
           w_sink_b: "把脏杯子拖进水槽。没人愿意坐脏位子。",
           w_scrub_t: "洗杯子",
@@ -2512,6 +2650,51 @@
           phaseDoneT: "第一阶段完成！",
           phaseDoneB: "你用 {days} 天赚到了 {$goal}。小店站稳了脚跟。",
           keepPlaying: "继续玩",
+          chapaBroken: "坏了：在升级里修理",
+          shopFixChapa: "修好 chapa",
+          shopFixChapaD: "菜单加上 Pão na chapa。冷切（奶酪、火腿）第2天后到货。",
+          shopChapa2: "大号 chapa",
+          shopChapa2D: "一次做两个三明治。",
+          beerCrate: "啤酒",
+          beerOrder: "啤酒 {n}",
+          beerOrder1: "啤酒 1",
+          contaOpen: "开单",
+          contaBack: "回桌…",
+          contaTicket: "账单",
+          newMenu: "菜单新增：{x}",
+          menuFrios: "冷切（Queijo quente、Misto quente）",
+          menuBeer: "记账啤酒",
+          menuDoces: "甜点（Sonho、Bomba、Torta）",
+          sumFiado: "赊账收回",
+          sumBeer: "啤酒",
+          fiadoLine: "Fiado：{t}",
+          fiadoPaidS: "{name} 已还",
+          fiadoDoubleS: "{name} 双倍还",
+          fiadoSkipS: "{name} 赖账",
+          fiadoDouble: "{name} 双倍还钱 +{$amount}！",
+          docesCase: "DOCES",
+          closesAt: "{t} 关门 · 剩 {left}",
+          closeShopBtn: "关店",
+          closeSure: "现在关？",
+          closingNow: "打烊中：只剩最后的客人",
+          bagHas: "袋子：{t}",
+          autoHelper: "Ajudante",
+          shopHelper: "雇 Ajudante",
+          shopHelperD: "一个帮手，两个岗位。LIMPEZA：收杯盘、擦污渍、洗水槽。PREPARO：做座位上顾客在等的铁板餐，把盘子放在吧台上。点帮手或岗位切换。",
+          postLimpeza: "LIMPEZA",
+          postPreparo: "PREPARO",
+          helperFloat: "AJUDANTE!",
+          helperBusy: "AJUDANTE 正在做",
+          faxLabel: "FAXINEIRA",
+          boardLbl: "砧板",
+          sliceHint: "先在砧板上切开",
+          swipeHint: "划一下切开",
+          addQueijo: "+ QUEIJO", addManteiga: "+ MANTEIGA",
+          boardBusy: "砧板正在使用",
+          milkCrate: "袋装牛奶",
+          milkOrder: "袋装牛奶",
+          bagHasMilk: "已经有牛奶了",
+          soldLine: "售出：面包和牛奶 {a} · 食物 {b} · 饮品 {c}",
           starsWalk: "今天离店客人：{n}",
           repUp: "3 星！价格永久 +5%（现在 +{n}%）",
           repNow: "声誉：价格 +{n}%",
@@ -2541,7 +2724,7 @@
           tutSteps: [
             { title: '1. 调制饮品', body: '从杯子堆拖一个干净杯子到调制区。点击瓶子（Café、Leite 或 Pinga），在杯子上按住左键按顾客配方倒入。随时可打开 Cardápio 查看。' },
             { title: '2. 滑动或放置上菜', body: 'PC上按空格键（或右键）放下瓶子。像弹弓一样向后拉滑出杯子，或直接拖进顾客的蓝色杯垫区域即可完成上菜。' },
-            { title: '3. 收取现金', body: '顾客完成后会把钱留在吧台上。把钞票拖到收银机计入收入。' },
+            { title: '3. 收款', body: '顾客吃喝完后会走到 CAIXA（收银台）付钱。钱直接入账，不用找零，也不用拖。' },
             { title: '4. 清洁与拍打', body: '按住C键（或拖动抹布）擦掉污渍防止招苍蝇。把脏杯子拖进水槽左右来回刷洗。遇到睡着的醉汉、蟑螂或赖账客直接点击拍打！' },
             { title: '5. 布局与升级', body: '点击“布局”可以自由拖动吧台设备位置。每天结束后，可用收入解锁 Chapa、Vitrine、自动收银员和服务员。' }
           ]
@@ -2585,6 +2768,8 @@
         ham: '#e07a7a'
       };
 
+      // v6.7 (food first): a client may order no drink. NO_DRINK keeps every recipe use safe (pay 0, never PINGA).
+      const NO_DRINK = { name: '', cafe: 0, leite: 0, pinga: 0, pay: 0, none: true };
       const RECIPES = [
         // pay: 1994 price in 10-centavo units (v6.0, Notion "1992 Padaria Economics"): cafezinho R$ 0,30, pinga R$ 0,60 a dose.
         { name: 'CAFÉ', cafe: 1.0, leite: 0.0, pinga: 0.0, pay: 3 },
@@ -2663,7 +2848,7 @@
         { key: 'beto', name: 'Beto', arch: 'cachaceiro', sex: 'm', tags: [], shirt: '#7d4a38', hat: '#4a2e23' },
         { key: 'bete', name: 'Bete', arch: 'cachaceiro', sex: 'f', tags: [], hair: '#3b2416', shirt: '#a0522d', hat: null },
         { key: 'clt_m', name: 'Edson', arch: 'clt', sex: 'm', tags: [], shirt: '#5b7fa6', hat: null },
-        { key: 'clt_f', name: 'Rose', arch: 'clt', sex: 'f', tags: [], hair: '#4a2c1d', shirt: '#6f8fb3', hat: null },
+        { key: 'clt_f', name: 'Rosa', arch: 'clt', sex: 'f', tags: [], hair: '#4a2c1d', shirt: '#6f8fb3', hat: null },
         { key: 'bonita', name: 'Bonita', arch: 'bonita', sex: 'f', tags: [], hair: '#1a0f0a', shirt: '#c0392b', hat: null },
         { key: 'patricinha', name: 'Patricinha', arch: 'patricinha', sex: 'f', tags: [], hair: '#e8c872', shirt: '#f2a1c0', hat: null },
         { key: 'roberto', name: 'Roberto', arch: 'maraja', sex: 'm', tags: [], shirt: '#2a2a2a', hat: null },
@@ -2681,7 +2866,7 @@
         cop:        { weight: 2, fromDay: 1, patience: 0.82, payMul: 2, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 2.0 }, eat: { bites: 2, sec: 2.6 } },
         deadbeat:   { weight: 2, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 3, sec: 2.7 }, eat: { bites: 4, sec: 2.8 } },
         boss:       { weight: 1, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 6,  maxErr: 0.24, sip: { sips: 3, sec: 2.4 }, eat: { bites: 3, sec: 3.1 } },
-        cachaceiro: { weight: 3, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 3, sec: 2.4 }, eat: { bites: 3, sec: 2.8 }, drinks: ['PINGA'], pingas: 3, noFood: true },
+        cachaceiro: { weight: 3, fromDay: 1, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 3, sec: 2.4 }, eat: { bites: 3, sec: 2.8 }, drinks: ['PINGA'], pingas: 3 },
         clt:        { weight: 2, fromDay: 2, patience: 0.8,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 1.8 }, eat: { bites: 2, sec: 2.2 }, drinks: ['CAFÉ', 'PINGADO', 'MÉDIA'] },
         bonita:     { weight: 1, fromDay: 3, patience: 1.0,  payMul: 1, payBonus: 0,  maxErr: 0.36, sip: { sips: 2, sec: 2.6 }, eat: { bites: 3, sec: 2.9 } },
         patricinha: { weight: 1, fromDay: 5, patience: 0.8,  payMul: 1, payBonus: 4,  maxErr: 0.24, sip: { sips: 2, sec: 2.4 }, eat: { bites: 3, sec: 2.9 }, drinks: ['MÉDIA', 'PINGADO'] },
@@ -2725,13 +2910,13 @@
       // Who comes in when (Gabe's timetable). w = class weight multiplier, spawn = gap between arrivals (lower = busier),
       // drinks / foods = order weights (missing = 1), rush = the two rushes (burst of clients at the start, bread sells more).
       const DAY_PERIODS = [
-        { key: 'dawn',        from: 330,  spawn: 1.3, w: { regular: 1.4, clt: 1.3, cop: 1.0, cachaceiro: 1.0, deadbeat: 0.6, boss: 0.5, bonita: 0.6, patricinha: 0.2, maraja: 0.2 }, drinks: { PINGADO: 2, 'MÉDIA': 2, PINGA: 0.3 } },
-        { key: 'morningRush', from: 360,  spawn: 0.6, rush: true, w: { clt: 2.2, regular: 1.4, boss: 1.3, cop: 1.0, cachaceiro: 0.4, deadbeat: 0.4, bonita: 0.8, patricinha: 0.3, maraja: 0.4 }, drinks: { PINGADO: 2.5, 'MÉDIA': 2, CAFÉ: 1, PINGA: 0.2 }, foods: { 'PÃO NA CHAPA': 3 } },
-        { key: 'midMorning',  from: 510,  spawn: 1.4, w: { regular: 2.4, cop: 1.0, deadbeat: 1.0, clt: 0.5, boss: 0.6, cachaceiro: 0.6, bonita: 0.7, patricinha: 0.6, maraja: 0.6 }, drinks: { PINGA: 0.4 } },
-        { key: 'lunch',       from: 690,  spawn: 0.85, food: 0.2, w: { clt: 2.0, boss: 1.8, cop: 1.3, regular: 0.8, deadbeat: 0.8, cachaceiro: 0.6, bonita: 1.0, patricinha: 1.2, maraja: 1.0 }, drinks: { PINGA: 0.5 }, foods: { 'MISTO QUENTE': 2, 'QUEIJO QUENTE': 1.5, COXINHA: 2, QUIBE: 2 } },
-        { key: 'afternoon',   from: 840,  spawn: 1.1, w: { patricinha: 2.0, deadbeat: 1.2, regular: 1.0, cachaceiro: 1.0, cop: 1.0, clt: 0.6, boss: 0.6, bonita: 0.8, maraja: 0.6 }, drinks: { PINGA: 0.8 }, foods: { COXINHA: 2, QUIBE: 2 } },
-        { key: 'eveningRush', from: 1020, spawn: 0.6, rush: true, w: { clt: 2.0, cachaceiro: 1.5, regular: 1.0, cop: 1.0, deadbeat: 1.0, patricinha: 1.0, boss: 0.8, bonita: 0.9, maraja: 0.8 }, drinks: { CAFÉ: 2, PINGA: 1.5 } },
-        { key: 'night',       from: 1170, spawn: 1.0, w: { cachaceiro: 2.0, maraja: 1.8, deadbeat: 1.6, patricinha: 1.4, cop: 1.0, bonita: 1.0, regular: 0.6, clt: 0.6, boss: 0.4 }, drinks: { PINGA: 2.0 } }
+        { key: 'dawn',        from: 330,  spawn: 1.3, w: { regular: 1.4, clt: 1.3, cop: 1.0, cachaceiro: 0.45, deadbeat: 0.6, boss: 0.5, bonita: 0.6, patricinha: 0.2, maraja: 0.2 }, drinks: { PINGADO: 2, 'MÉDIA': 2, PINGA: 0.3 }, visit: { take: 0.5, eat: 0.38, drink: 0.12 } },
+        { key: 'morningRush', from: 360,  spawn: 0.6, rush: true, w: { clt: 2.2, regular: 1.4, boss: 1.3, cop: 1.0, cachaceiro: 0.25, deadbeat: 0.4, bonita: 0.8, patricinha: 0.3, maraja: 0.4 }, drinks: { PINGADO: 2.5, 'MÉDIA': 2, CAFÉ: 1, PINGA: 0.2 }, foods: { 'PÃO NA CHAPA': 3 }, visit: { take: 0.55, eat: 0.33, drink: 0.12 } },
+        { key: 'midMorning',  from: 510,  spawn: 1.4, w: { regular: 2.4, cop: 1.0, deadbeat: 1.0, clt: 0.5, boss: 0.6, cachaceiro: 0.35, bonita: 0.7, patricinha: 0.6, maraja: 0.6 }, drinks: { PINGA: 0.4 }, visit: { take: 0.45, eat: 0.43, drink: 0.12 } },
+        { key: 'lunch',       from: 690,  spawn: 0.85, food: 0.2, w: { clt: 2.0, boss: 1.8, cop: 1.3, regular: 0.8, deadbeat: 0.8, cachaceiro: 0.35, bonita: 1.0, patricinha: 1.2, maraja: 1.0 }, drinks: { PINGA: 0.5 }, foods: { 'MISTO QUENTE': 2, 'QUEIJO QUENTE': 1.5, COXINHA: 2, QUIBE: 2 }, visit: { take: 0.12, eat: 0.73, drink: 0.15 } },
+        { key: 'afternoon',   from: 840,  spawn: 1.1, w: { patricinha: 2.0, deadbeat: 1.2, regular: 1.0, cachaceiro: 0.5, cop: 1.0, clt: 0.6, boss: 0.6, bonita: 0.8, maraja: 0.6 }, drinks: { PINGA: 0.8 }, foods: { COXINHA: 2, QUIBE: 2 }, visit: { take: 0.22, eat: 0.58, drink: 0.2 } },
+        { key: 'eveningRush', from: 1020, spawn: 0.6, rush: true, w: { clt: 2.0, cachaceiro: 0.38, regular: 1.0, cop: 1.0, deadbeat: 1.0, patricinha: 1.0, boss: 0.8, bonita: 0.9, maraja: 0.8 }, drinks: { CAFÉ: 2, PINGA: 1.5 }, visit: { take: 0.5, eat: 0.3, drink: 0.2 } },
+        { key: 'night',       from: 1170, spawn: 1.0, w: { cachaceiro: 0.3, maraja: 1.8, deadbeat: 1.6, patricinha: 1.4, cop: 1.0, bonita: 1.0, regular: 0.6, clt: 0.6, boss: 0.4 }, drinks: { PINGA: 2.0 }, visit: { take: 0.2, eat: 0.65, drink: 0.15 } }
       ];
       function dayPeriod() {
         if (state.walk || state.scenario) return DAY_PERIODS[1];
@@ -2765,7 +2950,7 @@
         { id: 'cachPensDrag',  src: 'cachaceiro', tgt: 'regular', range: 1, shift: 'any', trigger: 'near', effect: 'speed', mag: 0.6 },
         { id: 'cachPaysZe',    src: 'cachaceiro', tgt: 'deadbeat', range: 1, shift: 'night', trigger: 'arrive', effect: 'tip', tip: 0, noFiado: true, chance: 1, delay: 2, bark: 'Deixa comigo!' },
         { id: 'cachLoud',      src: 'cachaceiro', tgt: 'boss', range: 1, shift: 'any', trigger: 'near', effect: 'patience', mag: 1.4 },
-        { sig: true, id: 'pensScoldsZe',  src: 'regular', tgt: 'deadbeat', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: false, chance: 0.7, delay: 1.8, bark: 'Vai trabalhar, vagabundo!' },
+        { sig: true, id: 'pensScoldsZe',  src: 'regular', tgt: 'deadbeat', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: false, chance: 0.7, delay: 1.8, bark: 'Vai trabalhar, vagabundo!', notIfFiado: true }, // v6.8 (Gabe): not while she asks fiado herself
         { id: 'pensCalms',     src: 'regular', tgt: 'boss|clt', range: 1, shift: 'any', trigger: 'near', effect: 'patience', mag: 0.7 },
         { id: 'pensCalmsTip',  src: 'regular', tgt: 'boss|clt', range: 1, shift: 'any', trigger: 'arrive', effect: 'tip', tip: 3, chance: 1, delay: 1 },
         { id: 'pensCalmsPm',   src: 'regular+m', tgt: 'cop', range: 1, shift: 'any', trigger: 'near', effect: 'patience', mag: 0.7 },
@@ -2778,6 +2963,7 @@
         { sig: true, id: 'lawyerScaresPm', src: 'lawyer', tgt: 'fearsLawyer', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 1, delay: 1.5, bark: 'Advogado? Tô fora.' },
         { id: 'pmNervesDoutor', src: 'cop', tgt: 'boss', range: 0, shift: 'any', trigger: 'near', effect: 'patience', mag: 1.4 },
         { id: 'pmRushesClt',   src: 'cop', tgt: 'clt', range: 0, shift: 'any', trigger: 'near', effect: 'speed', mag: 1.5 },
+        { sig: true, id: 'doutorOneUp', src: 'boss', tgt: 'boss', range: 2, shift: 'any', trigger: 'arrive', effect: 'oneUp', chance: 0.3, delay: 2.5, bark: 'Pra mim o mesmo... e mais um!' }, // v6.8 (Gabe)
         { sig: true, id: 'carteirada',    src: 'boss', tgt: 'clt', range: 1, shift: 'morning', trigger: 'near', effect: 'priority', mag: 0.3, bark: 'Eu pedi primeiro...' },
         { id: 'doutorPaysClt', src: 'boss', tgt: 'clt', range: 1, shift: 'night', trigger: 'arrive', effect: 'tip', tip: 6, chance: 1, delay: 2, bark: 'Deixa comigo!' },
         { sig: true, id: 'zeBegs',        src: 'deadbeat', tgt: 'clt|boss', range: 1, shift: 'any', trigger: 'arrive', effect: 'flee', penalty: true, chance: 0.6, delay: 2, bark: 'Me arruma um trocado?' },
@@ -2835,6 +3021,7 @@
       }
       function socialActive(seat) { return seat && !seat.asleep && !(seat.drinkDone && seat.foodDone && seat.breadDone && !seat.drinking && !seat.eating); }
       function ruleFits(r, a, b, ia, ib) {
+        if (r.notIfFiado && a.fiado && !a.noFiado) return false;
         return (r.shift === 'any' || r.shift === getShift()) && (r.range === 0 || Math.abs(ia - ib) <= r.range)
           && tagMatch(a.char, r.src) && tagMatch(b.char, r.tgt);
       }
@@ -2897,10 +3084,11 @@
       // A client who leaves because of a neighbour: pays half of what was served; a penalty bolt is half a walkout.
       function boltSeat(i, penalty) {
         const seat = state.seats[i]; if (!seat) return;
+        if (seat.conta) closeConta(seat.conta, i, seat);
         let earn = 0;
-        if (seat.drinkDone) earn += seat.recipe && seat.recipe.pay ? seat.recipe.pay : 3;
+        if (seat.drinkDone && !seat.recipe.none) earn += seat.recipe.pay ? seat.recipe.pay : 3;
         if (seat.food && seat.foodDone) earn += FOODS[seat.food].pay;
-        if (seat.bread && seat.breadDone && !seat.breadPaid) earn += BREAD_PAY_EACH * seat.breadCount;
+        if (seat.bread && seat.breadDone && !seat.breadPaid) earn += BREAD_PAY_EACH * seat.breadCount + (seat.milk ? MILK_PAY : 0);
         earn = Math.round(earn * 0.5);
         if (seat.fiado && !seat.noFiado) earn = 0;
         for (const g of [seat.drinkGlass, seat.foodGlass]) {
@@ -2912,8 +3100,7 @@
         state.seatCool[i] = BOLT_GHOST_SEC + 0.5; // nobody sits in the ghost's spot
         sound.playBolt();
         if (earn > 0) {
-          state.moneyDrops.push({ x: layout.seatXs[i] - 22, y: layout.coasterY + 14, amount: earn, perfect: false });
-          addFloatingText(layout.seatXs[i], layout.coasterY - 26, tr('leftCash', { amount: earn }), COLORS.gold);
+          payAtCaixa(i, seat, earn, false, false); // v6.7 step 3: the money still goes to the caixa
         }
         if (penalty) {
           state.walkouts += 0.5;
@@ -2943,8 +3130,9 @@
         socialCue(ti, si, kind, null);
         if (kind === 'pinga') {
           for (const s of r.rodada ? [src, tgt] : [tgt]) {
-            if (s.char.arch === 'cop') continue;
-            if (!s.drinkDone && s.recipe.name !== 'PINGA') { s.recipe = RECIPES.find((x) => x.name === 'PINGA'); s.pingasLeft = r.lightweight ? 2 : 1; }
+            if (s.char.arch === 'cop' || s.visit === 'takeaway' || s.visit === 'conta') continue;
+            if (s.recipe.none) { s.recipe = RECIPES.find((x) => x.name === 'PINGA'); s.drinkDone = false; s.pingasLeft = r.lightweight ? 2 : 1; } // v6.7: an eater gets an extra pinga
+            else if (!s.drinkDone && s.recipe.name !== 'PINGA') { s.recipe = RECIPES.find((x) => x.name === 'PINGA'); s.pingasLeft = r.lightweight ? 2 : 1; }
             else if (s.recipe.name === 'PINGA') s.pingasLeft += 1;
             if (r.rodada) s.rodada = true;
             if (r.lightweight) s.lightweight = true;
@@ -2954,6 +3142,16 @@
           tgt.socialTip = (tgt.socialTip || 0) + (r.tip || 0);
           if (r.noFiado) tgt.noFiado = true;
           sound.playCoin(true);
+        } else if (kind === 'oneUp') {
+          // v6.8 (Gabe): two Doutores outdo each other by ordering more food (the priciest on the menu).
+          const foods = getAvailableFoods();
+          if (!src.food && foods.length && src.visit !== 'takeaway' && src.visit !== 'conta') {
+            const best = foods.reduce((a, b) => (FOODS[b].pay > FOODS[a].pay ? b : a));
+            src.food = best; src.foodDone = false;
+            src.patience = Math.min(src.maxPatience, src.patience + src.maxPatience * 0.3);
+            addFloatingText(layout.seatXs[si], layout.cy - 80, '+ ' + best, COLORS.gold);
+          }
+          sound.playClink();
         } else if (kind === 'payAll') {
           state.seats.forEach((s, k) => { if (s && k !== si) s.socialTip = (s.socialTip || 0) + (r.mag || 0); });
           src.socialTip = (src.socialTip || 0) + (r.tip || 0);
@@ -3048,7 +3246,7 @@
         for (const i of rod) state.seats[i].socialSpeed *= 2;
         for (let j = 0; j < state.numSeats; j++) {
           const b = state.seats[j];
-          if (!socialActive(b) || b.leaving || rod.includes(j) || !tagMatch(b.char, RODADA_PUSH_TGT)) continue;
+          if (!socialActive(b) || b.leaving || rod.includes(j) || b.visit === 'takeaway' || b.visit === 'conta' || !tagMatch(b.char, RODADA_PUSH_TGT)) continue;
           const key = `${b.uid}>rodadaPush`;
           if (state.socialRolled.has(key)) continue;
           state.socialRolled.add(key);
@@ -3228,13 +3426,13 @@
         for (let k = 0; k < Math.min(state.poisons || 0, MAX_POISONS); k++) out.push({ x: layout['poison' + k + 'X'], y: layout['poison' + k + 'Y'] });
         return out;
       }
-      const CASHIER_HIRE_COST = 140;
-      const SERVER_HIRE_COST = 200;
-      const WASHER_HIRE_COST = 160;
+      const HELPER_HIRE_COST = 300; // R$ 30,00 once, then R$ 3,00 a day (first guess)
+      const LIMPEZA_JOB_SEC = 3.2;  // one cleaning job every few seconds (slower than the player)
+      const PREPARO_SLICE_SEC = 3.0; // cut the pão and add the fillings, then the normal chapa time
       const SERVER_JOB_SEC = 2.4;
       const WASHER_JOB_SEC = 3.0;
       const UNLOCK_CHAPA_COST = 80;
-      const UNLOCK_VITRINE_COST = 120;
+      const UNLOCK_VITRINE_COST = 250; // v6.7.5 (Gabe): it came too fast at 120
       const MAX_GLASSES = 8;
       const MAX_PLATES = 8;
       const MAX_WALKOUTS = 3;
@@ -3256,9 +3454,38 @@
         'QUEIJO QUENTE': { pay: 10, station: 'chapa',   shape: 'queijo' },
         'MISTO QUENTE':  { pay: 15, station: 'chapa',   shape: 'misto' },
         'COXINHA': { pay: 8, station: 'vitrine', shape: 'coxinha' },
-        'QUIBE':   { pay: 8, station: 'vitrine', shape: 'quibe' }
+        'QUIBE':   { pay: 8, station: 'vitrine', shape: 'quibe' },
+        // v6.8 (Gabe): the doces case, late game.
+        'SONHO': { pay: 6, station: 'doces', shape: 'sonho' },
+        'BOMBA': { pay: 8, station: 'doces', shape: 'bomba' },
+        'TORTA': { pay: 12, station: 'doces', shape: 'torta' }
       };
       const VITRINE_FOODS = ['COXINHA', 'QUIBE'];
+      const DOCE_FOODS = ['SONHO', 'BOMBA', 'TORTA'];
+      const DOCES_MAX = 4, DOCES_RESTOCK_SEC = 16;
+      // v6.8 (Gabe): progression. The menu grows by itself on fixed days; equipment is bought when you choose.
+      const FRIOS_DAY = 3, BEER_DAY = 4, DOCES_DAY = 6;
+      const FIX_CHAPA_COST = 150, CHAPA2_COST = 350;
+      // v6.8 (Gabe): beer on a tab ("abre uma conta"). They take bottles to a table we don't see, come back for more
+      // rounds, and pay everything at the caixa at the end.
+      const BEER_PAY = 12; // R$ 1,20 a garrafa (Hypothesis)
+      const CONTA_ARCH = ['regular', 'clt', 'cop', 'boss', 'maraja'];
+      const CONTA_CHANCE = { lunch: 0.05, afternoon: 0.07, eveningRush: 0.12, night: 0.15 }; // mostly after work
+      const ZE_DOUBLE_CHANCE = 0.2; // v6.8 (Gabe): sometimes Zé pays the tab back double
+      function friosOn() { return state.day >= FRIOS_DAY || !!state.devAllMenu; }
+      function beerOn() { return !state.walk && !state.scenario && (state.day >= BEER_DAY || !!state.devAllMenu); }
+      function docesOn() { return !state.walk && (state.day >= DOCES_DAY || !!state.devAllMenu); }
+      function chapaWorks() { return state.unlockedChapa && state.chapaFixed; }
+      function chapaSlots() { return state.chapa2 ? 2 : 1; }
+      function chapaSlotX(k) { return chapaSlots() === 2 ? layout.chapaX + (k === 0 ? -1 : 1) * layout.chapaW / 4 : layout.chapaX; }
+      function chapaSlotAt(x) { return chapaSlots() === 2 && x >= layout.chapaX ? 1 : 0; }
+      function freeChapaSlot() { for (let k = 0; k < chapaSlots(); k++) if (!state.chapas[k].hasBread) return k; return state.chapaSlot || 0; }
+      function newMenuToday() {
+        if (state.day === FRIOS_DAY) return tr('menuFrios');
+        if (state.day === BEER_DAY) return tr('menuBeer');
+        if (state.day === DOCES_DAY) return tr('menuDoces');
+        return '';
+      }
       // Bread from day 1 (Gabe, 2026-12-19): a basket of paper bags of pão francês on the counter. Most clients add a bag to
       // their order; drag a bag out and slide it like a cup. Tap the basket to pay for a fornada that refills it.
       // v2 (Gabe, 2026-12-19): each order wants a random count of pães in a paper bag. Bags come from the SACOS stack;
@@ -3267,7 +3494,8 @@
       const BREAD_PAY_EACH = 1;
       const BREAD_CHANCE = 0.6;
       const BAG_MAX = 6;
-      const BREAD_COUNTS = [1, 2, 2, 3, 3, 4, 4, 5, 6];
+      const MILK_PAY = 6; // v6.7: leite de saquinho, R$ 0,60 (separate from the leite you pour)
+      const BREAD_COUNTS = [2, 2, 3, 3, 4, 4, 5, 6]; // v6.8 (Gabe): nobody buys just 1 pão
       const FORNADA_COST = 12;
       // ---------- Phase 1 (v5.0, Gabe 2026-12-19) ----------
       // Scope of phase 1: reach R$ 5000. Checked at the end of a won day.
@@ -3284,11 +3512,25 @@
         const base = tune.mode === 'hardcore' ? 6.55 : (state.day === 1 ? 10.75 : 8.75);
         return base * dayPeriod().spawn;
       }
+      const EAT_DRINK_CHANCE = 0.33;
+      function pickVisit(char) {
+        if (char.arch === 'cachaceiro') return 'drink';
+        if (state.walk || state.scenario) return 'drink';
+        if (beerOn() && CONTA_ARCH.includes(char.arch) && Math.random() < (CONTA_CHANCE[dayPeriod().key] || 0)) return 'conta';
+        const v = dayPeriod().visit || { take: 0.3, eat: 0.4, drink: 0.3 };
+        // Fresh bread pulls take-away up; an empty basket with no fornada coming pushes it down (milk only).
+        const take = v.take * (breadHot() ? 1.25 : (state.bread <= 0 && state.fornadaTimer <= 0 ? 0.5 : 1));
+        const eat = getAvailableFoods().length ? v.eat : 0;
+        let r = Math.random() * (take + eat + v.drink);
+        if ((r -= take) < 0) return 'takeaway';
+        if ((r -= eat) < 0) return 'eat';
+        return 'drink';
+      }
       function breadDemand() {
         const per = dayPeriod();
         const wk = isWeekend() ? 0.7 : 1;
         if (!breadHot()) {
-          return { chance: (per.rush ? 0.6 : 0.3) * wk, count: () => 1 + Math.floor(Math.random() * 3) };
+          return { chance: (per.rush ? 0.6 : 0.3) * wk, count: () => 2 + Math.floor(Math.random() * 3) };
         }
         const minLeft = BREAD_HOT_MIN - (clockMin() - state.breadBakedMin);
         const secLeft = minLeft / 60 * SEC_PER_GAME_HOUR;
@@ -3297,7 +3539,7 @@
         const want = Math.max(0, state.bread - owed) * (0.85 + Math.random() * 0.3);
         const perClient = want / expected;
         const chance = Math.min(0.95, Math.max(0.75, perClient / 2.5)) * (isWeekend() ? 0.85 : 1); // v6.4: most clients buy on a fresh fornada
-        return { chance, count: () => Math.max(1, Math.min(6, Math.round(perClient / Math.max(0.3, chance) * (0.7 + Math.random() * 0.6)))) };
+        return { chance, count: () => Math.max(2, Math.min(6, Math.round(perClient / Math.max(0.3, chance) * (0.7 + Math.random() * 0.6)))) };
       }
       // Automated systems are on/off toggles on the setup card; staff cost a salary each day they work (TV and rotisserie are free).
       // own: the state flag set when bought. daily: R$ charged when the store opens, only for those switched on.
@@ -3308,9 +3550,8 @@
       const CHICKEN_EVERY_WEEKEND = 20; // v6.0 bonus: 3x on weekends
       const TV_CALM = 0.8; // patience drains this much as fast while the TV is on
       const AUTO_SYSTEMS = [
-        { key: 'cashier', own: 'hasCashier', daily: 15, label: 'autoCashier' },
-        { key: 'server', own: 'hasServer', daily: 20, label: 'autoServer' },
-        { key: 'washer', own: 'hasWasher', daily: 15, label: 'autoWasher' },
+        // v6.7 step 4 (Gabe): one Ajudante replaces Cashier, Garçom and Lavador de Pratos. One salary, two posts.
+        { key: 'helper', own: 'hasHelper', daily: 30, label: 'autoHelper' },
         { key: 'rotisserie', own: 'hasRotisserie', daily: 0, label: 'autoRotisserie' }, // no running cost (Gabe); the dog is the catch
         { key: 'tv', own: 'hasTv', daily: 0, label: 'autoTv' }
       ];
@@ -3336,6 +3577,7 @@
       const DOG_LOVE = 0.75;       // patience drain multiplier for dog lovers
       const DOG_ANNOY = 1.8;       // Doutores' drain while he begs
       const BONITA_CHANCE = 0.10;
+      const BONITA_SONG_ON = false;
       const DOG_BONITA_WEIGHT = 1.5; // Bonita stays rare (Gabe: under 10%): about 5-6% normally, about 8% with the dog
       function dogSitting() { return !!state.dog && state.dog.state === 'sit'; }
       function dogMood(seat) {
@@ -3418,6 +3660,24 @@
       }
       function bonitaPlaying() { return state.seats.some((x) => x && x.char.arch === 'bonita' && socialActive(x)); }
       function breakStreak() { state.streak = 0; }
+      // v6.7: items sold per day (one bag, one plate or one glass = 1 item), also per day period for balancing.
+      function countItem(kind) {
+        ledgerAdd('n_' + kind, 1);
+        const pk = dayPeriod().key;
+        state.itemStats = state.itemStats || {};
+        const st = state.itemStats[pk] = state.itemStats[pk] || { bag: 0, food: 0, drink: 0 };
+        st[kind] += 1;
+      }
+      function bagNeedP(seat) { return Math.max(0, (seat.breadCount || 0) - (seat.gotCount || 0)); }
+      function bagNeedL(seat) { return !!seat.milk && !seat.gotMilk; }
+      function bagOrderText(seat) {
+        // What is still missing (an order can arrive in more than one bag).
+        const parts = [];
+        if (seat.beerWant) { const nb = seat.beerWant - (seat.beerGot || 0); if (nb > 0) parts.push(tr('beerOrder', { n: nb })); }
+        if (bagNeedP(seat) > 0) parts.push(tr('breadOrder', { n: bagNeedP(seat) }));
+        if (bagNeedL(seat)) parts.push(tr('milkOrder'));
+        return parts.join(' + ');
+      }
       function ledgerAdd(k, v) {
         if (!state.ledger) state.ledger = {};
         state.ledger[k] = (state.ledger[k] || 0) + v;
@@ -3476,7 +3736,9 @@
       const SLAP_MP3_B64 = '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';
       // Fly buzz (v4.9.9): Gabe's own clip "A single housefly buzzing", 4.0-7.0 s crossfaded into a 2.65 s seamless loop.
       // Hums while any flies are on the counter (old stains / dirty cups), louder with more of them. Driven by the 150 ms BGM timer, never per frame.
-      const FLY_MP3_B64 = 'SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//NwwAAAAAAAAAAAAEluZm8AAAAPAAAAaAAANcYACAoNDxEUFhkbHiAiJScqLC8xMzY4Oz1AREdJTE5RU1VYWl1fYmRmaWtucHN1d3p8f4SGiIuNkJKVl5mcnqGjpqiqra+ytLe5u77DxcjKzM/R1NbZ293g4uXn6uzu8fP2+Pv9AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQDfwAAAAAAADXGR3i40wAAAAAAAAAAAAAAAAD/81DEABPwOqQ3SRgAEy6bUBMn1QgFAoFBITo0aNGD4PggCAIAgCYflwfBAEAQdg+D/BAMcTpBAEP7vLg+D4fBAEAQBB0Tg+//B8EDmXD/8uD4Pg//4If///8oCDlsOLrrv//v+sU4icomXDpfxrDb5uRLS7sOLwlsWnLEVPBqRJG4//NSxCUjgkK1lZgwAIg44tEkiSFGkxxVuehOaNOwIQptTbe7TjVhs7vZzNZPdZszvqCGXct+z9uV+8vWod5Xf6qbN8s/x/SDLmNvfVs9myo+DCgYEihjqyEc4qkacOogMRGEk5afsqZa9ikpVVfQMBQVioFaGEACZQRUEmxKXym0n43/81LEDR2JDpzx2DAACnqG3KeNYlcZ5cu0uNmYkWsdSryUYCBOBSesxRVi7bfkNhGJ3TKaHbmMChcF31JITZsCB0DsIy6BolAKYbeVEDnqdZFqoEkj3AFZQDyUwPkUxYWcp3qvkYuAVDUlwmkLiCAHLFYemYfIqgYWcSWTo1x2+baN3P/zUMQMHRmupPrBhpx6Mu46sbvxYeMRBDzSARUVqpQUcfMFOjtbmkEhmZdaXLq2qRM3TtQZG9yDzLk6fV/8HbCOVJ006QpDQIFUJeKBkoq1CLxd8VUxJJ7n0CmvpNYTYn+GBUePa29QwRiZgqeFw8wXLlQ5vXUAOGOVz7WSVuCkoi7/81LEDBzyAsL+eYbMwW1KTeMhrcQ5PPlKtbqo/GbSgGLIGM5cG5vQBEGk/EYRiJRlKqAiugn3paJu3wc4dKneGSHTNzrfNzL9dZbNr6Xy9cxDjOoVKCNAXMkGOcVdspZK/sXUlFUw36kMoD4ZIidjZFp1S6UC81RKzSSyKBHQtoCem//zUsQOHZoKwl56RmxrkIBEULiY2wOCUiRqXiqGpOdTGemKgIxJuZjtClSblSS6uKzzcj+FDpn6lWNPYWLqz8qiTNM8uPlezMKhopVHFqCo4GCI+5CGEgESD9OL1hWfIln9MWb96BSv0COwGxk6NSDpFYYMIQoHEACftSIG2yWTMDnb//NQxA0Zof6xtMJGUPtYe2gWGKVHjC2ivz7GQS25sGMjWiFoY32ZKXX1ReyrxMpDSzCK+VNSePJmTL/ZxhEObHSz/1ufmZwUxhb0S7UL1MCa4jGaFWMr9NFn2ct9yXFRabW2SW1JegMACWDAHGldVQGR0kcYRbVEjbbR9zJgl7Rclv/zUsQbGklOpZLKRlDXxkoAOY/Ay0bHdhbIhkXfhp5a2udI9noTPNKTDnNbxfDhE4KHFneMewG3fEhBSgkmEqjLUkiNZXTTQcv7mLhxJANkgmjcTx4TIu1M4iTVhCKauSJ3uEOMlhBtR3h6J3ePgkXOhAskkjPyi22SayNZdING4czi//NQxCcaANq2PHpGUG7EWGBEIgsDQEFCwAIkyLC4GKk6bYoWaEQgEiro5641LHXqpa+t9SzhGiu1hZBpuOW+3shtVX6nVyRm94QU8q+ZQgCC+GADSC5OMD7uzs3L4npBUzWYeoW53JyYtEbDEaidF8lehkldkkmdSFRUwNEU6MsxHf/zUsQ0GUp2qZR5hJCKsz0Ig6olnW4Vfsx6Uf/6uyGe6S/on18/bwSmJYn25lVykon3a41uMXRMiw/Uv0U1qgA3U5LbZLY4B0+0dpjOWZPXiyyI5JVc3lJEH023rX6pzL7id1qjlNUYOc/tPW3hcLMn96VMih5Kdk28JDh9PNf+nbsX//NSxEQaMfrCXmGGXBRoZIgoxuyQVqHJLvNwxdkcXHpVpTz1lVxElVPbkH0VCgvWmIoLetyb1uRpqCLcx3hrJH4y/WA8bqXBApQsZySOmT9oVNuLTWjnxV/7lw62dJWJmwmzUum89zdzmYK/IjNW1MxVkaSpe3qkovQRUX0uqSqlSl3/81DEURmh/r2+YYTUb/M+rZSefsa2RaLuPn/VHqesVNSeigCeChqm4xHjZ4kQdOuwR6LtDaRKK2LmWtq63W7ylI9+8XnkPEBEzmTQr821Q4oyw2pcWtM35GciKlxHvrO8SdWfVvfRisQxnjGkp37fotf/qveiq3y4yJRhQU2PvGa7//NSxF8Z+t6oUnjFLFYRW/xqK7n/IwcbQYRCAYFrLjwK8irB3ih4/cMX2oYZVHxwOqyrWYjmnqpPVVPQU11Oou5yoRza6act721lS0tFI+9Wo92XY71gorlZrUHjTmLX7Lzx3vb0DlRJF7kg7coxYpzM40SG/WRukwBb9mQGqPvLKHn/81DEbRiB/qlSYYTIj1ceApFIXSOJMWwQSxc9TKrSkI8QNXcS1p2WmWIkicOJXPR2XOo+TFnx0TX1/PynDeoomCB1cXGnA0ZBpeFzsdVEcJXR6Ujzm/nr+hlWs7WUI7yUJEVtkW2VvfbUeEAb+aREuy7FwKeRvy/WBcpkAcJwOIDa//NSxIAZ+aqtlMJGUPG88XP2DhjFyBnMMDdiY0XFIEAoqbY28W/s5uZkT/s5m/JzNCVwZMXK4rbSk2lgUZMOeFPw5eB0X0Io0/1J9I1Rt9ZJV9gxNJ43UdRRHjTrut++1rpJ/swVMcIqrUiXsxss6RUEnNI6UXMQhRuFEcUXAytzG7b/81LEjhk5iq2UwYZQHvTdI1nbfB1bkY5c05ZWRky2MwqXOajVeqM6s7o91Kxt1qxmKY9LOm9TydP2bq3pa7be/pvbr2L//flkekz1TlS1Vi2HWap02vznNLIMABRXNKJG3cygqc9CRA06uqVifH17aYhi8WlMpBabdEAVQumTj9h52v/zUMSfHWu2xl55hJ2yGOLpqAFTJMKBmzAqJBoDixRylVSxdSjAFBEBzyhBhVYTNCwDVWxH6VSJOZCTHDoza/XZSR6ZW3TY4O45UhchSFKVHITn69CN+lNtud/kFKTv3gfXLwQHqrZfltgwzDv6L+UFRDcXNqDBsqqXrIHX6b7pqUz/81LEnhr5Hqm0ykZYFo2j1L5V5tPL9o/i7yfk8zL8zv/f9pKzM18nPm/+HrXo6gkD1n9plYgq+LUrTWtJ4AiHCSwLA33Mv6U1mGsYx8hXJtaQDbBVbXjYxQ5BlCBMEbOX0r7Qw4I+OWOdLgVuyoHZ48JadpXfGaxo1tOSJl+4kIOMav/zUsSoH2IerRTDDFgokVQmHVY03bHRv+lnmR2mUkciQi07imN6RkVRPzmNhLSOTMJEYEUYEGj6H/2xML3WuvDup+TrjBdKTqSIAGjFsZW8s4/GCIWePipy5PqNCC6GsCYF9CsbNKTxpX57ElngMVvCUj6Kua28uVLiEHcCOAhRe/ZA//NQxKAdOg6k8nsGWIQwRjb/R5iUhMX/3nMk4hQVDpnCvUT/85/nfLPK5nfkvNv3+8JL3sWh82LJqUgWgUyuyOlSfztOvybiy2Z+OUpzsWoCELIE7bnta1i6aNV+rMWs9wGDQYBNY4aOOAKrjUBA9GzCgupIKlVvqSqUUsK41Qje7f/zUsSgG2J6sXSTxhyXlscIv0itvFLLKLNFrmamV15pP1zCYJYEfRTPG9CqKFpfwi5B7h/uFh9hxkmEzTyBRqw6tGP6wKKvZTUIxxtSS1uOKCVm6t9DZgbRUxZUOhQkBAlqQ5jJFb21vXfZRSb2cdmOH5uykWd7nhggxGfkfz2vsuY3//NQxKgbWf6lcMGGkNK7/r1KRHsp5H5LCk2XKs4nBGXWqw4aRRDqUtRUWij7Hh8Di0ihf9PD6Ja+kYYIHwBWUamKKMoRBv0wA5ubgvQYxdRq6S6yqAfhIojQV0nNxJyd6k7GBcSl61RRss7s1YV5q6jKhMwsGECIxQHxMHgVoEgHNf/zUsSvHCoOvl56Rlg8YcXSLKQ0DqMuATklXJxfqPm2VrF3I/2OXuYqmaIXIXi7392tI5eBS1UwCoMD5+WWeEnWW2sssmbYCgNRKifZEGsilZqqP1uGGpjTKcrpkTX6iBpCTTgGdYzMll1z27meDaEYQMohkrSC4WWkrJAYIEJBjGTV//NSxLQZyQqo8npMRPWlxdTfEzLW4rSNr5zWMesibknLm6TDBVJM9ZbFg0GXqjtBDiSLKlc7vr3qyAQDh/UQl8qoHesJABerG2FgqBhONRQqEvc5l4n6qncwlNQeLiy1dshjX9auuV85RlsjgyxTFlTs5sYhRE3e4z1GUInGlG54GRz/81DEwhsJUqVSykZY2syKrpCQGUnklr1RK0Phy2jfXVnRyYNn6jELvJE5SJqNc6XCUKBfGtZaKZNU9Z6P2LXaeL7iA0HQ3BgweYiQUcYpxSQ23dRTimoJCi8dR3bxCOirUqeSjFqoOkolAgs1oFLv/cquiKU6N89371rO6ZYYafJ4//NSxMobUVqtnMGEmED5sCBhaibDBZJxpgnfBljKUkj+Ubxa/HAFfgqQLygdE1sVQigMFBDYTqfLdrTjoXmdqvc5ZhpfxXrY1/JYPDxQIEXBI+EGUkAIVLxr8+sWHO5AXCRkmvLON3hotttEydjFNN7vYvrS90urALK3vmtTbOaQAST/81DE0hp5KqVy0wYYfgecmgJGZesCpzL38ZRclt2zBL+pvtonVfdGR47d+/KX+r9pSA73YgJ0xrVF22+oLH6ceSXQW9FsNCzBma4lZHSSKplIDii7Xf2MW5hO8trbu8M0Dok4HE2ArCPJ//P/p/aJ/MIX1xoZ3fVvUg9fzs/N0CBX//NSxN0ZeP6xvMpMDIz5pDUjWRlcl9MCD9opewx4igDQESUhVygxLJup+T1/amfqEpHmCESL0FB7ZlTWoUGZor7EctTZ48xX9RsQVDAsu5K5uDLWK0proLI/JZ9usP/kTyBkgeF/mumb2CgwWESSTfJMUxw1JFptZCbsfnyiphwWda//81LE7SIh7p1q2YbtqF1z3ID3l3iyoZWQyay71MO1BZCKNldCJrtdZdJssFyXE4k7L3CskgInQkQbB07eAQk+ofIZxEVqPNXlaUrJZG7mZkr0O+/m1v8vp/44/TggwEjAPBlBFBgODBgaaIAaO0lCG7nJFbKCBOGTBE2cYelzB6tFSv/zUMTaHVnqsjzCRlxChxkf+8uFyEDRJOqnmWoBUBBqllA+gS8ddfM5eehhc5Gk02V72+AXZykfSTH7HoSr8FSCyDiqzDLKHV9aWiIZnIDqTMuDR5d7Dl4aUCQwwNLh6CzYT1AESPAsV5ui3oda6UUs+dhFZz3DWNU11zhc2eNCgqz/81LE2RypirGcwlBQYYJqtD6xAcZoAXCCjcjbjYQi+vWwXa+Q+CPq9EhO7cZa4cKn5R6IMrChKR8LMpzcRx9aaf54nLPeCkahFRRLAyJQTDSxRQx5dZlQuCSSxQRB8Sm8HLjKDxo0cuV00Vukb1y6Dobe1RFyCCiKVf9VClGl6j4SBv/zUMTcG8EurjTBhoyQ1EHCxUI1CVJkcf//MU/lNgH+gB4jZFCvOzhX3rD6j2NksPVMLm2MIFADGOgGCCDKq6obla3C1UjWOcm5Ww2k4f5eRp9/aXP+FMztGXHnZNTRnTLrZYMfRG3FApJU815u7LBes4L0xxJkeWkaKjR25QMqm2r/81LE4hzZBrpew8wMgAMMtOB2NROtgx77FinoJW+dWRxCmpIw6DeaiFS79Sdr3Oui0lOAxkrkrjVDJmIvr55IXEIDM4nzPOnJ/olD2ZcSRCIYMADIivcwlpkhBCU34hBBGbz/r0/6yE//9NV7entrtcjK71Wp3RisxJ3u7a8756nVcP/zUsTkGmHKulTDBhiNO+QCAldUwBxj7FpLxj8mydzBtWHKtft/V4xS/L78xLoCW2sNU1LtTgzTSUCjhs5VVmEW8EtbIRSLN3NWK4EalJeVyJ2/O+VM3eXNnTarPRjUQ9ooTfLs9DCHlmNh+SKkkY0KBO2YeVpCk+1k98d/uEP6rpMq//NQxPAfQ/6xlMDFHdJP2SB8bcWXhf/ryikvUdpfN9XWR6sG1K+VcJ0zc2fj1l/5mTpMqgJ1DantxPdwWMm9QTssZFcbJrF+lZWKRNEki0mbLYoXguJLW1K5BasJYIXQdKhdpHNkm00OJUCaevQRRAa7OFJ1zxsIXkGFIEO6kZRle//zUsToLhwWqZLBkviXAMIJDH0PKrBnz3KwcUUe2OhlxFQI8GXjyzBMDV1ZHQwTVHbRE+W8O4JVhrayLI5su4YEyLrkSz3Aq47nbcqdOYAYSksS+E+i8/KVLkzCERAWJUg0BpZtoRPzoFLawrF6/V6fgkehiHW2iT8O2dVw69LFK0TI//NSxKUbwU7CXMJGTAKkYJUcPKU9Xj50exPQ6lUmrBjc7OJPrzsZR9xwKoMoDRqm/gHilSiI7MLzul5d7VfTHdmzHBp/TLFX99U1BO2xqNFHlWFrmxtjkfI6vbGkdSPoe3LOWDkudcM6VyxA+lC86DZN7hbGUCxb6nHaB18uls0y/7n/81DErByJ6rJc0kpYo1t35I5mXeaSf/8Xcgq22gmQRiqkbEWWCw1bDXRoZWRuZ/G19yDt0g5REXA7dztaBjUcv9jlSYIuhq/QIKuKYQYioo0YERMHoquSerwfztQ0k+TbQZdHxtkqiVSxA8mx0OeLDyzX6jIXzTnCo0iHiAYCpYGQ//NSxK4aKgK1HtGGXFXqci8KI9692TRHPFSX+P17PpaxT6WNpyRidsrVxeoJQJSya5uRpmcjkZoA95yloOSsLaG0aBJV8k4e23GN52HSMQJPN33NbVMWZOTvmqw1Q/7y00IqWsIVuodcQPg+GzlDGBjPzzw8ZhHY2rbgqV2fSg0wXO3/81DEuxjRBr2+wxAE/9KjjGrc89UlwEVsECgNB+orrtkUA3AqXXJwt2ZxQap5fERxqQE7FoGWImz5IHpZyM6tC43Loxm7Pb426zveKCgkInmqFaTlAmADB54aTcVAwoWQgoGEGiZQACdGh30Lu0fGd3QdrpcAJIuEwmwBrHCJ61Nj//NSxMwaAVa6XsJGVOvuWgrVEhRbkMFVQGEs8R/3YQXsVloxtalJ0ytK6ILWGpFF3AzCKWp4mvKRZZRRZXdnp2QsmIRCPPnjxrukBRilbS8EHikqLzyguECBFwPvOpO9ZPanMVe9zag+ezjU2NSlMogoB+4WoPwoM1PM3j0GUNoOVyL/81LE2hoI/qhUw8wMcaQNYkjSfU8xoCz+K/aoXUvZ47bTU/paG9cNW+MveuC8ONqAoDxzW52PiGUbhseZGSG7mSQi4D6DJIGGEEiT25Fp0Rc81LnOSAaZlqOT1T/TJ/+oyFZn9vdvyKSek25k7LZb1b3anTvp58sGhNJBaBu4k05hB//zUMTnGrDepZLDzBCNalMkmrRCwgqrexpwqCxQLit1O1jrJYWIaxxW/0V2liKz5y3cxjuZgN6kUB9EDnkjk4CMgy52ebXaZEdqaZFGvVMo0LzNnyRlgTlzn5eQQTuARqVTa6zq31RaqHIqVdWxRqBe9LuYWkBuqojlrNGEIex6Uhj/81LE8R9rdrZeeMU8IUQNxJcB6o/8OyqS1WPXkmWSONiBA8qDB+A5N3bGl+f3k/niUt6NY09CWtLNg2GcAuITI7M+maPuYg1QuU4BwBEIw4gJFg6CxsFXyk8HQ8IYhT2s3qMtIkw/RkErltbELqxaXLBGKDbV3oY0Cmy8MOjAmKGqFP/zUMTpHMHurZzDBlgSAT7RkDlVKR7VA0CQJhOf9nSoOh+solXxRQrrLW4VbtNmCjKBE2M1grCmWy6RFLKbkcy913CL/kY4kEwNPcVMjCJlxJWGL1HBIZCiZh9kjIwAo00zX2geWKBiTLtzSna9rnGRswLF1IFpdMglC2Ack6oif6z/81LE6x0hpqmawYZcgCGQhN4+j8R9c0YlIQI0AJEIBuWWR5E6cRhH3KYEyV/YhBJCpUDCB4QM0gpAhtwj6ZinVU2BOaqvP4qr+ar8yLU0zsmZes0hk4dVHfJR+MGPH18MV2Ckwgr5SxaXB0VfC7rBdolKtMIWyjYHxSoQbScNaMDCNf/zUsTsHJFOqjTDBhzmhw5NJTw64KQ4ZJyEc5MsXnptI8YYOI1ULXTJmUewbhSXZ6tUt1MzSKRFXhmDd0EmuFtOIgrcMNcktd3w3vjlHZMMAccC4xuz2effve247zMkFHXKdnI8/0X51/dr2T0HjDZYICd99f/DOa4nfXowd6QGMCHG//NQxO8cEgKg1MmGWEkhxgSUVWFprS/GMS1tXRUpUEgNTxiZODEAxVEYnUYO6PFlEnRqHUj/UfUOUVYrAlJuoxWtntrmXWIj5QdM10JOdoGID4yU5IgRRgy7GkETtSnnoMy7LOip5qsQDHL4rantoSS0o8fCfMvbIm+83FVFTV3cV//zUsTzHoE2nNLKRlk3VzV9fF3EMmw7daSocUy36Lc+HLLHRCUklMKCJYvJbosj6YfJeo9RhFDu0GJRNQCcYNQExYck7S7WdK1DfSQSiFS6LVt2QlQMNOqFNI3zjEjcvgPkBgtHIWHyBKc9mjLBIEJdUM7w/bPvfH/+GWcXCC51Dq8P//NQxO8p3BKY0NMQrKerlsTVBYYheIlhgUNB1sFYaGRMVpMigKXEqmMLD2v+qMFizCo6lahxcYzfAIxCViR5AQFLaEwY2MwLvo07y8iicLsDNI+eGAXlxPc94GI57o6N7CL8CNTpRyLtkCQSLo/f1O0ZVu84jOxZ0tOVWaoiREVnlP/zUsS8HboOrFzCRljqSgt2QH2M2dzWaVzs8qqtOr/RfJs1l7e3P3s9dXp6VVUZOtUZHmkWch5bMV1ueahYMVHJXCSIBoN1jUGBM+VKmf9tVRf0om5fPfSwxfvxblmpSx6vQSrYQ7kEl/aRe3ghWtStii5ky8eJgzBc1uQ8qd9kI8pb//NSxLsfm7KgUHmFDKORk1ZXup01ZCVS6LcxespFRmWX5V/RV/TREop85/XejdWbrlqy/9FLvWSqtKpWZkVtXqG3LA5o3bplYKqR0OKO23TWOBEpyLoW09Oi9EpKIXL6K3TB8iUST8osp83i1HPlXUr65Vm9jGWhLjquyYtJnkTAmzP/81DEsh4LrqAywYTxzcv1fqGssLO2hIudsTs39+azFCE23obQ6cY8tNsrhwR2xcgtb3MTphyz1b6SCqG3MaB0wuBg2oig0YKmqkWlXgBfIxyH0xLSnNOOpqK1FoBreUjGg3yPJH29Q8UxC08zB3W+M+0e2K3z58V+r4r8QEGPNzgK//NSxK4dUgq+XsJGXOh9dilSwQSIIyhXOeeleavQ4soDBCxDxwgAgCmEFEvRYwst0wYK+xIyTzF5Z0jzIPAsPz8zkmhf/p2uhf5GfD7XYIIT1hZE8Uy4bvEzE2NXSqlNnunOGLaSfxEuJAFx2Rn4RZXb7/1pE9a+J3lfG/9N252e5e7/81LEriS78qRUeM19GI7PaQNeA0YQKjA7pLfvhxjNfBwsO/LYZS0LItNVOqUZHGeScIJYeMPO9//tdEsZLFl21KVE3pRn1690dnnT1Y/dUa3s3VnrbV3X3X//aybO/l9WaqieLWqptD9/XPyVLmYwIny0qRHnbbKW/xlaEmHUgmCBI//zUMSRHpOqvlzCBN1LiBhZIKWC84ZKEMnFQsZmAleIrU+710O2FS7Thqcn/HK5amCcaFGqekWeIFVlXEkJaPBphcNiJ/kahw6M0V9Hd6ejSx994uo8YSeqHpUgVXasw9SooAA/gZA6wTYgIQGh6SytC61h2DaW691edyAZAoaANHX/81LEixp5UrZUwkZUzNXBKDeJtgBLckGdWdjfVDPJxOklmpa5Va0Nl01LeYuVP8le1GEs7LYKMfinauLLw8FE7dfSoVoN1N9TZ2QWLy8jfFHF/tTVUDCRKlra+FncIpDChRCfxY5uJ0frwmKBTBfq5eGw4hfZeV1oojth0zVeHZaNtv/zUMSXGgoOqjTAxLzhzvjfxBUvbdlEUCKtANShQSrbMoChVZZrGgjJsVBciaQe9fYmzVVmsx3t/T7E9abSSUMFJYWXFGIAA01V22SNFnRF4fObryaxRlIA4dYICjtYaDkWKfsfLokKF5CBUVKfwhnIyQt5mpTTF00smtgtY2WIjij/81LEoxmpGrJcwwxMLNMPICxMiXvCYYDbSy8wRJ9g+0a6PO7v7On2SuvQkfOyiAweEc08ahrNVQAhbciWoGeecgUCPpPERE7Pl2n3wISBUyyrgo0/5XMttWIiCtUNaCNdTAL33kqMYpBRatnQwobMkAaS8vJqNHw8Kk3x2uhEoJgTUv/zUsSyGZkWtl55hljceZ/X6aPYR1K090WVCRWW+gHHoIigt60gFdyS+6yyOHIBerCm8UJz7fMUGkf0peWYwAg4YMw+GBvF1x9JcVDFFRCiaZA2pF/2wmJwUOIFjkum4kKKFhehzhR6WWHDxibRK74zXuY2zxb2fP857BZoow/RWJUJ//NQxMEYsSqtnHmGkHjWz2EK1SUqlJqu9lIm5Py1qsnrxgmTLCc0pSrC1TJhSibtSbTsiSVCjGur1QcxQBNEgypqWCCERZ4SeATh5WtDXnhpsBahSRs/WtiJBakZ1Bzauz06LtRl9lKlFjF3HANjEkECxUmEh6o0GGojKAt+1LFb9//zUsTTGNEiwl7LBhB9nDNrLewoiWP4eQnrjS+lEpcnkRFIy62ACZoXcER0YI47N5KSrkQcn94FCBODaENIGxoEDQFIseEmpSHAywVMuHnFClm1jjx34EivUqVSnUeTm37lLOnnBg3nBkUNvCu4drjqTRAnk+kXSAkU8VAmvQzYf2gc//NQxOUYyNaoUsJGVDlrBm8feX26+F2L7eOvZXJDFWYzqIHWEPyB0uBzkIzpxX/yf3x+7+WcY+S79+34Z5Qi17lyTyMtGdd53Z26SaiM6V5l/9+EXG9RUXmkXK688i1K08jzv80YiO97Z8MlRy3pqxbqW6hmHoG7kIBsK5ptKmTpav/zUsT2G6FGpPzDBlAQQlkwRhNnmEBUJnJQGHx+NzdSk4oYqJqcqRRlMXF9TRCHm2gGMQYuIl9w7D2qWfnV8/l1/v/ftP2lY7It0C8y2ys4hGM/e7p7dzoW+/88DJSOBB5k6ZCb1rW5eExZ8OC5mO53vZnaUjzxFGkkSHOYMkCg0PrF//NSxP0hk5qUKsmG9ViHyL2BwZSsjQEwLlqgB7cDV0O+NiBUiNn56/VsXD2ILq6tVrVtP0buT1uftLZM6zgmKEk3D8jM/RdWfZZdL17IwGIMV3VmaykhCFnR0Ek0OywSA2CZcF1KRefW3nzLBqxZdX6/7ddRRaWki3F7c6pyNedVB0D/81DE7B+pvpzyywyID5DAJRhWTUe6POgKhkzzW61mCVm0ouCsVky5soXgjn2onTEKFYlycmro1maotwXE186S3eGavDNJCuTPP23LzOXJrppVLXZzvsU+LCo5Gw2dEyW/oYEJJpJ9G670261nUA4K2Oaea8AJLCQaJFJF4GLJYRUB//NSxOIakeKplMMEWOCONAsAAyW/pE+qa/PjQ13c7k3qb7FD2CQTNEBiTwdNSfJmLMSXkBk3bZyWIpIVMAg6AqEOARCh0OyElOoqqTmXQxAaohneyopbLJFDSKSVqSkThVfqQQx2a339fOm9E2s8y27/T/6P7tlT0n3M32SfYxEVRK3/81LE7R1iBqGSwkaUqKWU0Xx8PdqVCcCJRjjTjYIrUtkRBtbAJgItBwE7BnLN+2iJUTY/RIgSfNwGUFBYoNyUwaA1QWdv+ROpmCUGglT0hfeo08o7dk9aXet6c4vwrT1NdAYnOpcePQsy4juhqGLzDLmbUOCan6dv7FJ/dOqU9aFxdv/zUMTtH+OmoZzKRJVUED6BNJr8eTPrPoVWM4s34pKpSm1LydNSNJjo+VChSmOsu1OpMrttU4UQ5fXrFtmhkuRgv0u8NffzJduUg5Pd10ydstiNcZpVT2DAATaaNEXXGvP3+RXG0BhygmYkhKo7WHjqXDFCMeSLHnlYVBAXPiAXGKT/81LE4ht6Cq5eekaIusYTcFJAIBukpAkRxNZmWgLsmrE/lXS5SJJQNC+EtIBkTEckckygqQz7mbqLfHmONKwsYz0NyV+goRb/fIzuZOtoV4jIRW6Bn7ESMOhkBHghcwgfNZSslJXRhFa1OHPKLHlKD7UO0SFC2H3tohFZmheulFcApf/zUMTqHjG6mMrCRpBA4z/taU1lk8QljEzQy61DTR4oqG7WOkz3jEczy01mxO9mqNt+FVUUC1Dg1jUG1FMJFlTpSiPBy9+mWU4ochXVFXpFIRt3NQQwkSoVpBFbRUgIxXLIOPEPSl1TlPWoxc/W9CaQrSwTLBKoTIInqjZsa1iI4gv/81LE5hu5VqGUekaMY1Rxbg0qwOZWhNDVrN4xbC0o6RDrXT/CD4NiZiw/cGoQQFWb3ev20tE+4iQqc4kkFilkfeS05y+Tn+dO9X1UlJxkzJh7MzRc7VNA4VwmUQLHhA4BlSDRUPyDtSAJD603IWomIVC4TMtWSh8T1DWdCdwxC59VpP/zUsTtHwmumFDDBqzvQEDRV7UtGAwqBiYbiKqEhsSbpRZRwaw+WWdPHjxGljbYVKlgeunbTiWJW166GMQaG4Y6CG/UtbbOGbuRklVjP/Iv9Gu96Un83GFFjCLHA2XCkggJw2VKyJGpvpuseiRIzopdrU25HdU7to6/eK67FKpAugQH//NQxOYeca6gVMMGWHGstnRHvTjKUa8UJEksggkrWFKBDOkz8DiDcmfRtdrdwz6AO58D4KyT1OfJ9//Spu313ThNIaCBoyXBIEnBW8Eg4XAyxCMlHJIAg+JzHjLnhwMxw89lQ/fr7B6OMpcKHGF1DUNaTJhAUg4mealJetbCRW9AAv/zUsThGeGSrRzLBhxxE8KUl2sgKECAqQReIyfYmoTl4SFJkEChB2kepI75GwWa3LYGv+YnTLp+bNmJ1heLIrqqxGnRVjxGG1y1yBokNAU+QFi7ZMcKCICwBt0uIlHoIE1OclDnWtepRXdtvrnmEZ+weWCCGtIArct72H49M1UAtGWB//NQxO8dwSKcUsMMUJRvehHu0/xXfKTQxjRs9h8GGypiRAoMGCqWl92S1txlNmU00UqYFoNoDVSMdGnUiFQ7Ihy0VWdN80Qpqn5nQjXRWPZn3eiXapGka27/STTZa+/vfd6falEdPffMiuzSNZtXImTQhVR7AsHhZAc2ddpTzHKnJ//zUsTtHNkeoPrDzAzStKoBdAuplA6lgwJxxw3lbxLPcNunhhmgclDetOpmfFhheTMwIgyhIK4yu0VmgQBEsWilafnnYlJ8IV4m6K4IwqwAiAsbDCByhE4i4QkSYSEwsITMOC0VHuUa3ocVWaQ/t6r6cjdurqRYFSzWqWOHW1VmjDnD//NSxO8ey3qYSMJElWoAuUQePp2lJdp1P3Ns9AQ8xnjN08Ao+LM3cLGVgbWQkCSILnE4UqeEgqKC/vd2x8lDrOSWY0pCxhC79R7WczVu8XRzigALE40umaeOaFWigRFzj3HQZcL5TQUe6SSbfi6qtn97pZZAUGiw+RW+VBkKJcqsSh//81DE6RzRWqWUy8YUFKVsFgS9Thy1RgRDUmzWKFyQMi/iTAdCWPotXn5GBoECy4EpIJI9vDLNBs2XC0ua+Vcl7VE/krsmkCBAcSQWF5ewGQgC+KhF8q1ayqmSTjg6bN3/wEkYm9ZxjOVkHpHDNd7HOU9C3p2CFRyUKISSbFEkb1UA//NSxOoeQU6cUspQqCDUMojTGaww88trCgpulYiRPlIGJ8o8yfM7OYcJd6r7c/Ajgl125hLCTpq6SG9iDSAtOpsVQ1PIqRcflp5Xt52Mxp/sqnmhdoPCZMNGq2zSPtasVlqNg98k0nm9C9Fyx69SnjRcNKFU3qlFAZz2GSYghiRNIAD/81DE5xvo+qBS0wxIKv3aXlFNhxmmSKDIf7ZalPyyVY3Y7D0ukjD1sBEJD6iNEHckljnH7gIW5dMhrFtCuSeVKWltS2TD5kUfEuZR3OeCq+ZtPzysTPXsZM5kzF+cXuWv/lLQw5IqkcOdtH6mOiTvVWPOhg0vMxeu9r/KYueVQlEb//NSxOwcAeqhdMMGWCynkr7VBQZLnQX78yuqlXkImUpCZtERh4aMMNRagm0dJSH7DV2EB6jUGMSU3DQWQIXBeujQq/5tvMKl77nL/TIimsYnAl2jLqp40mJP7/a/f7Wo3ut+q/+VT7W+9a7+cJfrpm/jHeBQYwZRljVg/HJ2kBvPt6X/81LE8h4SfqGcwYbMJbOQqkAG2DjQeDpFS8W588nYNK8pNbMkmNLFEx5C26iTHkCgVGTKhB16XlaWfq3W+PgJ7SFOwWGRYOn0CpOKDjiKLnzLGOeYayGU3rLElqXZFnCcCnWqnuy3yDWrkqdGihiH3nxZDwuqUzJ41TUAJANG02Opbv/zUMTvHwnumLDCRpH9UZUCw+FGARRtA6IQGIRMuiG12u4afFA9JjZNIEpJH2c/N6ej5kHJiKMg1Ovnaa/Wrkd1JjIzp+eII4H7E7HJO0ovR8HoUY/f29aLbn8Q4HzXaqf/fo/+f/Lir60yf/xm3H66ENdmhlir9zHPc05Ct9lVECz/81LE5xpZHqDyeYaYJwpG2QCA0xhkh8MM683QHyrVdn3u7ZS3+WJRIsoUM0kSMBDUvmmpXEaqDfmM29LoNw0HmMg9Gex9T0ZjhGGd6EsGM7qyCCWeRPuV3qpHcUOY1ZzqVlU7KujdXnVD9tPuRkyGIynPf3pT/8l6c6WVbt1XIkHlt//zUsTzHqGamULCRlna7l5rdPttZAkAiENxgts3lHpALLTRGyiQBQNfhuTmwSJhAUctZE4kL5ckRJ80RwPzV3NDHXHEBnQMEc1oI/1Fch6hL3wxjLf7OaugNKHOVHlUxN5H48Auv63kLHvALvieedB/XRMvkN88z3OV/5P/v76biv3c//NQxO4fs6qc0nmE8alDqVNrl01hnp/NSY34YWHqs30strghMsEg9qEH0vOHswK4iW0HGsUcq3mv0Zl45PMYIVAR6EiujjFEjPUkmWMrrkfsUjfJ2Mrk7ir5sZw1Sb6qjduWV14CFgcaLC5M+/4QMNOUccZSxbnPxRG+xF3sWpmpxf/zUsTkHzmynBTCRlnxpZwqsXetossAIF/mpEek4mQdmbptE1TLs6D5w3M2vFJbmHIlskWKrW1r7CFOPPqRtaTKxsjma7Cx2y8djG60mUoRTolSMqbJqYgN5BtLE/sgirzoYLYzltZF7bPfeVtXq3t6qufv1VVsu3/c260v1r6NuOlj//NQxN0cAfLGXnsGHJzEwkBF1KD1niITlkjjZQAUgi+Bo1lRS4Ymryw47+RKScUZyLFOciwIl8LMIFpoe0rwmRmk6yybGlbGmHUbm5mS1DC3tkOVGe7pQZ9zoyMSkrLXb7O8tHBBwyHxZnE32LVQJOw4m57nYz09andFjBXFlNpYN//zUsTiHSumqZR6RFxwlaIIlMlKgha9A9Y+rh8CQdCEVhQr0spyuhkdSuW6x3pXKL69V7KKtp2K1cUQNIDYCIpD/ZvIHTgJGDIUwdZuz5WY5NC2nJZdp3W3jzIiOLJJ/fJfpuc4aF5VUhZb1yn6ncn8mT7ezY5Lzk6xFD4O433juTa7//NSxOMbsgK1vnmEnEIZ5tZAxVHXr7O56RWAqFty6ySRqBzkIQsGu5zCIsaaIiUyBERFALEHOPFO4rzJCr0+iGf9nMz9kSVpVeMtZvMtHHQEbHRdKTloWYmyK2ABZ8XztOZKRdt7SMpU0tbkrr6buvdrMCvs+hcQHTiCa01qC1gIKgz/81DE6iBDmpQKwwY9UYF3xBo5TkWvKZE8jkspdNQAex6EceRzNwTNqaNCnzCAmiBDL45TYF9RzoPV2YtDMf7FH+3b62f54yoWrVVutuNseK1Vh0Nn3saGocSFgMpoHBBZxAkOipocOrI3DEzjud2xuQZ2jlcaFj4sx9RYkUNoEpKT//NSxN4ZyO66XnsMKENfQ1rZKkT5Hbdq60kJXnJglJazYAtTlo6qqsBzWGR2XelLC69w8rIgd9xKGROQWn0wi5531M5QQglEH6dteuYsi7CDWNEehrp8oAzYYEgqsYCBcsERP9uTWF1Bhgvn9SFg+apD7VBgps1TbdkYs4QjDggDGKD/81DE7B7hdqAywwxsg3UAKGeyyAKQLpjBjhDyEHv4w+kjj/JBQTLVYlJWd0mHK8fnMbU2kXBHegVIMkrYh8gzHoUlsARhPdNzNLQ39t0+ZfHiGasgm/18ct9Sf8ym7Fbppcvz0XCiAenOIlk1mjrkyga62kLTRZUWxNQNs79lNteF//NSxOUcaUrJvsMGNHTghulCFQViWZMZfI82RILTgWVp+6/JxyylOQ+K8qj6NThOV5s7Vhsq9Rjl3l4zmwkaWkQ5c9szsMe0iSVMom1ItWkyhomqYe31/+/9sjY/UJhollxB61j4AxppAiFItem9bTeSSu8w5BE64jYIkTknCyM615X/81LE6S5MCqoUyZL9apHnLezLKoJAAsAmHD0/R8O2Elm/CTzRmOpIsTfioSFHLdFxbUlCyMUY6veqnXoy1KyNCMqYYAlWmYEVH3gaGGLyzJeFVF8K8iDKyMNoCokFLUK29bKrWBC0UWqm0KA7pY3e5secKU6d+5/8p5HoDaXS8yRBN//zUMSlGUFW1l55hjwDnYKsCY2TnzJK5Ctu/kjwCoQppTqqqX2sFrnmVnp9BG9QvF3fIqW6aRZKjlb+EbJRy6Gpd8kX3faaNXBAPtd3Qqty7pJz1KW74MlGJKITDhmB9cz26waFkbDsiarQYYuG0Cg1X8PP0+eJt9UZGEjCIEMheF3/81LEtRnxYq2SwkZUKw4dQtDjsDMI2tYld56aasNf2i7PStjdf3+5ftpqAJYUBpYeywsRyYTkn02ZJqCIaP49EZaMQYyKq8mJ4YnZKS30nVIyVs05JEz6q7szopkupdjE6+izI7s6FqlGIVjP/96l1p9tD0Q+a5kRzVpVJf20R/en7v/zUMTDGpG6tbzCRlj1fZ0+i0fBXQlWyOmnUx7Z4DJqQnAaNp0inH6h3yZDC1x0zvzJLIr6Z7lT7w3PFOpQpeXJJiNHu7OLJJ6RhGa83JQeMBkJB6JBoaCpsBsDIntQHHpqPDUqeAxOUa8eKrk2uhdren8lW61u+707P9TgOFkUXif/81LEzRqTYqRSwkRYxdMAQCbSYBXnGyOEZIRRcl5PsycpQ4GSc7LzOS4lpWFAezHWROrjzPNF/V791th2/6Mqpel1T7WvutdHFQKBmiwsCCXCUBhEyuvJlzywooXJiQOPMkE2sXQ4WYkINKt29n96UoJKPjRYyHyYWhF5cZGg2KsoYf/zUsTYGPkarZxiBqzmVG1BKSDWRJwgkaQIHdNhcMaF4CoUpvIDSIDAqNtN5kwamoQFlP7FyG6NIYRNlD/wrR6C/F9Thev8hHjQWE0SpRo0vv/6mSY87tqAVZfle0fP+EqqiVne4LLKnYj9ibWRW///9rb1YqMM7g8jQH76C8etz9i///NQxOodsTaiE08wAP//+lS7vFKhqsYbucF3XcsR7iXbDNp827e//////9ivNBbO7cYDp0/92FkxiNmV7JiNnfhY3////////3BC5ZZlCbt3KM3s8Vuqr6TwIsKsW2LQq03C3qDSNa8WuHxjq2SM4xoBCYBgESsiDAIlZEAosSAQEf/zUsToNDvCjZ2aeAAkGAhVChgJjUSuygKkwEeBYGioKlgVcIrf//w0oOrETxL+Wlaw0oOxE8S1hqeiI8JXCEFSwdWDR4SuEJ2e+sNKPRFK1UxBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NSxI0WiM2AAcYYAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVU=';
+      // v6.7.4 (Gabe: 'sounds like a bus'): only the loud fly pass of his upload (2.3-3.5 s), rumble below 95 Hz cut, played as
+      // short passes every few seconds instead of a constant loop.
+      const FLY_MP3_B64 = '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';
       const sound = {
         ctx: null,
         fly: { state: 'idle', buffer: null, src: null, gain: null, starts: 0, stops: 0, level: 0 },
@@ -3800,6 +4062,7 @@
         // Bonita's shimmer (Gabe, v6.1): a one-shot, played once when a Bonita sits down (her bonus is on); the shift music
         // ducks under it for the clip's length. Clip = Gabe's "ethereal_shimmering" upload, cropped to 2.4-8.0 s.
         syncBonita() {
+          if (!BONITA_SONG_ON) return; // v6.7.5 (Gabe): no song when Bonita arrives (it got annoying)
           const c = this.bonita, ac = this.ctx;
           if (!ac || c.state !== 'ready') return;
           c.played = c.played || new Set();
@@ -3826,20 +4089,24 @@
           const want = this.enabled && n > 0;
           const now = ac.currentTime;
           if (want) {
-            const level = Math.min(0.66, 0.39 + 0.07 * (n - 1)); // v5.9 (Gabe): ~30% under v5.7 (0.55-0.95), background annoyance
-            if (!f.src) {
-              f.gain = ac.createGain(); f.gain.gain.setValueAtTime(0.0001, now); f.gain.connect(ac.destination);
-              const src = ac.createBufferSource(); src.buffer = f.buffer; src.loop = true;
-              src.connect(f.gain); src.start(0, Math.random() * f.buffer.duration);
-              f.src = src; f.starts += 1; f.level = 0;
+            // One fly pass at a time; more flies = passes come closer together and a bit louder.
+            if (!f.src && now >= (f.nextAt || 0)) {
+              const level = Math.min(0.6, 0.38 + 0.06 * (n - 1));
+              const g = ac.createGain(); g.gain.value = level; g.connect(ac.destination);
+              const src = ac.createBufferSource(); src.buffer = f.buffer; src.playbackRate.value = 0.92 + Math.random() * 0.16;
+              src.connect(g); src.start();
+              f.src = src; f.gain = g; f.starts += 1;
+              src.onended = () => { try { g.disconnect(); } catch (e) {} if (f.src === src) { f.src = null; f.gain = null; } };
+              f.nextAt = now + f.buffer.duration + Math.max(0.6, (2.2 + Math.random() * 2.5) / Math.sqrt(n));
             }
-            if (level !== f.level) { f.gain.gain.setTargetAtTime(level, now, 0.25); f.level = level; }
-          } else if (f.src) {
-            const src = f.src, g = f.gain;
-            g.gain.setTargetAtTime(0.0001, now, 0.08);
-            try { src.stop(now + 0.4); } catch (e) {}
-            setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 600);
-            f.src = null; f.gain = null; f.stops += 1; f.level = 0;
+          } else {
+            f.nextAt = now + 0.4 + Math.random() * 1.2;
+            if (f.src) {
+              const src = f.src, g = f.gain;
+              g.gain.setTargetAtTime(0.0001, now, 0.06);
+              try { src.stop(now + 0.3); } catch (e) {}
+              f.src = null; f.gain = null; f.stops += 1;
+            }
           }
         },
         playShutter() {
@@ -4014,13 +4281,14 @@
         deviceMode: 'pc',
         day: 1,
         numSeats: 2,
-        unlockedChapa: false,
+        unlockedChapa: true, // v6.7: the chapa is there from day 1
+        chapaFixed: false, chapa2: false, devAllMenu: false, // v6.8 (Gabe): it starts broken; fixing it is the first upgrade
+        contas: [], tabReturns: [], fiadoLog: [], docesTimer: 0,
         unlockedVitrine: false,
         seatAllowanceLevel: 0,
         poisons: 0, // roach baits owned (0-3), placed as stations poison0..poison2
-        hasCashier: false,
-        hasServer: false,
-        hasWasher: false,
+        hasHelper: false,
+        helper: { post: 'limpeza', moveT: 0, fromX: 0, fromY: 0, cd: 0, job: null, jobT: 0 },
         hasRotisserie: false,
         hasTv: false,
         autoOff: {},
@@ -4054,6 +4322,7 @@
         waitingAtSeat: [null, null],
         glasses: [],
         moneyDrops: [],
+        payers: [], caixaTake: 0,
         draggingMoney: null,
         heldBottle: null,
         pouringLiquid: null,
@@ -4091,7 +4360,7 @@
         pest: null,
         pests: [],
         pestTimer: 9,
-        chapa: { hasBread: false, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false },
+        chapas: [freshChapa(), freshChapa()], chapaSlot: 0, // v6.8: up to two spots; state.chapa is the active one
         particles: [],
         floatingTexts: [],
         nextOrderTimer: 7.5,
@@ -4102,7 +4371,7 @@
         tallyInterval: null,
         copFearTimer: 0,
         uidCounter: 0, bolts: 0, socialTick: 0, socialQueue: [], socialLinks: [], nearLinks: [], socialRolled: new Set(), scenario: null, socialDebug: false, socialLog: [], queue: [], lastShift: 'morning', nightBlend: 0,
-        vitrine: { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX },
+        vitrine: { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX, 'SONHO': DOCES_MAX, 'BOMBA': DOCES_MAX, 'TORTA': DOCES_MAX },
         vitrineTimer: 0,
         bread: BREAD_MAX,
         fornadaTimer: 0,
@@ -4115,14 +4384,47 @@
         pendingFiado: null
       };
 
+      Object.defineProperty(state, 'chapa', {
+        get() { return this.chapas[this.chapaSlot || 0]; },
+        set(v) { this.chapas[this.chapaSlot || 0] = v; },
+        enumerable: true
+      });
       function hasFoodUnlocked() {
-        return state.unlockedChapa || state.unlockedVitrine;
+        return chapaWorks() || state.unlockedVitrine || docesOn();
       }
 
       // v5.8: what's on the chapa decides the order name (pão na chapa, queijo quente, misto quente).
       function chapaFoodType() { return state.chapa.hasHam ? 'MISTO QUENTE' : (state.chapa.hasCheese ? 'QUEIJO QUENTE' : 'PÃO NA CHAPA'); }
       function freshChapa() {
-        return { hasBread: false, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false };
+        return { hasBread: false, hasButter: false, hasCheese: false, hasHam: false, cookTimer: 0, done: false, burned: false, readyDinged: false, seq: '' };
+      }
+      // v6.7 step 2 (NO CAPRICHO): the recipe order pays +30% on that item. B = pão, Q = queijo, H = presunto.
+      const CAPRICHO_MUL = 0.3;
+      function chapaCapricho(c) {
+        const t = c.hasHam ? 'MISTO QUENTE' : (c.hasCheese ? 'QUEIJO QUENTE' : '');
+        return (t === 'QUEIJO QUENTE' && c.seq === 'BQ') || (t === 'MISTO QUENTE' && c.seq === 'BQH');
+      }
+      function freshBoard() { return { pao: false, sliced: false }; }
+      function isInsideBoard(x, y, pad = 0) {
+        return state.unlockedChapa && Math.abs(x - layout.boardX) <= layout.boardW * 0.5 + pad && Math.abs(y - layout.boardY) <= layout.boardH * 0.5 + pad;
+      }
+      // Steps a pending order shows as small pictures, left to right (only items with 2+ steps).
+      function orderSteps(seat) {
+        const g = [];
+        if (!seat.recipe.none && !seat.drinkDone && (seat.recipe.name === 'MÉDIA' || seat.recipe.name === 'PINGADO')) g.push(['cafe', 'leite']);
+        if (seat.food && !seat.foodDone) {
+          if (seat.food === 'PÃO NA CHAPA') g.push(['pao', 'manteiga']);
+          else if (seat.food === 'QUEIJO QUENTE') g.push(['pao', 'queijo']);
+          else if (seat.food === 'MISTO QUENTE') g.push(['pao', 'queijo', 'presunto']);
+        }
+        if (seat.bread && !seat.breadDone && bagNeedL(seat) && bagNeedP(seat) > 0) g.push(['milk', 'paoW']);
+        return g;
+      }
+      function giveCapricho(seatIdx, seat, amount) {
+        seat.caprichoBonus = (seat.caprichoBonus || 0) + amount;
+        ledgerAdd('n_capricho', 1);
+        addFloatingText(layout.seatXs[seatIdx], layout.coasterY - 46, 'NO CAPRICHO!', COLORS.gold);
+        sound.playCoin(true);
       }
 
       function getNumSeats() {
@@ -4145,16 +4447,30 @@
 
       function getAvailableFoods() {
         const list = [];
-        if (state.unlockedChapa) list.push('PÃO NA CHAPA', 'QUEIJO QUENTE', 'MISTO QUENTE');
+        if (chapaWorks()) { list.push('PÃO NA CHAPA'); if (friosOn()) list.push('QUEIJO QUENTE', 'MISTO QUENTE'); }
         if (state.unlockedVitrine) list.push('COXINHA', 'QUIBE');
+        if (docesOn()) list.push(...DOCE_FOODS);
         return list;
       }
 
       function getCoasterRadius() {
         return tune.coasterRadius + state.seatAllowanceLevel * 12;
       }
+      // v6.7.3 (Gabe): the delivery area is the client's arm reach: a half circle centred on the counter's top edge,
+      // right in front of the client.
+      function reachR() { return ((layout.coasterY - layout.cy) + getCoasterRadius() * 0.9) * 0.8; } // v6.7.4 (Gabe): 20% smaller
+      function reachDist(x, y, s) { return y < layout.cy - 8 ? Infinity : Math.hypot(x - layout.seatXs[s], y - layout.cy); }
+      function inReach(x, y, s, pad = 0) { return reachDist(x, y, s) <= reachR() + pad; }
+      function seatsInReach(x, y, pad = 0) {
+        const out = [];
+        for (let s = 0; s < state.numSeats; s++) if (inReach(x, y, s, pad)) out.push(s);
+        return out.sort((a, b) => reachDist(x, y, a) - reachDist(x, y, b));
+      }
 
       function getMaxPests() {
+        // v6.7.5 (Gabe): food is there from day 1 now, so roaches ramp up by day instead: 1 on days 1-2, 2 on days 3-4.
+        if (state.day <= 2) return 1;
+        if (state.day <= 4) return 2;
         if (!hasFoodUnlocked()) return 1;
         return (state.unlockedChapa && state.unlockedVitrine) ? 3 : 2;
       }
@@ -4240,15 +4556,21 @@
           { key: 'cloth', label: 'stCloth', r: 28 },
           { key: 'sink', label: 'stSink', r: 44 },
           { key: 'basket', label: 'breadStack', r: 32 },
-          { key: 'sacks', label: 'sacksStack', r: 26 }
+          { key: 'sacks', label: 'sacksStack', r: 26 },
+          { key: 'milk', label: 'milkCrate', r: 24 }
         ];
         if (hasFoodUnlocked()) list.push({ key: 'plateStack', label: 'stPlates', r: 30 });
         if (state.unlockedChapa) {
           list.push({ key: 'chapa', label: 'stChapa', r: 46 });
+          list.push({ key: 'board', label: 'boardLbl', r: 22 }); // v6.7 step 2: tábua for slicing the pão
           // v5.8 (Gabe): queijo and presunto stacks beside the chapa; drag them onto the pão.
-          list.push({ key: 'queijo', label: 'stQueijo', r: 20 }, { key: 'presunto', label: 'stPresunto', r: 20 });
+          list.push({ key: 'manteiga', label: 'stManteiga', r: 20 }); // v6.8.1 (Gabe): butter, needed for pão na chapa
+          if (friosOn()) list.push({ key: 'queijo', label: 'stQueijo', r: 20 }, { key: 'presunto', label: 'stPresunto', r: 20 });
         }
+        if (state.hasHelper) list.push({ key: 'postLimpeza', label: 'postLimpeza', r: 22 }, { key: 'postPreparo', label: 'postPreparo', r: 22 });
         if (state.unlockedVitrine) list.push({ key: 'vitrine', label: 'stVitrine', r: 46 });
+        if (beerOn()) list.push({ key: 'beer', label: 'beerCrate', r: 24 });
+        if (docesOn()) list.push({ key: 'doces', label: 'docesCase', r: 40 });
         if (state.hasRotisserie) list.push({ key: 'rotisserie', label: 'stRotisserie', r: 34 });
         list.push({ key: 'tv', label: 'stTv', r: 30 }); // v6.4 (Gabe): Grandpa's broken TV can be moved too
         for (let k = 0; k < Math.min(state.poisons || 0, MAX_POISONS); k++) list.push({ key: 'poison' + k, label: 'bait', r: 24 });
@@ -4269,7 +4591,8 @@
           const counterH = Math.max(185, Math.min(250, H * 0.30));
           // Portrait (Gabe, 2026-12-19): push the play area down toward the thumbs, so the station rows end just above the
           // bottom HUD (about 56 px); the counter never goes above where it used to be.
-          const cy = Math.max(122, H * 0.19, H - 60 - counterH - 236);
+          const cy = Math.max(122, H * 0.19, H - 60 - counterH - (docesOn() ? 306 : 236));
+          const bx = beerOn() ? [0.17, 0.39, 0.61] : [0.22, 0.50, 0.78]; // v6.8: the beer crate joins the drinks row
           const seatXs = [];
           for (let i = 0; i < n; i++) {
             seatXs.push(cx + counterW * ((i + 0.5) / n));
@@ -4288,16 +4611,24 @@
             basketY: cy + counterH - 38,
             sacksX: cx + counterW - 108,
             sacksY: cy + counterH - 38,
+            milkX: cx + counterW - 160,
+            milkY: cy + counterH - 38,
             plateStackX: cx + 96,
             plateStackY: cy + counterH - 36,
             spawnX: cx + counterW * 0.5,
             spawnY: cy + counterH - 38,
-            bottleCafeX: cx + counterW * 0.22,
+            bottleCafeX: cx + counterW * bx[0],
             bottleCafeY: row1Y,
-            bottleLeiteX: cx + counterW * 0.50,
+            bottleLeiteX: cx + counterW * bx[1],
             bottleLeiteY: row1Y,
-            bottlePingaX: cx + counterW * 0.78,
+            bottlePingaX: cx + counterW * bx[2],
             bottlePingaY: row1Y,
+            beerX: cx + counterW * 0.81,
+            beerY: row1Y,
+            docesX: cx + counterW * 0.5,
+            docesY: row3Y + 72,
+            docesW: Math.min(140, counterW * 0.42),
+            docesH: 54,
             cashierX: cx + counterW * 0.11,
             cashierY: row2Y,
             cashierW: 48,
@@ -4312,17 +4643,27 @@
             sinkH: 58,
             sinkX: cx + counterW * 0.86,
             sinkY: row2Y,
-            chapaX: cx + counterW * 0.20,
+            postLimpezaX: cx + counterW - 20,
+            postLimpezaY: row1Y,
+            postPreparoX: cx + 20,
+            postPreparoY: row1Y,
+            boardX: cx + 22,
+            boardY: row3Y,
+            boardW: 36,
+            boardH: 48,
+            chapaX: cx + counterW * 0.26,
             chapaY: row3Y,
-            chapaW: Math.min(110, counterW * 0.30),
+            chapaW: Math.min(100, counterW * 0.25),
             chapaH: 58,
-            queijoX: cx + counterW * 0.42,
-            queijoY: row3Y - 15,
-            presuntoX: cx + counterW * 0.42,
-            presuntoY: row3Y + 17,
-            vitrineX: cx + counterW * 0.72,
+            manteigaX: cx + counterW * 0.44,
+            manteigaY: friosOn() ? row3Y - 28 : row3Y,
+            queijoX: cx + counterW * 0.44,
+            queijoY: row3Y + 2,
+            presuntoX: cx + counterW * 0.44,
+            presuntoY: row3Y + 31,
+            vitrineX: cx + counterW * 0.74,
             vitrineY: row3Y,
-            vitrineW: Math.min(130, counterW * 0.42),
+            vitrineW: Math.min(130, counterW * 0.40),
             vitrineH: 58,
             cutawayX: cx + counterW - 28,
             cutawayY: cy + counterH - 42,
@@ -4367,7 +4708,7 @@
           { key: 'leite', w: 54 },
           { key: 'pinga', w: 54 }
         ];
-        if (state.unlockedChapa) groupItems.push({ key: 'chapa', w: cw }, { key: 'ing', w: 40 });
+        if (state.unlockedChapa) { groupItems.push({ key: 'board', w: 40 }, { key: 'chapa', w: cw }, { key: 'ing', w: 40 }); }
         if (state.unlockedVitrine) groupItems.push({ key: 'vitrine', w: vw });
         const totalGroupW = groupItems.reduce((sum, item) => sum + item.w, 0) + groupGap * (groupItems.length - 1);
         let gx = midX - totalGroupW * 0.5;
@@ -4389,6 +4730,14 @@
           basketY: cy + counterH - (isShort ? 36 : 46),
           sacksX: cx + counterW - 52 * sScale - 72,
           sacksY: cy + counterH - (isShort ? 36 : 46),
+          milkX: cx + counterW - 52 * sScale - 128,
+          milkY: cy + counterH - (isShort ? 36 : 46),
+          beerX: cx + counterW - 52 * sScale - 184,
+          beerY: cy + counterH - (isShort ? 36 : 46),
+          docesX: groupPos.leite,
+          docesY: stationY + (isShort ? 50 : 66),
+          docesW: Math.max(96, 120 * sScale),
+          docesH: isShort ? 46 : 54,
           spawnX: cx + counterW * 0.5,
           spawnY: cy + counterH - (isShort ? 34 : 44),
           cashierX: cx + 34 * sScale,
@@ -4405,14 +4754,24 @@
           bottleLeiteY: stationY,
           bottlePingaX: groupPos.pinga,
           bottlePingaY: stationY,
+          postPreparoX: groupPos.chapa ?? (midX + bStep * 2),
+          postPreparoY: stationY + (isShort ? 50 : 66),
+          postLimpezaX: cx + counterW - 144 * sScale,
+          postLimpezaY: stationY + (isShort ? 50 : 66),
+          boardX: groupPos.board ?? (midX + bStep * 1.4),
+          boardY: stationY,
+          boardW: 38,
+          boardH: isShort ? 50 : 60,
           chapaX: groupPos.chapa ?? (midX + bStep * 2),
           chapaY: stationY,
           chapaW: cw,
           chapaH: isShort ? 56 : 70,
+          manteigaX: groupPos.ing ?? (midX + bStep * 3),
+          manteigaY: friosOn() ? stationY - (isShort ? 28 : 30) : stationY,
           queijoX: groupPos.ing ?? (midX + bStep * 3),
-          queijoY: stationY - (isShort ? 15 : 18),
+          queijoY: stationY,
           presuntoX: groupPos.ing ?? (midX + bStep * 3),
-          presuntoY: stationY + (isShort ? 15 : 18),
+          presuntoY: stationY + (isShort ? 28 : 30),
           vitrineX: groupPos.vitrine ?? (midX + bStep * 3.5),
           vitrineY: stationY,
           vitrineW: vw,
@@ -4493,6 +4852,351 @@
         state.floatingTexts.push({ x, y, text, color, life: 1.0, maxLife: 1.0 });
       }
 
+      // v6.7 step 3 (Gabe): clients pay at the caixa. A happy bounce, a walk along the client side to the caixa, coins drop in.
+      // The walk is only for show: the seat is already free, and the money counts when the coins land (or at day end).
+      const PAY_BOUNCE_SEC = 0.45, PAY_WALK_SPEED = 260, PAY_COIN_SEC = 0.4;
+      function payAtCaixa(seatIdx, seat, amount, perfect, walks) {
+        if (!(amount > 0)) return;
+        const x = layout.seatXs[seatIdx];
+        state.payers.push({
+          fig: walks ? { ...seat, drinking: true, eating: false, complaints: 0, complainTimer: 0, cue: null, look: 0, asleep: false, leaving: null } : null,
+          x, sx: x, tx: layout.cashierX, phase: walks ? 'bounce' : 'coins', t: 0, amount, perfect: !!perfect
+        });
+      }
+      // v6.8: someone who isn't at the counter walks in from the door to pay (Zé's fiado, a conta from the tables).
+      function payFromDoor(char, amount, opts = {}) {
+        if (!(amount > 0)) return;
+        const x0 = layout.cx + layout.counterW - 12;
+        state.payers.push({
+          fig: { char, drinking: true, eating: false, complaints: 0, complainTimer: 0, cue: null, look: -1, asleep: false, leaving: null, drunkLevel: 0, recipe: NO_DRINK },
+          x: x0, sx: x0, tx: layout.cashierX, phase: 'walk', t: 0, amount, perfect: false, text: opts.text || null, ledger: opts.ledger || null, log: opts.log || null
+        });
+      }
+      function payerBook(pr) {
+        if (pr.ledger) ledgerAdd(pr.ledger, pr.amount);
+        if (pr.log) state.fiadoLog.push(pr.log);
+      }
+      function payerLand(pr) {
+        payerBook(pr);
+        state.score += pr.amount;
+        state.caixaTake = (state.caixaTake || 0) + pr.amount;
+        sound.playCoin(pr.amount >= 16);
+        popCashBadge();
+        addParticles(layout.cashierX, layout.cashierY - 10, COLORS.gold, 10, 100);
+        addFloatingText(layout.cashierX, layout.cashierY - 40, pr.text || tr(pr.perfect ? 'perfectCash' : 'plainCash', { amount: pr.amount }), COLORS.gold);
+      }
+      function updatePayers(dt) {
+        for (let i = state.payers.length - 1; i >= 0; i--) {
+          const pr = state.payers[i];
+          pr.t += dt;
+          if (pr.phase === 'bounce' && pr.t >= PAY_BOUNCE_SEC) { pr.phase = 'walk'; pr.t = 0; }
+          else if (pr.phase === 'walk') {
+            const d = pr.tx - pr.x, step = PAY_WALK_SPEED * dt;
+            if (Math.abs(d) <= step) { pr.x = pr.tx; pr.phase = 'coins'; pr.t = 0; }
+            else pr.x += Math.sign(d) * step;
+          } else if (pr.phase === 'coins' && pr.t >= PAY_COIN_SEC) { payerLand(pr); pr.phase = 'gone'; pr.t = 0; }
+          else if (pr.phase === 'gone' && pr.t >= 0.4) state.payers.splice(i, 1);
+        }
+      }
+      function contaRoundDone(i, seat) {
+        const ct = seat.conta;
+        ct.owed += BEER_PAY * (seat.beerGot || 0);
+        countItem('drink');
+        state.served += 1;
+        if (ct.round < ct.rounds && !(state.timerEnabled && state.elapsed >= getShiftDuration())) {
+          ct.away = true; ct.back = 22 + Math.random() * 22;
+          addFloatingText(layout.seatXs[i], layout.cy - 68, tr('contaBack'), COLORS.gold);
+          state.seats[i] = null; state.seatCool[i] = 0.6;
+          return;
+        }
+        closeConta(ct, i, seat);
+        state.seats[i] = null;
+      }
+      function closeConta(ct, i = -1, seat = null) {
+        const k = state.contas.indexOf(ct);
+        if (k < 0) return;
+        state.contas.splice(k, 1);
+        const amount = Math.round(ct.owed * payMultiplier());
+        if (!(amount > 0)) return;
+        ledgerAdd('beer', ct.owed); ledgerAdd('bonus', amount - ct.owed);
+        if (i >= 0 && seat) payAtCaixa(i, seat, amount, false, true);
+        else payFromDoor(ct.char, amount);
+      }
+      function updateTabsAndContas(dt) {
+        const closing = state.timerEnabled && state.elapsed >= getShiftDuration();
+        for (const ct of [...state.contas]) {
+          if (!ct.away) continue;
+          ct.back -= dt;
+          if (closing) { closeConta(ct); continue; }
+          if (ct.back <= 0) {
+            ct.away = false; ct.queued = true;
+            state.queue.push({ char: ct.char, wait: queueWaitSec(), maxWait: queueWaitSec(), conta: ct });
+          }
+        }
+        for (const tb of state.tabReturns || []) {
+          if (tb.done || state.elapsed < tb.at) continue;
+          tb.done = true;
+          const ch = CHARACTERS.find((c) => c.key === tb.key) || CHARACTERS.find((c) => c.name === tb.name) || CHARACTERS[0];
+          payFromDoor(ch, tb.amount, { text: tr(tb.double ? 'fiadoDouble' : 'fiadoPaid', { name: tb.name, amount: tb.amount }), ledger: 'fiado', log: tr(tb.double ? 'fiadoDoubleS' : 'fiadoPaidS', { name: tb.name }) });
+        }
+      }
+      function settleDayTabs() {
+        // Day end: open contas pay what they owe; tabs due today that haven't walked in yet count as paid.
+        for (const ct of [...(state.contas || [])]) {
+          const k = state.contas.indexOf(ct); state.contas.splice(k, 1);
+          if (ct.owed > 0) { const a = Math.round(ct.owed * payMultiplier()); state.score += a; ledgerAdd('beer', ct.owed); ledgerAdd('bonus', a - ct.owed); }
+        }
+        for (const tb of state.tabReturns || []) {
+          if (tb.done) continue;
+          tb.done = true; state.score += tb.amount; ledgerAdd('fiado', tb.amount);
+          state.fiadoLog.push(tr(tb.double ? 'fiadoDoubleS' : 'fiadoPaidS', { name: tb.name }));
+        }
+      }
+      function flushPayers() {
+        // Day end: anyone still on the way counts as paid.
+        for (const pr of state.payers || []) if (pr.phase !== 'gone') { payerBook(pr); state.score += pr.amount; state.caixaTake = (state.caixaTake || 0) + pr.amount; }
+        state.payers = [];
+      }
+      function drawPayers() {
+        const fy = layout.cy - 40;
+        for (const pr of state.payers) {
+          if (!pr.fig) continue;
+          ctx.save();
+          let y = fy, a = 1;
+          if (pr.phase === 'bounce') y -= Math.abs(Math.sin(pr.t / PAY_BOUNCE_SEC * Math.PI * 2)) * 10;
+          else if (pr.phase === 'walk') y -= 6 + Math.abs(Math.sin(pr.x * 0.06)) * 4;
+          else if (pr.phase === 'coins') y -= 6;
+          else { y -= 6 + pr.t * 30; a = Math.max(0, 1 - pr.t / 0.4); }
+          const sc = pr.phase === 'bounce' ? 1 : 0.8;
+          ctx.globalAlpha = a;
+          ctx.translate(pr.x, y); ctx.scale(sc, sc);
+          drawCharacter(0, 0, pr.fig, 1);
+          ctx.restore();
+        }
+      }
+      function drawPayCoins() {
+        const fy = layout.cy - 40;
+        for (const pr of state.payers) {
+          if (pr.phase !== 'coins') continue;
+          const k = Math.min(1, pr.t / PAY_COIN_SEC);
+          const x0 = pr.x, y0 = pr.fig ? fy + 14 : layout.coasterY;
+          for (let c = 0; c < 3; c++) {
+            const kc = Math.max(0, Math.min(1, k * 1.3 - c * 0.15));
+            const x = x0 + (layout.cashierX - x0) * kc + (c - 1) * 5;
+            const y = y0 + (layout.cashierY - 14 - y0) * kc - Math.sin(kc * Math.PI) * 26;
+            ctx.fillStyle = COLORS.gold; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.ellipse(x, y, 5, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+        }
+      }
+      function drawCaixaPile() {
+        const take = state.caixaTake || 0;
+        if (take <= 0) return;
+        const n = Math.min(24, 1 + Math.floor(take / 60)); // grows through the day
+        const baseY = layout.cashierY - layout.cashierH / 2 - 1;
+        ctx.save();
+        ctx.fillStyle = COLORS.gold; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1;
+        for (let c = 0; c < n; c++) {
+          const col = c % 3, row = Math.floor(c / 3);
+          const x = layout.cashierX + (col - 1) * 11, y = baseY - row * 2.4;
+          ctx.beginPath(); ctx.ellipse(x, y, 5, 2.6, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // ---------- v6.7 step 4: the Ajudante ----------
+      function helperPos() {
+        const h = state.helper, k = h.post === 'preparo' ? 'postPreparo' : 'postLimpeza';
+        const tx = layout[k + 'X'], ty = layout[k + 'Y'];
+        if (h.moveT > 0) { const f = 1 - h.moveT / 0.6; return { x: h.fromX + (tx - h.fromX) * f, y: h.fromY + (ty - h.fromY) * f }; }
+        return { x: tx, y: ty };
+      }
+      function helperDropJob() {
+        const h = state.helper;
+        if (h.job && h.job.kind === 'slice') state.bread += 1; // the pão goes back in the basket
+        for (const c of state.chapas) if (c.byHelper) c.byHelper = false; // whatever is on the chapa is yours now
+        h.job = null; h.jobT = 0;
+      }
+      function switchHelperPost(to) {
+        const h = state.helper;
+        if (h.post === to) return;
+        const p0 = helperPos();
+        helperDropJob();
+        h.fromX = p0.x; h.fromY = p0.y; h.moveT = 0.6; h.post = to; h.cd = 0.4;
+        sound.playClink();
+        addFloatingText(layout[(to === 'preparo' ? 'postPreparo' : 'postLimpeza') + 'X'], layout[(to === 'preparo' ? 'postPreparo' : 'postLimpeza') + 'Y'] - 34, tr(to === 'preparo' ? 'postPreparo' : 'postLimpeza'), COLORS.blue);
+      }
+      function helperTapAt(x, y, pad) {
+        if (!state.hasHelper) return false;
+        const hp = helperPos();
+        const onL = Math.hypot(x - layout.postLimpezaX, y - layout.postLimpezaY) <= 22 + pad;
+        const onP = Math.hypot(x - layout.postPreparoX, y - layout.postPreparoY) <= 22 + pad;
+        const onH = Math.hypot(x - hp.x, y - hp.y) <= 22 + pad;
+        if (!onL && !onP && !onH) return false;
+        const to = onL && !onH ? 'limpeza' : (onP && !onH ? 'preparo' : (state.helper.post === 'limpeza' ? 'preparo' : 'limpeza'));
+        switchHelperPost(to);
+        return true;
+      }
+      function playerScrubbing() { return state.scrubLastX !== null || (state.scrubProgress || 0) > 0; }
+      function helperTrail(x2, y2) { const p0 = helperPos(); state.staffTrails.push({ x1: p0.x, y1: p0.y, x2, y2, t: 0.6 }); }
+      function limpezaTick(dt) {
+        const h = state.helper;
+        h.cd -= dt; if (h.cd > 0) return;
+        h.cd = 0.5;
+        const busy = (g) => g === state.draggingGlass || Math.hypot(g.vx, g.vy) >= 16 || state.seats.some((s) => s && (s.drinkGlass === g || s.foodGlass === g));
+        const dirty = state.glasses.filter((g) => g.dirty && !busy(g));
+        const onStool = dirty.find((g) => layout.seatXs.some((sx, s) => inReach(g.x, g.y, s)));
+        const flies = state.puddles.find((p) => p.hasFlies);
+        const canWash = state.sinkQueue.length > 0 && !playerScrubbing();
+        const toSink = (g) => {
+          state.glasses.splice(state.glasses.indexOf(g), 1); state.sinkQueue.push(g.kind);
+          helperTrail(g.x, g.y); state.staffTrails.push({ x1: g.x, y1: g.y, x2: layout.sinkX, y2: layout.sinkY, t: 0.6 });
+          addFloatingText(g.x, g.y - 30, tr('helperFloat'), COLORS.blue); sound.playClink(); seatWaitersAfterClear();
+        };
+        const wipe = (st) => {
+          state.puddles.splice(state.puddles.indexOf(st), 1); helperTrail(st.x, st.y);
+          addParticles(st.x, st.y, '#ffffff', 6, 70); addFloatingText(st.x, st.y - 24, tr('helperFloat'), COLORS.blue); sound.playWipe();
+        };
+        const wash = () => {
+          state.sinkQueue.shift(); state.scrubProgress = 0; helperTrail(layout.sinkX, layout.sinkY);
+          addParticles(layout.sinkX, layout.sinkY, '#ffffff', 6, 65); sound.playClink(); addFloatingText(layout.sinkX, layout.sinkY - 36, tr('washerFloat'), COLORS.ok);
+        };
+        if (onStool) toSink(onStool);
+        else if (canWash && state.sinkQueue.length >= 3) wash();
+        else if (flies) wipe(flies);
+        else if (dirty[0]) toSink(dirty[0]);
+        else if (state.puddles[0]) wipe(state.puddles[0]);
+        else if (canWash) wash();
+        else return;
+        h.cd = LIMPEZA_JOB_SEC;
+      }
+      function helperPlateSpot() {
+        // Out of every client's reach (so it isn't served by itself), off the pour zone, not on top of another item.
+        const x0 = Math.max(layout.cx + 40, Math.min(layout.cx + layout.counterW - 40, layout.chapaX));
+        for (const fy of [0.62, 0.72, 0.52]) {
+          const y = layout.cy + layout.counterH * fy;
+          for (const dx of [0, 52, -52, 104, -104, 156, -156, 208, -208]) {
+            const x = Math.max(layout.cx + 30, Math.min(layout.cx + layout.counterW - 30, x0 + dx));
+            if (!state.glasses.some((g) => Math.hypot(g.x - x, g.y - y) < 48) && !isInsidePourRect(x, y) && !seatsInReach(x, y, 26).length) return { x, y };
+          }
+        }
+        return null;
+      }
+      function preparoTick(dt) {
+        const h = state.helper, c = state.chapa;
+        if (h.job) {
+          h.jobT -= dt;
+          if (h.job.kind === 'slice') {
+            if (h.jobT > 0) return;
+            if (c.hasBread) { h.jobT = 0.5; return; } // the chapa is taken: wait
+            state.chapa = freshChapa();
+            state.chapa.hasBread = true; state.chapa.byHelper = true; state.chapa.seq = 'A'; // helper food: no NO CAPRICHO bonus
+            state.chapa.hasButter = true;
+            if (h.job.food !== 'PÃO NA CHAPA') state.chapa.hasCheese = true;
+            if (h.job.food === 'MISTO QUENTE') state.chapa.hasHam = true;
+            helperTrail(layout.chapaX, layout.chapaY); sound.playClink();
+            h.job = { kind: 'cook', food: h.job.food };
+            return;
+          }
+          if (!c.byHelper) { h.job = null; return; } // you took it over
+          if (c.burned) { state.chapa = freshChapa(); h.job = null; return; }
+          if (!c.done) return;
+          const spot = getFreePlates() > 0 ? helperPlateSpot() : null;
+          if (!spot) return; // no plate or no room: wait (it can still burn)
+          const pl = createGlass(spot.x, spot.y, 'plate', chapaFoodType());
+          pl.heat = FOOD_HEAT_SEC;
+          state.glasses.push(pl);
+          state.chapa = freshChapa();
+          state.staffTrails.push({ x1: layout.chapaX, y1: layout.chapaY, x2: spot.x, y2: spot.y, t: 0.6 });
+          addFloatingText(spot.x, spot.y - 28, tr('helperFloat'), COLORS.ok); sound.playClink();
+          h.job = null; h.cd = 1;
+          return;
+        }
+        h.cd -= dt; if (h.cd > 0) return;
+        h.cd = 0.6;
+        if (c.hasBread || state.bread <= 0 || (state.board && state.board.pao) || state.draggingSliced || state.draggingIngredient) return;
+        const onCounter = (f) => state.glasses.some((g) => g.kind === 'plate' && !g.dirty && g.foodType === f && !state.seats.some((s) => s && s.foodGlass === g));
+        const want = state.seats
+          .filter((s) => s && !s.asleep && s.food && !s.foodDone && FOODS[s.food].station === 'chapa' && !onCounter(s.food))
+          .sort((a, b) => a.patience / a.maxPatience - b.patience / b.maxPatience)[0];
+        if (!want) return;
+        state.bread -= 1;
+        h.job = { kind: 'slice', food: want.food }; h.jobT = PREPARO_SLICE_SEC;
+      }
+      function updateHelper(dt) {
+        const h = state.helper;
+        if (!autoOn('helper') || state.walk) { if (h.job) helperDropJob(); return; }
+        if (h.moveT > 0) { h.moveT = Math.max(0, h.moveT - dt); return; }
+        if (h.post === 'preparo') {
+          if (!chapaWorks()) return;
+          const prevSlot = state.chapaSlot;
+          state.chapaSlot = h.job && h.job.slot != null ? h.job.slot : freeChapaSlot();
+          preparoTick(dt);
+          if (h.job && h.job.slot == null) h.job.slot = state.chapaSlot;
+          state.chapaSlot = prevSlot;
+        } else limpezaTick(dt);
+      }
+      function drawPerson(x, y, shirt, apron, s = 1) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8;
+        ctx.fillStyle = shirt; roundRect(ctx, -11, -2, 22, 22, 7); ctx.fill(); ctx.stroke();
+        if (apron) { ctx.fillStyle = apron; roundRect(ctx, -7, 4, 14, 15, 3); ctx.fill(); }
+        ctx.fillStyle = '#d9a77c'; ctx.beginPath(); ctx.arc(0, -10, 8.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = COLORS.ink; ctx.beginPath(); ctx.arc(-3, -11, 1.2, 0, Math.PI * 2); ctx.arc(3, -11, 1.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      function drawHelperPosts() {
+        if (!state.hasHelper) return;
+        const on = autoOn('helper');
+        ctx.save(); ctx.textAlign = 'center';
+        for (const [k, lbl, post] of [['postLimpeza', 'postLimpeza', 'limpeza'], ['postPreparo', 'postPreparo', 'preparo']]) {
+          const x = layout[k + 'X'], y = layout[k + 'Y'], active = on && state.helper.post === post;
+          ctx.strokeStyle = active ? COLORS.blue : '#b9ad9c'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+          ctx.fillStyle = active ? 'rgba(47,111,159,0.10)' : 'rgba(255,255,255,0.35)';
+          ctx.beginPath(); ctx.arc(x, y, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = active ? COLORS.blue : '#8b7e6d'; ctx.font = '900 7.5px Inter, sans-serif';
+          ctx.fillText(tr(lbl), x, y + 31);
+        }
+        if (on && state.phase !== 'setup') {
+          const p = helperPos(), h = state.helper;
+          const bob = h.moveT > 0 ? Math.abs(Math.sin(performance.now() * 0.02)) * 3 : 0;
+          drawPerson(p.x, p.y - bob, '#4f7a5a', '#f4efe6', 0.95);
+          if (h.job) {
+            const tot = h.job.kind === 'slice' ? PREPARO_SLICE_SEC : 1;
+            const k = h.job.kind === 'slice' ? 1 - Math.max(0, h.jobT) / tot : Math.min(1, state.chapa.cookTimer / COOK_READY_SEC);
+            ctx.strokeStyle = COLORS.gold; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 24, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+      // Faxineira (v6.7 step 4): on the morning she comes, she walks in during setup, cleans the counter and leaves. Just a show.
+      const FAX_ANIM_SEC = 7;
+      function drawFaxineira() {
+        const a = state.faxAnim; if (!a) return;
+        const t = (performance.now() - a.t0) / 1000;
+        if (t > FAX_ANIM_SEC) { state.faxAnim = null; return; }
+        const y = layout.cy + layout.counterH * 0.5;
+        const x0 = -30, x1 = W + 30, stops = [0.25, 0.5, 0.75].map((f) => layout.cx + layout.counterW * f);
+        // walk 1 s to each stop, wipe 1 s there, then walk out
+        const seg = [[x0, stops[0]], [stops[0], stops[0]], [stops[0], stops[1]], [stops[1], stops[1]], [stops[1], stops[2]], [stops[2], stops[2]], [stops[2], x1]];
+        const i = Math.min(seg.length - 1, Math.floor(t)), f = t - i;
+        const x = seg[i][0] + (seg[i][1] - seg[i][0]) * Math.min(1, f);
+        const wiping = seg[i][0] === seg[i][1];
+        ctx.save();
+        drawPerson(x, y - (wiping ? 0 : Math.abs(Math.sin(t * 9)) * 3), '#c96f8c', '#9fd3e6', 1.1);
+        if (wiping) {
+          const wx = x + Math.sin(t * 12) * 16;
+          ctx.fillStyle = '#9fd3e6'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
+          roundRect(ctx, wx - 9, y + 18, 18, 10, 3); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          for (let k = 0; k < 3; k++) { const sx = x + Math.sin(t * 7 + k * 2) * 26, sy = y + 10 + Math.cos(t * 5 + k) * 12; ctx.beginPath(); ctx.arc(sx, sy, 2.2, 0, Math.PI * 2); ctx.fill(); }
+        }
+        ctx.fillStyle = COLORS.ink; ctx.font = '900 8px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tr('faxLabel'), x, y + 40);
+        ctx.restore();
+      }
+
       function popCashBadge() {
         const el = document.getElementById('cash-badge');
         if (!el) return;
@@ -4533,9 +5237,7 @@
       }
 
       function hasDirtyOnCoaster(seatIdx) {
-        const sx = layout.seatXs[seatIdx], cy = layout.coasterY;
-        const r = getCoasterRadius();
-        return state.glasses.some((g) => g.dirty && g.kind === 'cup' && Math.hypot(g.x - sx, g.y - cy) <= r * 0.9);
+        return state.glasses.some((g) => g.dirty && g.kind === 'cup' && inReach(g.x, g.y, seatIdx, -6));
       }
 
       function pickCharacter() {
@@ -4544,10 +5246,12 @@
         // v6.3 (Gabe): one Bonita at a time, flat 10% per arrival (15% while the dog sits, until she shows up; then 10% again).
         const bonitaHere = state.seats.some((x) => x && x.char.arch === 'bonita') || (state.queue || []).some((q) => q.char.arch === 'bonita');
         if (!dogSitting()) state.bonitaSinceDog = false;
-        if (!bonitaHere && state.day >= ARCHETYPES.bonita.fromDay) {
+        // v6.7.5 (Gabe): she is the joker, so at most one Bonita visit a day.
+        if (!bonitaHere && state.day >= ARCHETYPES.bonita.fromDay && state.bonitaDay !== state.day) {
           const boost = dogSitting() && !state.bonitaSinceDog ? DOG_BONITA_WEIGHT : 1;
           if (Math.random() < BONITA_CHANCE * boost) {
             if (dogSitting()) state.bonitaSinceDog = true;
+            state.bonitaDay = state.day;
             const bs = CHARACTERS.filter((c) => c.arch === 'bonita');
             return bs[Math.floor(Math.random() * bs.length)];
           }
@@ -4565,7 +5269,7 @@
         for (const k of classes) { roll -= wOf(k); if (roll < 0) { cls = k; break; } }
         const pool = CHARACTERS.filter((c) => c.arch === cls);
         // Avoid twins: prefer someone who isn't already seated or in line.
-        const here = new Set(state.seats.filter(Boolean).map((x) => x.char.key).concat((state.queue || []).map((q) => q.char.key)));
+        const here = new Set(state.seats.filter(Boolean).map((x) => x.char.key).concat((state.queue || []).map((q) => q.char.key)).concat((state.contas || []).map((c) => c.char.key)));
         let fresh = pool.filter((c) => !here.has(c.key));
         if (cls === 'cop' && copDrinking && fresh.some((c) => c.sex === 'f')) fresh = fresh.filter((c) => c.sex === 'f');
         const from = fresh.length ? fresh : pool;
@@ -4579,8 +5283,9 @@
       function queueWaitSec() { return state.day <= 2 ? 45 : 36; } // more time for bread bags (Gabe, 2026-12-19)
       function updateQueue(dt) {
         for (const q of state.queue) if (!state.walk) q.wait -= dt * tvCalm();
+        for (const q of state.queue) if (q.wait <= 0 && q.conta) closeConta(q.conta); // tired of the line: they pay what they owe and go
         state.queue = state.queue.filter((q) => q.wait > 0);
-        while (state.queue.length && getOpenSeats(state.queue[0].char).length) spawnOrder(-1, state.queue.shift().char, true);
+        while (state.queue.length && getOpenSeats(state.queue[0].char).length) { const q0 = state.queue.shift(); spawnOrder(-1, q0.char, true, q0.conta || null); }
       }
       function updateSlingQueue(dt) {
         for (const q of state.slingQueue) {
@@ -4600,13 +5305,16 @@
         }
         return openSeats;
       }
-      function drawQueue() {
-        const n = state.queue.length; if (!n) return;
-        const r = 17, gap = 42;
+      function queueY() {
         // Portrait: the line sits under the top-left boxes instead of behind them (Gabe, 2026-12-19).
         const isPortrait = W <= 600 && H > W;
         const hudBottom = isPortrait ? (document.getElementById('top-left-hud')?.getBoundingClientRect().bottom || 0) / uiScale : 0; // screen px -> logical
-        const y = Math.max(34, hudBottom + r + 10);
+        return Math.max(34, hudBottom + 17 + 10);
+      }
+      function drawQueue() {
+        const n = state.queue.length; if (!n) return;
+        const r = 17, gap = 42;
+        const y = queueY();
         const x0 = W * 0.5 - ((n - 1) * gap) / 2;
         state.queue.forEach((q, k) => {
           const x = x0 + k * gap, ratio = Math.max(0, q.wait / q.maxWait);
@@ -4627,7 +5335,7 @@
         ctx.beginPath(); ctx.moveTo(x0 - 6, y + r + 6); ctx.lineTo(x0 + 6, y + r + 6); ctx.lineTo(x0, y + r + 13); ctx.fill();
       }
 
-      function spawnOrder(preferredSeat = -1, forceChar = null, fromQueue = false) {
+      function spawnOrder(preferredSeat = -1, forceChar = null, fromQueue = false, conta = null) {
         const char = forceChar || pickCharacter();
         const openSeats = getOpenSeats(char);
         if (!fromQueue && (openSeats.length === 0 || state.queue.length > 0)) {
@@ -4640,6 +5348,7 @@
           : openSeats[0]; // clients take the first free seat (MECHANICS: pairing)
 
         const A = archOf(char);
+        const visit = conta ? 'conta' : pickVisit(char);
         const menu = A.drinks ? RECIPES.filter((r) => A.drinks.includes(r.name)) : RECIPES;
         const per = dayPeriod();
         const rw = (r) => (per.drinks || {})[r.name] ?? 1;
@@ -4649,18 +5358,32 @@
         // v5.10 (Gabe): the male cop orders pinga half the time, any hour.
         if (char.arch === 'cop' && char.sex === 'm' && Math.random() < 0.5) recipe = RECIPES.find((x) => x.name === 'PINGA');
 
-        const availFoods = getAvailableFoods();
-        const comboChance = (state.day === 1 ? 0.25 : 0.5) + (per.food || 0);
+        // v6.7 (Gabe, food first): three kinds of visit. Take-away = a bag (pães and/or leite de saquinho), no drink, no plate.
+        // Eat = one food, about 1 in 3 also want a drink. Drink = one drink (cachaceiros keep their rounds; half also eat).
+        let availFoods = getAvailableFoods();
+        if (char.arch === 'cachaceiro') {
+          const salg = availFoods.filter((f) => f === 'COXINHA' || f === 'QUIBE');
+          if (salg.length) availFoods = salg; // coxinha or quibe first; chapa food if the vitrine isn't bought
+        }
         let food = null;
-        if (!A.noFood && availFoods.length > 0 && Math.random() < comboChance) {
-          const fw = (f) => (per.foods || {})[f] ?? 1;
+        const wantsFood = availFoods.length > 0 && (visit === 'eat' || (char.arch === 'cachaceiro' && Math.random() < 0.5));
+        if (wantsFood) {
+          const sweetTooth = ['patricinha', 'bonita', 'boss'].includes(char.arch);
+          const fw = (f) => ((per.foods || {})[f] ?? 1) * (DOCE_FOODS.includes(f) ? (sweetTooth ? 3 : 0.7) : 1);
           let froll = Math.random() * availFoods.reduce((sum, f) => sum + fw(f), 0);
           food = availFoods[availFoods.length - 1];
           for (const f of availFoods) { froll -= fw(f); if (froll < 0) { food = f; break; } }
         }
-
-        const breadAsk = breadDemand();
-        const wantsBread = !A.noFood && Math.random() < breadAsk.chance;
+        if (visit === 'takeaway' || visit === 'conta' || (visit === 'eat' && Math.random() >= EAT_DRINK_CHANCE)) { recipe = NO_DRINK; }
+        let wantsBread = false, breadCountWanted = 0, wantsMilk = false;
+        if (visit === 'takeaway') {
+          const breadOk = state.bread > 0 || state.fornadaTimer > 0;
+          const r = Math.random();
+          wantsMilk = !breadOk || r < 0.5;            // milk only or both
+          const wantsPaes = breadOk && r >= 0.2;       // 20% milk only
+          breadCountWanted = wantsPaes ? breadDemand().count() : 0;
+          wantsBread = true;
+        }
 
         const patMult = tune.mode === 'hardcore' ? 0.8 : (state.day === 1 ? 1.55 : 1.4);
         // Early days are gentler (Gabe, 2026-12-19: day 1 felt rushed).
@@ -4668,9 +5391,12 @@
         const basePat = tune.patienceSec * A.patience;
         const maxPat = basePat * patMult * dayPatScale;
 
+        // v6.7.4 (Gabe): every client walks from the line at the top to their seat (show only; the order is live at once).
+        const wx0 = W * 0.5 - (fromQueue ? ((state.queue.length) * 42) / 2 : 0), wy0 = queueY();
         state.seats[idx] = {
-          char, recipe,
-          drinkDone: false,
+          walkIn: { t0: performance.now(), x0: wx0, y0: wy0, dur: Math.max(0.35, Math.hypot(layout.seatXs[idx] - wx0, layout.cy - 40 - wy0) / 420) },
+          char, recipe, visit,
+          drinkDone: recipe.none,
           drinking: false,
           drinkTimer: 0,
           sipsLeft: 0,
@@ -4678,7 +5404,8 @@
           food,
           foodDone: !food,
           bread: wantsBread,
-          breadCount: wantsBread ? breadAsk.count() : 0,
+          breadCount: breadCountWanted,
+          milk: wantsMilk,
           breadDone: !wantsBread,
           breadPaid: false,
           patience: maxPat,
@@ -4686,7 +5413,7 @@
           // Complaints before leaving: when patience runs out they grumble and give you a bit more time.
           complaintsLeft: state.day <= 2 ? 2 : (state.day <= 4 ? 1 : 0),
           complaints: 0,
-          pingasLeft: A.pingas ? A.pingas : (recipe.name === 'PINGA' ? 1 + Math.floor(Math.random() * 2) : 1),
+          pingasLeft: A.pingas ? A.pingas - (Math.random() < 0.5 ? 1 : 0) : (recipe.name === 'PINGA' ? 1 + Math.floor(Math.random() * 2) : 1),
           drunkLevel: 0,
           asleep: false,
           disgusted: false,
@@ -4697,6 +5424,15 @@
           fiado: char.arch === 'deadbeat' || (state.fiadoOpen && (state.fiadoWitnesses || []).includes(char.key) && !FIADO_NEVER.includes(char.arch) && Math.random() < FIADO_SPREAD_CHANCE)
         };
         // Fiado askers wait twice as long (Gabe, 2026-12-19): they're in no hurry, they're not paying.
+        if (visit === 'conta') {
+          const so = state.seats[idx];
+          const ct = conta || { char, rounds: 2 + Math.floor(Math.random() * 3), round: 0, owed: 0, away: false, back: 0 };
+          ct.round += 1; ct.away = false; ct.queued = false;
+          so.conta = ct; so.fiado = false;
+          so.beerWant = Math.random() < 0.5 ? 2 : (Math.random() < 0.6 ? 1 : 3); so.beerGot = 0;
+          so.bread = true; so.breadDone = false; so.breadCount = 0; so.milk = false;
+          if (!conta) { state.contas.push(ct); setTimeout(() => addFloatingText(layout.seatXs[idx], layout.cy - 68, tr('contaOpen'), COLORS.gold), 400); }
+        }
         if (state.seats[idx].fiado) { state.seats[idx].patience *= 2; state.seats[idx].maxPatience *= 2; }
         if (char.arch === 'cop') sound.playRadio();
       }
@@ -4795,6 +5531,12 @@
           ? 'FREE'
           : (state.elapsed >= shiftDur ? 'CLOSED' : formatClock(clockMin()));
         document.getElementById('hud-score').textContent = money(state.score);
+        // v6.7.5 (Gabe): how long the day has left, in real time, and when the shop closes.
+        const closeEl = document.getElementById('hud-close');
+        if (closeEl) {
+          const left = Math.max(0, Math.ceil(shiftDur - state.elapsed));
+          closeEl.textContent = !state.timerEnabled || state.walk ? '' : (left <= 0 ? tr('closingNow') : tr('closesAt', { t: formatClock(dayEndMin()), left: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}` }));
+        }
         document.getElementById('hud-clients').textContent = `${state.served}`;
         document.getElementById('hud-cups').textContent = `${state.glassesLeft}/${MAX_GLASSES}`;
         const platesStat = document.getElementById('hud-plates-stat');
@@ -4823,6 +5565,7 @@
             onBuy();
             sound.playCoin(true);
             updateHUD();
+            document.getElementById('overlay-msg').textContent = tr('cashNow', { n: state.score }); // v6.7.5 (Gabe): show what's left
             updateBottleUI();
             renderShop();
           });
@@ -4830,7 +5573,8 @@
           box.appendChild(row);
         };
 
-        addItem(tr('shopChapa'), tr('shopChapaD'), UNLOCK_CHAPA_COST, state.unlockedChapa, () => { state.unlockedChapa = true; });
+        addItem(tr('shopFixChapa'), tr('shopFixChapaD'), FIX_CHAPA_COST, state.chapaFixed, () => { state.chapaFixed = true; });
+        if (state.chapaFixed) addItem(tr('shopChapa2'), tr('shopChapa2D'), CHAPA2_COST, state.chapa2, () => { state.chapa2 = true; });
         addItem(tr('shopVitrine'), tr('shopVitrineD'), UNLOCK_VITRINE_COST, state.unlockedVitrine, () => { state.unlockedVitrine = true; });
         // v6.4 (Gabe): slingshot upgrade removed for now; the Faxineira takes its place (pay each time you want her).
         const faxBooked = state.faxDay === state.day + 1;
@@ -4840,9 +5584,7 @@
         addItem(tr('shopLiquid', { n: lq }), tr('shopLiquidD'), lq < 2 ? LIQUID_COSTS[lq] : 0, lq >= 2, () => { state.liquidLvl = lq + 1; });
         addItem(`${tr('shopPoison')} (${state.poisons}/${MAX_POISONS})`, tr('shopPoisonD'), POISON_COST, state.poisons >= MAX_POISONS, () => { state.poisons += 1; });
         const perDay = (k) => (autoDef(k).daily ? ' · ' + tr('perDay', { n: autoDef(k).daily }) : '');
-        addItem(tr('shopCashier'), tr('shopCashierD') + perDay('cashier'), CASHIER_HIRE_COST, state.hasCashier, () => { state.hasCashier = true; });
-        addItem(tr('shopServer'), tr('shopServerD') + perDay('server'), SERVER_HIRE_COST, state.hasServer, () => { state.hasServer = true; });
-        addItem(tr('shopWasher'), tr('shopWasherD') + perDay('washer'), WASHER_HIRE_COST, state.hasWasher, () => { state.hasWasher = true; });
+        addItem(tr('shopHelper'), tr('shopHelperD') + perDay('helper'), HELPER_HIRE_COST, state.hasHelper, () => { state.hasHelper = true; });
         addItem(tr('shopRotisserie'), tr('shopRotisserieD') + perDay('rotisserie'), ROTISSERIE_COST, state.hasRotisserie, () => { state.hasRotisserie = true; });
         addItem(tr('shopTv'), tr('shopTvD') + perDay('tv'), TV_COST, state.hasTv, () => { state.hasTv = true; });
       }
@@ -4852,7 +5594,7 @@
         const box = document.getElementById('day-summary');
         if (!box) return;
         const L = state.ledger || {};
-        const earnRows = [['sumDrinks', 'drinks'], ['sumFood', 'food'], ['sumBread', 'bread'], ['sumFrango', 'frango'], ['sumTips', 'tips'], ['sumBonus', 'bonus'], ['sumOther', 'other']];
+        const earnRows = [['sumDrinks', 'drinks'], ['sumFood', 'food'], ['sumBread', 'bread'], ['sumBeer', 'beer'], ['sumFiado', 'fiado'], ['sumFrango', 'frango'], ['sumTips', 'tips'], ['sumBonus', 'bonus'], ['sumOther', 'other']];
         const costRows = [['sumSalaries', 'salaries'], ['sumRefills', 'refills'], ['sumFornadas', 'fornadas'], ['sumBroken', 'broken']];
         const row = (label, v, cls) => `<div class="sum-row ${cls}"><span>${tr(label)}</span><span>${money(v)}</span></div>`;
         const st = state.dayStarsGot || 0;
@@ -4863,11 +5605,15 @@
         html += row('sumTotal', earnT, 'tot') + `</div><div class="sum-col"><div class="sum-h">${tr('sumExpenses')}</div>`;
         for (const [l, k] of costRows) if (L[k]) { html += row(l, L[k], 'neg'); costT += L[k]; }
         html += row('sumTotal', costT, 'tot neg') + `</div>`;
+        if ((state.fiadoLog || []).length) html += `<div class="sum-net">${tr('fiadoLine', { t: state.fiadoLog.join(' · ') })}</div>`;
+        html += `<div class="sum-net">${tr('soldLine', { a: L.n_bag || 0, b: L.n_food || 0, c: L.n_drink || 0 })}</div>`;
         html += `<div class="sum-net">${tr('sumNet')} ${money(earnT - costT)} · ${tr('goalLabel', { n: PHASE1_GOAL })}</div>`;
         box.innerHTML = html;
         box.classList.toggle('hidden', !won);
       }
       function endGame(won, msg) {
+        settleDayTabs();
+        flushPayers();
         if (won && state.moneyDrops.length) {
           const left = state.moneyDrops.reduce((a, m) => a + m.amount, 0);
           state.score += left;
@@ -4923,13 +5669,13 @@
           state.score = state.dayStartScore;
         } else {
           state.day = 1;
-          state.unlockedChapa = false;
+          state.unlockedChapa = true;
+          state.chapaFixed = false; state.chapa2 = false; state.devAllMenu = false;
           state.unlockedVitrine = false;
           state.seatAllowanceLevel = 0;
           state.poisons = 0;
-          state.hasCashier = false;
-          state.hasServer = false;
-          state.hasWasher = false;
+          state.hasHelper = false;
+          state.helper = { post: 'limpeza', moveT: 0, fromX: 0, fromY: 0, cd: 0, job: null, jobT: 0 };
           state.hasRotisserie = false;
           state.hasTv = false;
           state.autoOff = {};
@@ -4963,16 +5709,18 @@
         document.getElementById('btn-layout-reset')?.classList.add('hidden');
         state.pendingFiado = null;
         document.getElementById('fiado-modal')?.classList.add('hidden');
+        state.tabReturns = []; state.fiadoLog = [];
         if (nextDay && state.fiadoTabs.length > 0) {
           const remaining = [];
           for (const tab of state.fiadoTabs) {
             if (state.day >= tab.payDay) {
               if (tab.willPay) {
                 if (isPayday()) tab.amount = Math.round(tab.amount * 1.5); // v6.0: payday, tabs come back with interest
-                state.score += tab.amount;
-                addFloatingText(W * 0.5, H * 0.22, tr('fiadoPaid', { name: tab.name, amount: tab.amount }), COLORS.ok);
-                sound.playCoin(true);
+                // v6.8 (Gabe): they walk in during the day and pay at the caixa, so you see it. Sometimes Zé pays double.
+                const dbl = (tab.isZe || tab.name === 'Zé do Fiado') && Math.random() < ZE_DOUBLE_CHANCE;
+                state.tabReturns.push({ name: tab.name, key: tab.key, amount: tab.amount * (dbl ? 2 : 1), double: dbl, at: 8 + Math.random() * 50 });
               } else {
+                state.fiadoLog.push(tr('fiadoSkipS', { name: tab.name }));
                 addFloatingText(W * 0.5, H * 0.22, tr('fiadoSkipped', { name: tab.name }), COLORS.danger);
               }
             } else {
@@ -4995,6 +5743,7 @@
         state.waitingAtSeat = Array(state.numSeats).fill(null);
         state.glasses = [];
         state.moneyDrops = [];
+        state.payers = []; state.caixaTake = 0;
         state.draggingMoney = null;
         state.heldBottle = null;
         state.pouringLiquid = null;
@@ -5017,15 +5766,17 @@
         state.puddles = [];
         state.pest = null;
         state.pests = [];
-        state.pestTimer = 10;
-        state.chapa = freshChapa();
+        state.pestTimer = state.day <= 2 ? 25 : 10;
+        state.chapas = [freshChapa(), freshChapa()]; state.chapaSlot = 0;
+        state.contas = []; state.docesTimer = 0;
+        state.board = freshBoard(); state.boardSwipe = null; state.draggingSliced = false;
         state.particles = [];
         state.floatingTexts = [];
         state.nextOrderTimer = state.day === 1 ? 8.5 : 6.0;
         state.shakeTime = 0;
         state.copFearTimer = 0;
         state.queue = []; state.bolts = 0; state.socialTick = 0; state.socialQueue = []; state.socialLinks = []; state.nearLinks = []; state.socialRolled = new Set(); state.scenario = null; state.lastShift = 'morning'; state.nightBlend = 0;
-        state.vitrine = { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX };
+        state.vitrine = { 'COXINHA': VITRINE_MAX, 'QUIBE': VITRINE_MAX, 'SONHO': DOCES_MAX, 'BOMBA': DOCES_MAX, 'TORTA': DOCES_MAX };
         state.vitrineTimer = 0;
         state.bread = BREAD_MAX;
         state.breadBakedMin = DAY_START_MIN; // the store opens with a fresh fornada
@@ -5048,6 +5799,7 @@
       // Setup phase (Gabe, 2026-12-19): every day starts with the counter frozen and the stations editable.
       // Nothing moves and no client comes in until the player presses "Open the store".
       function enterSetup() {
+        if (state.faxDay && state.faxDay === state.day && state.faxShownDay !== state.day) { state.faxShownDay = state.day; state.faxAnim = { t0: performance.now() }; }
         state.phase = 'setup';
         state.layoutMode = true;
         state.draggingStationKey = null;
@@ -5104,6 +5856,13 @@
         return state.unlockedVitrine && Math.abs(x - layout.vitrineX) <= layout.vitrineW * 0.5 && Math.abs(y - layout.vitrineY) <= layout.vitrineH * 0.5;
       }
 
+      function isInsideDoces(x, y) {
+        return docesOn() && Math.abs(x - layout.docesX) <= layout.docesW * 0.5 && Math.abs(y - layout.docesY) <= layout.docesH * 0.5;
+      }
+      function docesFoodAt(x) {
+        const k = Math.floor((x - (layout.docesX - layout.docesW / 2)) / (layout.docesW / 3));
+        return DOCE_FOODS[Math.max(0, Math.min(2, k))];
+      }
       function vitrineFoodAt(x) {
         return VITRINE_FOODS[x < layout.vitrineX ? 0 : 1];
       }
@@ -5128,7 +5887,7 @@
         const willPassOut = isRedFaceFinish && (isJoker || isCachaceiro || seat.lightweight || isCopDrunk || seat.drunkLevel >= 2) && Math.random() < passOutChance;
         let earn = 0;
 
-        const breadEarn = seat.bread && seat.breadDone && !seat.breadPaid ? BREAD_PAY_EACH * seat.breadCount * (seat.breadHotSale ? 2 : 1) : 0;
+        const breadEarn = seat.bread && seat.breadDone && !seat.breadPaid ? BREAD_PAY_EACH * seat.breadCount * (seat.breadHotSale ? 2 : 1) + (seat.milk ? MILK_PAY : 0) : 0;
         seat.breadPaid = seat.breadPaid || breadEarn > 0;
         if (isFiado) {
           const isZe = seat.char.arch === 'deadbeat';
@@ -5138,7 +5897,7 @@
             : ((seat.recipe.pay || 0) + (seat.food ? FOODS[seat.food].pay : 0)) * A0.payMul + A0.payBonus + breadEarn;
           // No pop-up (Gabe, 2026-12-19): serving a fiado asker IS saying yes (slapping them is the no). The tab goes on the book.
           state.fiadoTabs.push({
-            name: seat.char.name,
+            name: seat.char.name, key: seat.char.key, isZe,
             amount: tabAmount,
             payDay: state.day + 1 + Math.floor(Math.random() * 2),
             willPay: Math.random() < (isZe ? 0.65 : 0.85)
@@ -5164,20 +5923,16 @@
           const tips = A1.payBonus + (seat.socialTip || 0) + bonitaTip;
           const breadBase = seat.breadHotSale ? breadEarn / 2 : breadEarn;
           const mult = payMultiplier();
-          earn = Math.round((base + perfectExtra + breadEarn + tips) * mult);
+          const capricho = seat.caprichoBonus || 0; seat.caprichoBonus = 0;
+          earn = Math.round((base + perfectExtra + breadEarn + tips + capricho) * mult);
           ledgerAdd('drinks', drinkPay * A1.payMul); ledgerAdd('food', foodPay * A1.payMul); ledgerAdd('bread', breadBase); ledgerAdd('tips', tips);
           ledgerAdd('bonus', earn - (base + breadBase + tips));
           state.streak = (state.streak || 0) + 1;
           seat.socialTip = 0;
           if (seat.char.arch === 'cop') state.copFearTimer = 10;
-          state.moneyDrops.push({
-            x: layout.seatXs[s] - 22,
-            y: layout.coasterY + 14,
-            amount: earn,
-            perfect: !!seat.perfect
-          });
-          sound.playClink();
-          addFloatingText(layout.seatXs[s], layout.coasterY - 26, tr('leftCash', { amount: earn }), COLORS.ok);
+          // v6.7 step 3: no cash on the counter. A client who stays for another pinga pays from the seat (coins fly in).
+          const staysSeated = seat.recipe.name === 'PINGA' && seat.pingasLeft > 1;
+          payAtCaixa(s, seat, earn, seat.perfect, !staysSeated);
           // v6.4 (Gabe): nobody tips in Brazil; they tell you to keep the change.
           if (tips > 0) addFloatingText(layout.seatXs[s], layout.coasterY - 48, tr('troco', { n: Math.round(tips * mult) }), COLORS.gold);
         }
@@ -5229,18 +5984,58 @@
         // Already refused by this customer while it sits here: stay quiet (no clink/text every frame).
         if (item.rejectedBy === seat) return false;
 
+        if (item.kind === 'bag' && (item.isBeer || seat.conta)) {
+          // v6.8: a conta client only takes beer; beer only goes to a conta client.
+          if (!item.isBeer || !seat.conta || (seat.beerGot || 0) >= seat.beerWant) {
+            sound.playClink();
+            addFloatingText(item.x, item.y - 24, seat.conta ? bagOrderText(seat) : tr('noBreadWanted'), COLORS.danger);
+            item.rejectedBy = seat;
+            return false;
+          }
+          seat.beerGot = (seat.beerGot || 0) + 1;
+          const bi = state.glasses.indexOf(item);
+          if (bi >= 0) state.glasses.splice(bi, 1);
+          sound.playClink();
+          if (seat.beerGot < seat.beerWant) {
+            addFloatingText(layout.seatXs[seatIdx], layout.coasterY - 24, '✓ ' + bagOrderText(seat) + '?', COLORS.gold);
+            seat.patience = Math.min(seat.maxPatience, seat.patience + seat.maxPatience * 0.15);
+            return true;
+          }
+          addParticles(layout.seatXs[seatIdx], layout.coasterY, '#c8902e', 8, 90);
+          contaRoundDone(seatIdx, seat);
+          return true;
+        }
         if (item.kind === 'bag') {
           if (seat.breadDone) {
             addFloatingText(item.x, item.y - 24, tr('noBreadWanted'), COLORS.danger);
             item.rejectedBy = seat;
             return false;
           }
-          if (item.count !== seat.breadCount) {
+          // v6.7.3 (Gabe): an order can come in more than one bag (pães in one, leite in another). Each bag must hold only
+          // what is still missing; the order is done when everything has arrived.
+          const needP = bagNeedP(seat), needL = bagNeedL(seat);
+          if ((item.count === 0 && !item.milk) || item.count > needP || (item.milk && !needL)) {
             sound.playClink();
-            addFloatingText(item.x, item.y - 24, tr('wantsBread', { n: seat.breadCount }), COLORS.danger);
+            addFloatingText(item.x, item.y - 24, bagOrderText(seat), COLORS.danger);
+            const has = [item.count > 0 ? tr('breadOrder', { n: item.count }) : '', item.milk ? tr('milkOrder') : ''].filter(Boolean).join(' + ') || '0';
+            addFloatingText(item.x, item.y - 44, tr('bagHas', { t: has }), COLORS.gold);
             item.rejectedBy = seat;
             return false;
           }
+          const firstBag = !(seat.gotCount > 0 || seat.gotMilk);
+          if (firstBag && item.milk && item.count === 0) seat.milkFirst = true; // v6.7.4: leite first, then the pães = NO CAPRICHO
+          seat.gotCount = (seat.gotCount || 0) + item.count;
+          if (item.milk) seat.gotMilk = true;
+          if (bagNeedP(seat) > 0 || bagNeedL(seat)) {
+            const bi0 = state.glasses.indexOf(item);
+            if (bi0 >= 0) state.glasses.splice(bi0, 1);
+            sound.playClink();
+            addFloatingText(layout.seatXs[seatIdx], layout.coasterY - 24, '✓ ' + bagOrderText(seat) + '?', COLORS.gold);
+            seat.patience = Math.min(seat.maxPatience, seat.patience + seat.maxPatience * 0.15);
+            return true;
+          }
+          countItem('bag');
+          if (seat.milk && seat.breadCount > 0 && seat.milkFirst) giveCapricho(seatIdx, seat, (BREAD_PAY_EACH * seat.breadCount + MILK_PAY) * CAPRICHO_MUL);
           seat.breadDone = true;
           seat.breadHotSale = clockMin() - state.breadBakedMin < BREAD_HOT_MIN; // v6.0: hot pães pay double
           const bi = state.glasses.indexOf(item);
@@ -5264,6 +6059,8 @@
             return false;
           }
           seat.foodDone = true;
+          countItem('food');
+          if (item.capricho) giveCapricho(seatIdx, seat, FOODS[item.foodType].pay * CAPRICHO_MUL);
           const ecfg = archOf(seat.char).eat;
           seat.eating = true;
           seat.bitesLeft = ecfg.bites;
@@ -5291,6 +6088,8 @@
         }
 
         seat.drinkDone = true;
+        countItem('drink');
+        if ((seat.recipe.name === 'MÉDIA' || seat.recipe.name === 'PINGADO') && item.firstPour === 'cafe') giveCapricho(seatIdx, seat, seat.recipe.pay * CAPRICHO_MUL);
         seat.perfect = !!q.perfect;
         socialOnServed(seatIdx);
         if ((seat.food && !seat.foodDone) || !seat.breadDone) {
@@ -5385,27 +6184,50 @@
           return;
         }
 
+        if (state.draggingSliced) {
+          state.draggingSliced = false;
+          if (isInsideChapa(pos.x, pos.y)) {
+            if (!chapaWorks()) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaBroken'), COLORS.danger); return; }
+            state.chapaSlot = chapaSlotAt(pos.x);
+            if (state.chapa.hasBread) state.chapaSlot = freeChapaSlot();
+            if (state.chapa.hasBread) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaBusy'), COLORS.danger); return; }
+            state.board = freshBoard();
+            state.chapa = freshChapa();
+            state.chapa.hasBread = true;
+            state.chapa.seq = 'B';
+            sound.playClink();
+            return;
+          }
+          if (feedDogAt(pos.x, pos.y)) { state.board = freshBoard(); return; }
+          return; // anywhere else: it stays on the tábua
+        }
+
         if (state.draggingFromBasket) {
           state.draggingFromBasket = false;
           if (Math.hypot(pos.x - layout.basketX, pos.y - layout.basketY) <= 32) return; // tap on the basket does nothing now
           if (state.bread <= 0) { addFloatingText(layout.basketX, layout.basketY - 40, tr('noBread'), COLORS.danger); return; }
           if (feedDogAt(pos.x, pos.y)) { state.bread -= 1; return; }
           if (isInsideChapa(pos.x, pos.y)) {
-            // v5.8 (Gabe): the chapa takes a pão from the basket.
-            if (state.chapa.hasBread) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaBusy'), COLORS.danger); return; }
+            // v6.7 step 2: a whole pão goes to the tábua first (slice it, then drag it to the chapa).
+            addFloatingText(layout.chapaX, layout.chapaY - 30, tr('sliceHint'), COLORS.gold);
+            return;
+          }
+          if (isInsideBoard(pos.x, pos.y, 8)) {
+            if (state.board.pao) { addFloatingText(layout.boardX, layout.boardY - 30, tr('boardBusy'), COLORS.danger); return; }
             state.bread -= 1;
-            state.chapa = freshChapa();
-            state.chapa.hasBread = true;
+            state.board = { pao: true, sliced: false };
             sound.playClink();
+            addFloatingText(layout.boardX, layout.boardY - 30, tr('swipeHint'), COLORS.gold);
             return;
           }
           // One pão per drag, dropped into a paper bag on the counter.
           let bag = null, bd = 36;
-          for (const g of state.glasses) { const d = Math.hypot(pos.x - g.x, pos.y - g.y); if (g.kind === 'bag' && d <= bd) { bag = g; bd = d; } }
+          for (const g of state.glasses) { const d = Math.hypot(pos.x - g.x, pos.y - g.y); if (g.kind === 'bag' && !g.isMilk && !g.isBeer && d <= bd) { bag = g; bd = d; } }
           if (!bag) { addFloatingText(pos.x, pos.y - 20, tr('needBag'), COLORS.danger); return; }
           if (bag.count >= BAG_MAX) { addFloatingText(bag.x, bag.y - 26, tr('bagFull'), COLORS.danger); return; }
           state.bread -= 1;
           bag.count += 1;
+          (bag.seq = bag.seq || []).push('P');
           bag.rejectedBy = null;
           sound.playWipe();
           addFloatingText(bag.x, bag.y - 26, `${bag.count}`, COLORS.gold);
@@ -5416,27 +6238,55 @@
           const ing = state.draggingIngredient;
           state.draggingIngredient = null;
           if (!isInsideChapa(pos.x, pos.y)) return;
+          state.chapaSlot = chapaSlotAt(pos.x);
+          if (!state.chapa.hasBread && chapaSlots() === 2) state.chapaSlot = 1 - state.chapaSlot;
           const c = state.chapa;
           if (!c.hasBread) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaNeedPao'), COLORS.danger); return; }
           if (c.burned) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('burned'), COLORS.danger); return; }
-          if (ing === 'queijo') {
+          if (c.byHelper) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('helperBusy'), COLORS.blue); return; }
+          if (ing === 'manteiga') {
+            if (c.hasButter) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('alreadyOn'), COLORS.gold); return; }
+            c.hasButter = true; // not part of the NO CAPRICHO order (that stays queijo, then presunto)
+          } else if (ing === 'queijo') {
             if (c.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('alreadyOn'), COLORS.gold); return; }
-            c.hasCheese = true;
+            c.hasCheese = true; c.seq = (c.seq || '') + 'Q';
           } else {
-            if (!c.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('queijoFirst'), COLORS.danger); return; }
+            // v6.7 step 2: presunto may go first now (misto either way); only queijo-then-presunto gets NO CAPRICHO.
             if (c.hasHam) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('alreadyOn'), COLORS.gold); return; }
-            c.hasHam = true;
+            c.hasHam = true; c.seq = (c.seq || '') + 'H';
           }
           sound.playClink();
-          addFloatingText(layout.chapaX, layout.chapaY - 30, chapaFoodType(), COLORS.gold);
+          addFloatingText(layout.chapaX, layout.chapaY - 30, c.hasHam && !c.hasCheese ? tr('addQueijo') : chapaFoodType(), COLORS.gold);
           return;
         }
 
+        if (state.draggingMilk) {
+          state.draggingMilk = false;
+          // v6.7.4 (Gabe): milk never goes inside the paper bag. A leite de saquinho is its own item on the counter, slid on its own.
+          if (Math.hypot(pos.x - layout.milkX, pos.y - layout.milkY) <= 30) return; // dropped back on the crate
+          if (!(isInsidePourRect(pos.x, pos.y) || (pos.y > layout.cy && pos.y < layout.cy + layout.counterH))) return;
+          const mk = createGlass(pos.x, pos.y, 'bag');
+          mk.count = 0; mk.milk = true; mk.isMilk = true; mk.seq = ['L']; mk.radius = 15;
+          state.glasses.push(mk);
+          sound.playWipe();
+          return;
+        }
+
+        if (state.draggingBeer) {
+          state.draggingBeer = false;
+          if (Math.hypot(pos.x - layout.beerX, pos.y - layout.beerY) <= 30) return;
+          if (!(isInsidePourRect(pos.x, pos.y) || (pos.y > layout.cy && pos.y < layout.cy + layout.counterH))) return;
+          const bt = createGlass(pos.x, pos.y, 'bag');
+          bt.count = 0; bt.milk = false; bt.isBeer = true; bt.seq = []; bt.radius = 14;
+          state.glasses.push(bt);
+          sound.playClink();
+          return;
+        }
         if (state.draggingFromSacks) {
           state.draggingFromSacks = false;
           if (isInsidePourRect(pos.x, pos.y) || (pos.y > layout.cy && pos.y < layout.cy + layout.counterH)) {
             const bag = createGlass(pos.x, pos.y, 'bag');
-            bag.count = 0;
+            bag.count = 0; bag.milk = false; bag.seq = [];
             state.glasses.push(bag);
             sound.playWipe();
           }
@@ -5445,10 +6295,15 @@
 
         if (state.draggingFromPlateStack) {
           state.draggingFromPlateStack = false;
+          if (isInsideChapa(pos.x, pos.y)) state.chapaSlot = chapaSlotAt(pos.x);
           if (isInsideChapa(pos.x, pos.y) && state.chapa.hasBread && state.chapa.done && !state.chapa.burned) {
+            if (state.chapa.hasHam && !state.chapa.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('addQueijo'), COLORS.danger); return; }
+            if (!state.chapa.hasHam && !state.chapa.hasCheese && !state.chapa.hasButter) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('addManteiga'), COLORS.danger); return; }
             const foodType = chapaFoodType();
+            const capr = chapaCapricho(state.chapa);
             state.chapa = freshChapa();
             const p = createGlass(layout.spawnX, layout.spawnY, 'plate', foodType);
+            p.capricho = capr;
             p.heat = FOOD_HEAT_SEC;
             state.glasses.push(p);
             sound.playClink();
@@ -5472,6 +6327,7 @@
                 g.foodType = foodType;
                 g.heat = FOOD_HEAT_SEC;
                 g.cold = false;
+                g.capricho = chapaCapricho(state.chapa);
                 state.chapa = freshChapa();
                 sound.playClink();
                 addFloatingText(g.x, g.y - 26, `${foodType} PLATED!`, COLORS.ok);
@@ -5509,10 +6365,12 @@
           state.dragMode = null;
           // v6.5 (Gabe): tap a bag (no drag) to take one pão back out into the basket.
           const bt = state.bagTap; state.bagTap = null;
-          if (g.kind === 'bag' && bt && Math.hypot(pos.x - bt.x, pos.y - bt.y) < 8 && performance.now() - bt.t < 400) {
+          if (g.kind === 'bag' && !g.isMilk && !g.isBeer && bt && Math.hypot(pos.x - bt.x, pos.y - bt.y) < 8 && performance.now() - bt.t < 400) {
             if (state.dragStart) { g.x = state.dragStart.x; g.y = state.dragStart.y; }
             g.vx = 0; g.vy = 0;
-            if (g.count > 0) {
+            const last = (g.seq && g.seq.length) ? g.seq.pop() : (g.count > 0 ? 'P' : (g.milk ? 'L' : null));
+            if (last === 'L') { g.milk = false; g.rejectedBy = null; sound.playWipe(); }
+            else if (last === 'P' && g.count > 0) {
               g.count -= 1;
               state.bread = Math.min(BREAD_MAX, state.bread + 1);
               g.rejectedBy = null;
@@ -5566,10 +6424,8 @@
             g.vx = 0; g.vy = 0;
             squashRoachesUnder(g.x, g.y, g.radius + 10); // v6.4 (Gabe): putting an order down smashes a roach under it
             if (!g.dirty) {
-              for (let s = 0; s < state.numSeats; s++) {
-                if (Math.hypot(pos.x - layout.seatXs[s], pos.y - layout.coasterY) <= getCoasterRadius() + 10) {
-                  if (tryDeliverItem(g, s)) return;
-                }
+              for (const s of seatsInReach(pos.x, pos.y, 10)) {
+                if (tryDeliverItem(g, s)) return;
               }
             }
             if (tune.launchMode === 'flick' && state.flickTrail.length > 1 && performance.now() - state.flickTrail[state.flickTrail.length - 1].t < 80) {
@@ -5737,6 +6593,12 @@
           return;
         }
 
+        if (isInsideDoces(pos.x, pos.y)) {
+          const food = docesFoodAt(pos.x);
+          if (state.vitrine[food] <= 0) addFloatingText(layout.docesX, layout.docesY - 40, tr('noItem', { item: food }), COLORS.danger);
+          else state.draggingVitrineFood = food; // doces go on a plate, like the vitrine
+          return;
+        }
         if (isInsideVitrine(pos.x, pos.y)) {
           const food = vitrineFoodAt(pos.x);
           if (state.vitrine[food] <= 0) {
@@ -5748,7 +6610,7 @@
         }
 
         if (state.unlockedChapa) {
-          for (const ing of ['queijo', 'presunto']) {
+          for (const ing of friosOn() ? ['manteiga', 'queijo', 'presunto'] : ['manteiga']) {
             if (Math.hypot(pos.x - layout[ing + 'X'], pos.y - layout[ing + 'Y']) <= 20 + touchPad) {
               state.draggingIngredient = ing; // v5.8: drag a slice onto the pão on the chapa
               return;
@@ -5756,7 +6618,18 @@
           }
         }
 
+        if (helperTapAt(pos.x, pos.y, touchPad * 0.5)) return;
+
+        if (isInsideBoard(pos.x, pos.y, touchPad * 0.5)) {
+          if (state.board.sliced) { state.draggingSliced = true; return; }
+          if (state.board.pao) { state.boardSwipe = { x: pos.x, y: pos.y }; return; }
+          addFloatingText(layout.boardX, layout.boardY - 30, tr('chapaNeedPao'), COLORS.gold);
+          return;
+        }
+
         if (isInsideChapa(pos.x, pos.y)) {
+          if (!chapaWorks()) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaBroken'), COLORS.danger); return; }
+          state.chapaSlot = chapaSlotAt(pos.x); // v6.8: which spot on a bigger chapa
           if (!state.chapa.hasBread) {
             addFloatingText(layout.chapaX, layout.chapaY - 30, tr('chapaNeedPao'), COLORS.gold);
             return;
@@ -5768,6 +6641,8 @@
             return;
           }
           if (state.chapa.done) {
+            if (state.chapa.hasHam && !state.chapa.hasCheese) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('addQueijo'), COLORS.danger); return; }
+            if (!state.chapa.hasHam && !state.chapa.hasCheese && !state.chapa.hasButter) { addFloatingText(layout.chapaX, layout.chapaY - 30, tr('addManteiga'), COLORS.danger); return; }
             state.draggingFood = true;
             return;
           }
@@ -5857,6 +6732,14 @@
           return;
         }
 
+        if (beerOn() && Math.hypot(pos.x - layout.beerX, pos.y - layout.beerY) <= 24 + touchPad) {
+          state.draggingBeer = true; // v6.8: one cold bottle per drag
+          return;
+        }
+        if (Math.hypot(pos.x - layout.milkX, pos.y - layout.milkY) <= 24 + touchPad) {
+          state.draggingMilk = true; // v6.7: drag a leite de saquinho into a paper bag
+          return;
+        }
         if (Math.hypot(pos.x - layout.sacksX, pos.y - layout.sacksY) <= 26 + touchPad) {
           state.draggingFromSacks = true; // drag out an empty paper bag
           return;
@@ -5884,6 +6767,15 @@
           layout[k + 'X'] = Math.max(36, Math.min(W - 36, pos.x));
           layout[k + 'Y'] = Math.max(70, Math.min(H - 56, pos.y));
           state.customOffsets[k] = { rx: layout[k + 'X'] / W, ry: layout[k + 'Y'] / H };
+          return;
+        }
+
+        if (state.boardSwipe) {
+          if (Math.hypot(pos.x - state.boardSwipe.x, pos.y - state.boardSwipe.y) >= 26 && state.board.pao && !state.board.sliced) {
+            state.board.sliced = true; state.boardSwipe = null;
+            sound.playWipe();
+            addParticles(layout.boardX, layout.boardY, COLORS.breadDone, 8, 80);
+          }
           return;
         }
 
@@ -5946,8 +6838,10 @@
           saveLayoutOffsets();
           return;
         }
+        if (state.boardSwipe && state.board && !state.board.sliced) addFloatingText(layout.boardX, layout.boardY - 30, tr('swipeHint'), COLORS.gold);
+        state.boardSwipe = null;
         if (state.phase === 'playing') releaseDrag(pos);
-        else { state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.draggingFromBasket = false; state.draggingFromSacks = false; state.draggingIngredient = null; }
+        else { state.draggingSliced = false; state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.draggingFromBasket = false; state.draggingFromSacks = false; state.draggingMilk = false; state.draggingBeer = false; state.draggingIngredient = null; }
         updateBottleUI();
       };
       window.addEventListener('pointerup', endPointer);
@@ -6077,6 +6971,7 @@
         document.getElementById('btn-layout-toggle').textContent = state.layoutMode ? t.doneBtn : t.layoutBtn;
         document.getElementById('btn-layout-reset').textContent = tr('resetLayoutBtn');
         document.getElementById('btn-pause').textContent = state.phase === 'paused' ? t.resumeBtn : t.pauseBtn;
+        document.getElementById('btn-close-shop').textContent = tr('closeShopBtn');
         document.getElementById('btn-restart').textContent = t.restartBtn;
         document.getElementById('gm-restart-game').textContent = t.restartGameBtn;
         document.getElementById('btn-menu-close').textContent = t.closeBtn;
@@ -6151,7 +7046,7 @@
         const pf = state.pendingFiado;
         if (pf) {
           state.fiadoTabs.push({
-            name: pf.name,
+            name: pf.name, isZe: !!pf.isZe, key: (state.seats[pf.seatIdx] && state.seats[pf.seatIdx].char.key) || null,
             amount: pf.amount,
             payDay: state.day + 1 + Math.floor(Math.random() * 2),
             willPay: Math.random() < (pf.isZe ? 0.65 : 0.85)
@@ -6202,7 +7097,7 @@
           case 'pick': return near(layout.bottleCafeX, layout.bottleCafeY, 28);
           case 'pour': return state.deviceMode === 'pc' ? (onCleanCup() || near(layout.bottleCafeX, layout.bottleCafeY, 28)) : near(layout.bottleCafeX, layout.bottleCafeY, 28);
           case 'slide': return onCleanCup();
-          case 'cash': return state.moneyDrops.some((m) => near(m.x, m.y, 22));
+          case 'cash': return false; // v6.7: they walk to the caixa and pay on their own
           case 'sink': return state.glasses.some((g) => g.dirty && near(g.x, g.y, g.radius + 10));
           case 'scrub': return isInsideSink(pos.x, pos.y);
           case 'wipe': return isClothActive() || near(layout.clothX, layout.clothY, 28);
@@ -6258,6 +7153,21 @@
 
       // Bar button restarts the current day (score back to the day's start); the Menu holds the full restart (Gabe, 2026-12-19).
       document.getElementById('btn-restart').addEventListener('click', () => { closeGameMenu(false); resetGame(false, true); });
+      // v6.7.5 (Gabe): close the shop whenever you want. Tap twice (the first tap asks); no new clients, the day ends when the last one leaves.
+      document.getElementById('btn-close-shop').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        if (state.phase !== 'playing' || state.walk || !state.timerEnabled || state.elapsed >= getShiftDuration()) return;
+        if (!btn.dataset.armed) {
+          btn.dataset.armed = '1'; btn.textContent = tr('closeSure'); btn.classList.add('active');
+          setTimeout(() => { delete btn.dataset.armed; btn.textContent = tr('closeShopBtn'); btn.classList.remove('active'); }, 3000);
+          return;
+        }
+        delete btn.dataset.armed; btn.textContent = tr('closeShopBtn'); btn.classList.remove('active');
+        state.elapsed = getShiftDuration();
+        state.queue = [];
+        addFloatingText(W * 0.5, H * 0.22, tr('closingNow'), COLORS.gold);
+        updateHUD();
+      });
       document.getElementById('gm-restart-game').addEventListener('click', () => { closeGameMenu(false); resetGame(false); });
 
       // ---------- In-game menu ----------
@@ -6380,13 +7290,12 @@
 
       function advanceDayAndUnlockAll() {
         state.unlockedChapa = true;
+        state.chapaFixed = true; state.chapa2 = true; state.devAllMenu = true;
         state.unlockedVitrine = true;
         state.seatAllowanceLevel = 3;
         state.poisons = MAX_POISONS;
         state.liquidLvl = 2;
-        state.hasCashier = true;
-        state.hasServer = true;
-        state.hasWasher = true;
+        state.hasHelper = true;
         state.hasRotisserie = true;
         state.hasTv = true;
         resetGame(true, false);
@@ -6397,13 +7306,12 @@
       // Dev (v5.0): unlock every shop upgrade without changing the day.
       function unlockAllUpgrades() {
         state.unlockedChapa = true;
+        state.chapaFixed = true; state.chapa2 = true; state.devAllMenu = true;
         state.unlockedVitrine = true;
         state.seatAllowanceLevel = 3;
         state.poisons = MAX_POISONS;
         state.liquidLvl = 2;
-        state.hasCashier = true;
-        state.hasServer = true;
-        state.hasWasher = true;
+        state.hasHelper = true;
         state.hasRotisserie = true;
         state.hasTv = true;
         computeLayout();
@@ -6430,70 +7338,11 @@
         if (state.wipeCooldown > 0) state.wipeCooldown -= dt;
         if (state.copFearTimer > 0) state.copFearTimer -= dt;
 
-        // Staff Automation: Hired Cashier auto-collects cash from counter
-        if (autoOn('cashier') && state.moneyDrops.length > 0) {
-          state.cashierTimer += dt;
-          if (state.cashierTimer >= 1.8) {
-            state.cashierTimer = 0;
-            const m = state.moneyDrops.shift();
-            if (m) {
-              state.score += m.amount;
-              sound.playCoin(m.amount >= 16);
-              popCashBadge();
-              addParticles(layout.cashierX, layout.cashierY, COLORS.gold, 8, 90);
-              addFloatingText(layout.cashierX, layout.cashierY - 36, tr('cashierFloat', { n: m.amount }), COLORS.ok);
-            }
-          }
-        } else {
-          state.cashierTimer = 0;
-        }
+        updatePayers(dt);
+        if (!state.walk) updateTabsAndContas(dt);
 
-        // Staff Automation: the hired garçom keeps the counter clean (Gabe, 2026-12-19): one job every few seconds,
-        // dirty cups/plates to the SINK (the ones blocking a stool first), then stains (fly-covered first). He doesn't wash.
-        if (autoOn('server')) {
-          state.serverTimer += dt;
-          if (state.serverTimer >= SERVER_JOB_SEC) {
-            const busy = (g) => g === state.draggingGlass || Math.hypot(g.vx, g.vy) >= 16 || state.seats.some((s) => s && (s.drinkGlass === g || s.foodGlass === g));
-            const dirty = state.glasses.filter((g) => g.dirty && !busy(g));
-            const onStool = dirty.find((g) => layout.seatXs.some((sx) => Math.hypot(g.x - sx, g.y - layout.coasterY) <= getCoasterRadius()));
-            const g = onStool || dirty[0];
-            const stain = state.puddles.find((p) => p.hasFlies) || state.puddles[0];
-            if (g) {
-              state.serverTimer = 0;
-              state.glasses.splice(state.glasses.indexOf(g), 1);
-              state.sinkQueue.push(g.kind);
-              state.staffTrails.push({ x1: g.x, y1: g.y, x2: layout.sinkX, y2: layout.sinkY, t: 0.6 });
-              addFloatingText(g.x, g.y - 30, tr('serverFloat'), COLORS.blue);
-              sound.playClink();
-              seatWaitersAfterClear();
-            } else if (stain) {
-              state.serverTimer = 0;
-              state.puddles.splice(state.puddles.indexOf(stain), 1);
-              addParticles(stain.x, stain.y, '#ffffff', 6, 70);
-              addFloatingText(stain.x, stain.y - 24, tr('serverFloat'), COLORS.blue);
-              sound.playWipe();
-            } else {
-              state.serverTimer = SERVER_JOB_SEC; // idle: ready for the next mess
-            }
-          }
-        } else {
-          state.serverTimer = 0;
-        }
+        updateHelper(dt);
 
-        // Staff Automation: the dishwasher scrubs whatever is in the SINK.
-        if (autoOn('washer') && state.sinkQueue.length > 0) {
-          state.washerTimer += dt;
-          if (state.washerTimer >= WASHER_JOB_SEC) {
-            state.washerTimer = 0;
-            state.sinkQueue.shift();
-            state.scrubProgress = 0;
-            addParticles(layout.sinkX, layout.sinkY, '#ffffff', 6, 65);
-            sound.playClink();
-            addFloatingText(layout.sinkX, layout.sinkY - 36, tr('washerFloat'), COLORS.ok);
-          }
-        } else {
-          state.washerTimer = 0;
-        }
         if (autoOn('rotisserie') && !state.walk) {
           const rm = rotisserieMult();
           state.chickenAcc = (state.chickenAcc || 0) + dt * CHICKEN_RATE * rm;
@@ -6547,6 +7396,10 @@
         for (const t of state.staffTrails) t.t -= dt;
         state.staffTrails = state.staffTrails.filter((t) => t.t > 0);
 
+        if (docesOn() && DOCE_FOODS.some((f) => state.vitrine[f] < DOCES_MAX)) {
+          state.docesTimer = (state.docesTimer || 0) + dt;
+          if (state.docesTimer >= DOCES_RESTOCK_SEC) { state.docesTimer = 0; const f = DOCE_FOODS.find((k) => state.vitrine[k] < DOCES_MAX); state.vitrine[f] += 1; }
+        }
         if (state.unlockedVitrine && VITRINE_FOODS.some((f) => state.vitrine[f] < VITRINE_MAX)) {
           state.vitrineTimer += dt;
           if (state.vitrineTimer >= VITRINE_RESTOCK_SEC) {
@@ -6575,6 +7428,9 @@
           }
         }
 
+        const chapaSlotNow = state.chapaSlot;
+        for (let ck = 0; ck < chapaSlots(); ck++) {
+        state.chapaSlot = ck;
         if (state.chapa.hasBread && !state.chapa.burned) {
           state.chapa.cookTimer += dt;
           if (!state.chapa.done && state.chapa.cookTimer >= COOK_READY_SEC) {
@@ -6590,6 +7446,8 @@
             addFloatingText(layout.chapaX, layout.chapaY - 34, tr('burned'), COLORS.danger);
           }
         }
+        }
+        state.chapaSlot = chapaSlotNow;
 
         const activePourKey = state.pouringLiquid || (state.spacePouring ? state.heldBottle : null);
         const pourGlass = (state.deviceMode === 'pc' && state.pouringLiquid)
@@ -6601,6 +7459,7 @@
           if (isPinga || state.supplies[activePourKey] > 0) {
             const lv = Math.min(2, state.liquidLvl || 0);
             const amt = tune.pourSpeed * LIQUID_SPEED[lv] * dt;
+            if (!pourGlass.firstPour) pourGlass.firstPour = activePourKey; // v6.7: NO CAPRICHO = café first
             pourGlass[activePourKey] += amt;
             if (!isPinga) state.supplies[activePourKey] = Math.max(0, state.supplies[activePourKey] - amt * 0.22 / LIQUID_CAP[lv]);
             if (activePourKey === 'cafe') { pourGlass.heat = COFFEE_HEAT_SEC; pourGlass.cold = false; }
@@ -6680,8 +7539,14 @@
             if (!seat.drinking && !seat.eating && seat.drinkDone && seat.foodDone && seat.breadDone) finishClientOrder(i, seat);
             continue;
           }
-          if (seat && !seat.asleep && !seat.breadDone && breadGone) {
+          if (seat && !seat.asleep && !seat.breadDone && breadGone && seat.visit !== 'conta' && !(seat.visit === 'takeaway' && bagNeedP(seat) === 0)) {
             // Basket empty, no fornada coming, no bag on the counter: they give up on bread, grumble, lose some patience.
+            if (seat.visit === 'takeaway') {
+              sound.playGrunt();
+              addFloatingText(layout.seatXs[i], layout.cy - 68, tr('noBread'), COLORS.danger);
+              if (seat.milk || seat.gotCount > 0) { seat.breadCount = seat.gotCount || 0; seat.complainTimer = 0.8; if (!bagNeedL(seat)) { seat.breadDone = true; if (seat.drinkDone && seat.foodDone) finishClientOrder(i, seat); } continue; } // what's left is milk only (or they take what they got)
+              state.seats[i] = null; state.seatCool[i] = 1; continue;                    // nothing left to buy: they go
+            }
             seat.bread = false; seat.breadDone = true;
             seat.patience -= seat.maxPatience * 0.15;
             seat.complainTimer = 0.8;
@@ -6709,6 +7574,7 @@
               for (const g of [seat.drinkGlass, seat.foodGlass]) {
                 if (g) { g.dirty = true; g.dirtyAge = 0; g.cafe = 0; g.leite = 0; g.pinga = 0; g.foodType = null; }
               }
+              if (seat.conta) closeConta(seat.conta, i, seat);
               state.seats[i] = null;
               state.walkouts += 1; breakStreak();
               addFloatingText(layout.seatXs[i], layout.cy - 20, tr(lv.kind === 'roachWalk' ? 'freakedOut' : 'walkout'), COLORS.danger);
@@ -6783,7 +7649,7 @@
               vx: (Math.random() > 0.5 ? 1 : -1) * 52,
               vy: (Math.random() - 0.5) * 32
             });
-            const foodSpeedup = hasFoodUnlocked() ? 0.6 : 1.0;
+            const foodSpeedup = state.day <= 2 ? 1.6 : (state.day <= 4 ? 1.0 : (hasFoodUnlocked() ? 0.6 : 1.0)); // v6.7.5: fewer early on
             state.pestTimer = (12 + Math.random() * 9) * foodSpeedup;
           }
         }
@@ -6867,9 +7733,9 @@
               for (let s = 0; s < state.numSeats; s++) {
                 if (state.seats[s] && !state.seats[s].asleep) {
                   const dx = layout.seatXs[s] - g.x;
-                  const dy = layout.coasterY - g.y;
+                  const dy = layout.cy + reachR() * 0.45 - g.y;
                   const d = Math.hypot(dx, dy);
-                  if (d > 8 && d < getCoasterRadius() * tune.assistRangeRadii) {
+                  if (d > 8 && d < reachR() * 1.1) {
                     const pull = tune.seatAssist * tune.assistPull * dt;
                     g.vx += (dx / d) * pull;
                     g.vy += (dy / d) * pull;
@@ -6892,21 +7758,17 @@
             g.vy = nSpd > 0 ? (g.vy / nSpd) * nextSpd : 0;
 
             if (nextSpd === 0 && !g.dirty) {
-              for (let s = 0; s < state.numSeats; s++) {
-                if (Math.hypot(g.x - layout.seatXs[s], g.y - layout.coasterY) <= getCoasterRadius() + 14) {
-                  if (tryDeliverItem(g, s)) break;
-                }
+              for (const s of seatsInReach(g.x, g.y, 8)) {
+                if (tryDeliverItem(g, s)) break;
               }
             }
           } else if (!g.dirty && g !== state.draggingGlass) {
-            for (let s = 0; s < state.numSeats; s++) {
+            for (const s of seatsInReach(g.x, g.y, 8)) {
               const seat = state.seats[s];
               if (!seat || seat.asleep) continue;
               const needsItem = (g.kind === 'cup' && !seat.drinkDone && !seat.drinking) || (g.kind === 'plate' && g.foodType && !seat.foodDone && !seat.eating)
                 || (g.kind === 'bag' && !seat.breadDone);
-              if (needsItem && Math.hypot(g.x - layout.seatXs[s], g.y - layout.coasterY) <= getCoasterRadius() + 14) {
-                if (tryDeliverItem(g, s)) break;
-              }
+              if (needsItem && tryDeliverItem(g, s)) break;
             }
           }
 
@@ -6938,7 +7800,7 @@
         }
 
         for (const g of state.glasses) {
-          if (g.rejectedBy && !state.seats.some((seat, s) => seat && Math.hypot(g.x - layout.seatXs[s], g.y - layout.coasterY) <= getCoasterRadius() + 14)) g.rejectedBy = null;
+          if (g.rejectedBy && !state.seats.some((seat, s) => seat && inReach(g.x, g.y, s, 8))) g.rejectedBy = null;
         }
 
         for (let i = state.glasses.length - 1; i >= 0; i--) {
@@ -7174,14 +8036,14 @@
           const sx = layout.seatXs[i];
           const cy = layout.coasterY;
 
+          // v6.7.3: arm reach, a half circle hanging from the counter edge in front of the client.
+          const rr = reachR(), ey = layout.cy;
           ctx.fillStyle = 'rgba(47, 111, 159, 0.10)';
           ctx.strokeStyle = 'rgba(47, 111, 159, 0.35)';
           ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(sx, cy, coasterR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
+          ctx.beginPath(); ctx.arc(sx, ey, rr, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
           ctx.strokeStyle = 'rgba(212, 155, 26, 0.7)';
-          ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(sx, cy, coasterR * 0.45, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(sx, ey, rr * 0.45, 0, Math.PI); ctx.stroke();
 
           if (state.waitingAtSeat[i]) {
             const wy = layout.cy - 54;
@@ -7224,6 +8086,17 @@
               ctx.beginPath(); ctx.arc(pe.x, pe.y, 20 + Math.sin(performance.now() * 0.02) * 3, 0, Math.PI * 2); ctx.stroke();
               ctx.restore();
             }
+            const wk = seat.walkIn && (performance.now() - seat.walkIn.t0) / 1000 / seat.walkIn.dur;
+            if (wk !== undefined && wk !== null && wk < 1 && wk >= 0) {
+              const e = wk * wk * (3 - 2 * wk);
+              ctx.save();
+              ctx.translate(seat.walkIn.x0 + (sx - seat.walkIn.x0) * e, seat.walkIn.y0 + (fy - seat.walkIn.y0) * e - Math.abs(Math.sin(wk * Math.PI * 4)) * 5);
+              ctx.scale(0.8 + 0.2 * e, 0.8 + 0.2 * e);
+              drawCharacter(0, 0, seat, ratio);
+              ctx.restore();
+              continue;
+            }
+            if (seat.walkIn) seat.walkIn = null;
             drawCharacter(sx, fy, seat, ratio);
             drawSocialCues(sx, fy, seat);
             for (let k = 0; k < (seat.complaints || 0); k++) {
@@ -7246,27 +8119,55 @@
       function drawOrderBubbles() {
         for (let i = 0; i < state.numSeats; i++) {
           const seat = state.seats[i];
-          if (!seat || seat.asleep) continue;
+          if (!seat || seat.asleep || seat.walkIn) continue; // no bubble until they reach the seat
           const sx = layout.seatXs[i];
           const fy = layout.cy - 40;
           const isFiadoAsk = !!seat.fiado && !seat.noFiado;
           const by = fy - (layout.bubbleDY || 42);
-          const txt = `${seat.drinkDone ? '✓' : seat.recipe.name}${seat.food ? ` + ${seat.foodDone ? '✓' : seat.food}` : ''}${seat.bread ? ` + ${seat.breadDone ? '✓' : tr('breadOrder', { n: seat.breadCount })}` : ''}`;
+          const parts = [];
+          if (!seat.recipe.none) parts.push(seat.drinkDone ? '✓' : seat.recipe.name);
+          if (seat.food) parts.push(seat.foodDone ? '✓' : seat.food);
+          if (seat.bread) parts.push(seat.breadDone ? '✓' : bagOrderText(seat));
+          const txt = parts.join(' + ');
           ctx.font = '800 8.5px Inter, sans-serif';
-          const bw = Math.max(116, ctx.measureText(txt).width + 18);
+          // v6.7 step 2: recipe steps as small pictures, left to right, above the order text.
+          const steps = orderSteps(seat);
+          const STEP = 13, GAP = 10;
+          const rowW = steps.reduce((w, g) => w + g.length * STEP, 0) + GAP * Math.max(0, steps.length - 1);
+          // Short landscape screens: no room above (HUD), so the pictures sit inline, left of the text.
+          const inline = steps.length && H <= 520;
+          const extra = steps.length && !inline ? 12 : 0;
+          const tw = ctx.measureText(txt).width;
+          const bw = inline ? Math.max(116, tw + rowW + 28) : Math.max(116, tw + 18, rowW + 18);
+          const iconY = inline ? by - 3 : by - 15;
           ctx.fillStyle = isFiadoAsk ? '#fff0ee' : '#fff'; ctx.strokeStyle = isFiadoAsk ? COLORS.danger : COLORS.ink; ctx.lineWidth = 2;
-          roundRect(ctx, sx - bw / 2, by - 14, bw, 22, 9); ctx.fill(); ctx.stroke();
+          roundRect(ctx, sx - bw / 2, by - 14 - extra, bw, 22 + extra, 9); ctx.fill(); ctx.stroke();
+          if (steps.length) {
+            let ix = inline ? sx - bw / 2 + 9 : sx - rowW / 2;
+            steps.forEach((g, gi) => {
+              g.forEach((k, si) => {
+                drawStepIcon(ix + STEP / 2, iconY, k);
+                if (si < g.length - 1) { ctx.fillStyle = '#9b8f80'; ctx.beginPath(); ctx.moveTo(ix + STEP - 1, iconY - 2); ctx.lineTo(ix + STEP + 1.5, iconY); ctx.lineTo(ix + STEP - 1, iconY + 2); ctx.fill(); }
+                ix += STEP;
+              });
+              if (gi < steps.length - 1) {
+                ctx.strokeStyle = '#d8cfc2'; ctx.lineWidth = 1;
+                ctx.beginPath(); ctx.moveTo(ix + GAP / 2, iconY - 6); ctx.lineTo(ix + GAP / 2, iconY + 6); ctx.stroke();
+                ix += GAP;
+              }
+            });
+          }
           ctx.fillStyle = isFiadoAsk ? COLORS.danger : COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
-          ctx.fillText(txt, sx, by + 1);
-          let tagY = by - 24;
+          ctx.fillText(txt, inline ? sx + (rowW + 10) / 2 : sx, by + 1);
+          let tagY = by - 24 - extra;
           if (isFiadoAsk) {
             // A gamble: red order plus a FIADO (!) tag (Gabe, 2026-12-19).
             ctx.font = '900 8.5px Inter, sans-serif';
             const fw = ctx.measureText(tr('fiadoAsk')).width + 14;
             ctx.fillStyle = COLORS.danger; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6;
-            roundRect(ctx, sx - fw / 2, by - 36, fw, 17, 6); ctx.fill(); ctx.stroke();
+            roundRect(ctx, sx - fw / 2, by - 36 - extra, fw, 17, 6); ctx.fill(); ctx.stroke();
             ctx.fillStyle = '#fff';
-            ctx.fillText(tr('fiadoAsk'), sx, by - 24);
+            ctx.fillText(tr('fiadoAsk'), sx, by - 24 - extra);
             tagY -= 20;
           }
           if (seat.disgusted) {
@@ -7414,7 +8315,7 @@
         ctx.fillStyle = '#48bb78'; ctx.font = '900 8px monospace'; ctx.textAlign = 'center';
         ctx.fillText('R$', cashierX, cashierY - cashierH / 2 + 17);
         ctx.fillStyle = '#e2e8f0'; ctx.font = '800 7px Inter, sans-serif';
-        ctx.fillText(autoOn('cashier') ? tr('auto') : tr('cashier'), cashierX, cashierY + cashierH / 2 - 3);
+        ctx.fillText(tr('cashier'), cashierX, cashierY + cashierH / 2 - 3);
 
         const mlx = layout.refillLeiteX, mly = layout.refillLeiteY;
         ctx.fillStyle = COLORS.leite; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
@@ -7444,26 +8345,52 @@
           roundRect(ctx, chapaX - chapaW / 2, chapaY - chapaH / 2, chapaW, chapaH, 10); ctx.fill(); ctx.stroke();
           ctx.fillStyle = '#36393e';
           roundRect(ctx, chapaX - chapaW / 2 + 8, chapaY - chapaH / 2 + 8, chapaW - 16, chapaH - 22, 6); ctx.fill();
-          if (state.chapa.hasBread && !state.draggingFood) {
+          const slotNow = state.chapaSlot, nSlots = chapaSlots();
+          if (!chapaWorks()) {
+            // v6.8 (Gabe): it starts broken. Tape across it and a hand-written sign.
+            ctx.strokeStyle = '#d8c27a'; ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.moveTo(chapaX - chapaW / 2 + 10, chapaY - chapaH / 2 + 10); ctx.lineTo(chapaX + chapaW / 2 - 10, chapaY + chapaH / 2 - 16); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(chapaX + chapaW / 2 - 10, chapaY - chapaH / 2 + 10); ctx.lineTo(chapaX - chapaW / 2 + 10, chapaY + chapaH / 2 - 16); ctx.stroke();
+            ctx.fillStyle = '#fffaf0'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.2;
+            ctx.save(); ctx.translate(chapaX, chapaY - 4); ctx.rotate(-0.08);
+            roundRect(ctx, -30, -9, 60, 16, 2); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = COLORS.danger; ctx.font = '900 9px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText('QUEBRADA', 0, 3);
+            ctx.restore();
+          } else {
+          if (nSlots === 2) { ctx.strokeStyle = '#2a2d31'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(chapaX, chapaY - chapaH / 2 + 10); ctx.lineTo(chapaX, chapaY + chapaH / 2 - 16); ctx.stroke(); }
+          const bw = nSlots === 2 ? Math.min(48, chapaW / 2 - 10) : 48;
+          for (let ck = 0; ck < nSlots; ck++) {
+          state.chapaSlot = ck;
+          const chapaX = chapaSlotX(ck);
+          if (state.chapa.hasBread && !(state.draggingFood && ck === slotNow)) {
             ctx.fillStyle = state.chapa.burned ? COLORS.breadBurn : (state.chapa.done ? COLORS.breadDone : COLORS.bread);
             ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.5;
-            roundRect(ctx, chapaX - 24, chapaY - 18, 48, 26, 6); ctx.fill(); ctx.stroke();
-            if (state.chapa.hasCheese && !state.chapa.burned) { ctx.fillStyle = COLORS.cheese; ctx.fillRect(chapaX - 18, chapaY - 12, 36, 6); }
-            if (state.chapa.hasHam && !state.chapa.burned) { ctx.fillStyle = COLORS.ham; ctx.fillRect(chapaX - 18, chapaY - 6, 36, 5); }
+            roundRect(ctx, chapaX - bw / 2, chapaY - 18, bw, 26, 6); ctx.fill(); ctx.stroke();
+            if (state.chapa.hasButter && !state.chapa.burned) { ctx.fillStyle = 'rgba(250,236,150,0.95)'; ctx.fillRect(chapaX - bw * 0.3, chapaY - 15, bw * 0.6, 3); }
+            if (state.chapa.hasCheese && !state.chapa.burned) { ctx.fillStyle = COLORS.cheese; ctx.fillRect(chapaX - bw * 0.375, chapaY - 12, bw * 0.75, 6); }
+            if (state.chapa.hasHam && !state.chapa.burned) { ctx.fillStyle = COLORS.ham; ctx.fillRect(chapaX - bw * 0.375, chapaY - 6, bw * 0.75, 5); }
             if (!state.chapa.burned) {
               const prog = Math.min(1, state.chapa.cookTimer / COOK_READY_SEC);
-              ctx.fillStyle = '#e2e8f0'; ctx.fillRect(chapaX - 26, chapaY + 12, 52, 4);
+              ctx.fillStyle = '#e2e8f0'; ctx.fillRect(chapaX - bw / 2 - 2, chapaY + 12, bw + 4, 4);
               ctx.fillStyle = state.chapa.done ? COLORS.ok : COLORS.gold;
-              ctx.fillRect(chapaX - 26, chapaY + 12, 52 * prog, 4);
+              ctx.fillRect(chapaX - bw / 2 - 2, chapaY + 12, (bw + 4) * prog, 4);
             }
           }
           ctx.fillStyle = '#fff'; ctx.font = '800 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
           ctx.fillText(
-            state.chapa.burned ? tr('trash') : (state.chapa.done ? tr('drag') : (!state.chapa.hasBread ? 'CHAPA (+PÃO)' : tr('cooking'))),
+            state.chapa.burned ? tr('trash') : (state.chapa.done ? tr('drag') : (!state.chapa.hasBread ? (nSlots === 2 ? '+PÃO' : 'CHAPA (+PÃO)') : tr('cooking'))),
             chapaX, chapaY + chapaH / 2 - 5
           );
-          drawIngredientStack(layout.queijoX, layout.queijoY, COLORS.cheese, tr('stQueijo'));
-          drawIngredientStack(layout.presuntoX, layout.presuntoY, COLORS.ham, tr('stPresunto'));
+          }
+          state.chapaSlot = slotNow;
+          }
+          drawBoard();
+          drawIngredientStack(layout.manteigaX, layout.manteigaY, '#fff6c4', tr('stManteiga'));
+          if (friosOn()) {
+            drawIngredientStack(layout.queijoX, layout.queijoY, COLORS.cheese, tr('stQueijo'));
+            drawIngredientStack(layout.presuntoX, layout.presuntoY, COLORS.ham, tr('stPresunto'));
+          }
         }
 
         if (state.unlockedVitrine) {
@@ -7478,6 +8405,21 @@
             ctx.fillStyle = state.vitrine[food] > 0 ? COLORS.ink : COLORS.danger;
             ctx.font = '800 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
             ctx.fillText(`${food} ${state.vitrine[food]}`, fx, vitrineY + vitrineH / 2 - 5);
+          });
+        }
+        if (docesOn()) {
+          // v6.8 (Gabe): doces case: sonho, bomba de chocolate, torta de morango.
+          const { docesX, docesY, docesW, docesH } = layout;
+          ctx.fillStyle = '#f3e6ef'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2.5;
+          roundRect(ctx, docesX - docesW / 2, docesY - docesH / 2, docesW, docesH, 10); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fffaf6';
+          roundRect(ctx, docesX - docesW / 2 + 5, docesY - docesH / 2 + 5, docesW - 10, docesH - 20, 6); ctx.fill();
+          DOCE_FOODS.forEach((food, i) => {
+            const fx = docesX - docesW / 2 + docesW * (i + 0.5) / 3;
+            if (state.vitrine[food] > 0) drawFoodItem(fx, docesY - 7, food);
+            ctx.fillStyle = state.vitrine[food] > 0 ? COLORS.ink : COLORS.danger;
+            ctx.font = '800 7px Inter, sans-serif'; ctx.textAlign = 'center';
+            ctx.fillText(`${food} ${state.vitrine[food]}`, fx, docesY + docesH / 2 - 4);
           });
         }
 
@@ -7541,6 +8483,21 @@
           ctx.fillStyle = cold ? '#7f8c9a' : '#d9953a';
           ctx.beginPath(); ctx.moveTo(x, y - 12); ctx.quadraticCurveTo(x + 14, y + 8, x + 6, y + 11);
           ctx.lineTo(x - 6, y + 11); ctx.quadraticCurveTo(x - 14, y + 8, x, y - 12); ctx.fill(); ctx.stroke();
+        } else if (shape === 'sonho') {
+          ctx.fillStyle = cold ? '#9aa5b1' : '#e0a95c';
+          ctx.beginPath(); ctx.ellipse(x, y, 13, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#fff6dc'; ctx.fillRect(x - 11, y - 1.5, 22, 3.5);
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          for (const [dx, dy] of [[-6, -6], [0, -7], [5, -5], [-3, 5], [6, 4]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, 1.2, 0, Math.PI * 2); ctx.fill(); }
+        } else if (shape === 'bomba') {
+          ctx.fillStyle = cold ? '#9aa5b1' : '#d9a55c';
+          roundRect(ctx, x - 15, y - 6, 30, 12, 6); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#4a2a17'; roundRect(ctx, x - 13, y - 6, 26, 6, 3); ctx.fill();
+        } else if (shape === 'torta') {
+          ctx.fillStyle = cold ? '#9aa5b1' : '#f1dcae';
+          ctx.beginPath(); ctx.moveTo(x - 13, y + 9); ctx.lineTo(x + 13, y + 9); ctx.lineTo(x + 2, y - 11); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#d4313b';
+          for (const [dx, dy] of [[-4, 4], [3, 4], [0, -2], [8, 6], [-9, 7]]) { ctx.beginPath(); ctx.arc(x + dx, y + dy, 2.6, 0, Math.PI * 2); ctx.fill(); }
         } else if (shape === 'quibe') {
           ctx.fillStyle = cold ? '#6c7a89' : '#8a5a2b';
           ctx.beginPath(); ctx.ellipse(x, y, 15, 8, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -7567,7 +8524,110 @@
       }
 
       // Paper bag of pão francês (top view): brown paper, folded rim, two rolls peeking out.
-      function drawBreadBag(x, y, s, count = 0) {
+      // v6.7: floppy plastic leite de saquinho.
+      function drawMilkBag(x, y, s = 1) {
+        ctx.save();
+        ctx.translate(x, y); ctx.scale(s, s);
+        ctx.fillStyle = '#f7f9fb'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(-8, -10); ctx.quadraticCurveTo(-11, 4, -7, 10); ctx.lineTo(7, 10); ctx.quadraticCurveTo(11, 4, 8, -10); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#2f6f9f'; ctx.fillRect(-6, -2, 12, 5);
+        ctx.restore();
+      }
+      function drawSlicedPao(x, y, s = 1) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.fillStyle = COLORS.breadDone; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.ellipse(-6, 0, 7, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(6, 0, 7, 9, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f6e7c4';
+        ctx.beginPath(); ctx.ellipse(-6, 0, 4, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(6, 0, 4, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      function drawBoard() {
+        const x = layout.boardX, y = layout.boardY, w = layout.boardW, h = layout.boardH, b = state.board || freshBoard();
+        ctx.save();
+        ctx.fillStyle = '#c99a62'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+        roundRect(ctx, x - w / 2, y - h / 2, w, h - 10, 6); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = 'rgba(90,60,30,0.35)'; ctx.lineWidth = 1;
+        for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x - w / 2 + 5, y - 5 + k * 7); ctx.lineTo(x + w / 2 - 5, y - 5 + k * 7); ctx.stroke(); }
+        if (b.pao && !state.draggingSliced) {
+          if (b.sliced) drawSlicedPao(x, y - 5, 0.9);
+          else {
+            ctx.fillStyle = COLORS.breadDone; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
+            ctx.beginPath(); ctx.ellipse(x, y - 5, 12, 8, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.setLineDash([3, 3]);
+            ctx.beginPath(); ctx.moveTo(x - w / 2 + 3, y - 5); ctx.lineTo(x + w / 2 - 3, y - 5); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+        ctx.fillStyle = COLORS.ink; ctx.font = '800 7.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tr('boardLbl'), x, y + h / 2 + 2);
+        ctx.restore();
+      }
+      function drawStepIcon(x, y, k) {
+        ctx.save();
+        ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.1;
+        if (k === 'cafe' || k === 'leite') {
+          ctx.fillStyle = k === 'cafe' ? '#5a3720' : '#fbf7ee';
+          ctx.beginPath(); ctx.arc(x, y, 4.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        } else if (k === 'pao') drawSlicedPao(x, y, 0.36);
+        else if (k === 'paoW') { ctx.fillStyle = COLORS.breadDone; ctx.beginPath(); ctx.ellipse(x, y, 5.2, 3.6, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+        else if (k === 'queijo' || k === 'presunto') { ctx.fillStyle = k === 'queijo' ? COLORS.cheese : COLORS.ham; ctx.fillRect(x - 4, y - 3.5, 8, 7); ctx.strokeRect(x - 4, y - 3.5, 8, 7); }
+        else if (k === 'milk') drawMilkBag(x, y + 2, 0.5);
+        else if (k === 'manteiga') { ctx.fillStyle = '#fff6c4'; ctx.fillRect(x - 4, y - 2.5, 8, 5); ctx.strokeRect(x - 4, y - 2.5, 8, 5); }
+        ctx.restore();
+      }
+      // v6.8: 600 ml beer bottle (amber glass, label, cap), seen from the front.
+      function drawBeerBottle(x, y, s = 1) {
+        ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+        ctx.fillStyle = '#7a4a12'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(-6, 12); ctx.lineTo(-6, -2); ctx.quadraticCurveTo(-6, -6, -2.5, -8); ctx.lineTo(-2.5, -13); ctx.lineTo(2.5, -13); ctx.lineTo(2.5, -8); ctx.quadraticCurveTo(6, -6, 6, -2); ctx.lineTo(6, 12); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#f2e6c4'; ctx.fillRect(-5, 0, 10, 7);
+        ctx.fillStyle = '#c0392b'; ctx.fillRect(-3, -15, 6, 3);
+        ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(-4.5, -4, 1.6, 14);
+        ctx.restore();
+      }
+      function drawBeerCrate() {
+        const x = layout.beerX, y = layout.beerY;
+        ctx.save();
+        ctx.fillStyle = '#c9302c'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8;
+        roundRect(ctx, x - 20, y - 10, 40, 24, 4); ctx.fill(); ctx.stroke();
+        for (let k = -1; k <= 1; k++) drawBeerBottle(x + k * 11, y - 10, 0.75);
+        ctx.fillStyle = '#fff'; ctx.fillRect(x - 12, y + 4, 24, 5);
+        ctx.fillStyle = COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tr('beerCrate'), x, y + 25);
+        ctx.restore();
+      }
+      // v6.8: open contas hang by the caixa as small paper tickets.
+      function drawContaTickets() {
+        const list = state.contas || [];
+        if (!list.length) return;
+        ctx.save();
+        list.slice(0, 5).forEach((ct, k) => {
+          const x = layout.cashierX - 18 + k * 13, y = layout.cashierY - (layout.cashierH || 50) / 2 - 14 - (k % 2) * 3;
+          ctx.fillStyle = '#fffdf3'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1;
+          ctx.save(); ctx.translate(x, y); ctx.rotate((k - 2) * 0.08);
+          ctx.fillRect(-7, -9, 14, 18); ctx.strokeRect(-7, -9, 14, 18);
+          ctx.fillStyle = COLORS.ink; ctx.font = '800 6px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(ct.char.name.slice(0, 3), 0, -2);
+          ctx.fillStyle = '#7a4a12'; ctx.fillText(String(ct.round), 0, 6);
+          ctx.restore();
+        });
+        ctx.restore();
+      }
+      function drawMilkCrate() {
+        const x = layout.milkX, y = layout.milkY;
+        ctx.save();
+        ctx.fillStyle = '#2f6f9f'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8;
+        roundRect(ctx, x - 20, y - 12, 40, 26, 4); ctx.fill(); ctx.stroke();
+        drawMilkBag(x - 9, y - 10, 0.8); drawMilkBag(x + 1, y - 12, 0.8); drawMilkBag(x + 10, y - 9, 0.8);
+        ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 1;
+        for (let k = -1; k <= 1; k++) { ctx.beginPath(); ctx.moveTo(x + k * 10, y + 2); ctx.lineTo(x + k * 10, y + 13); ctx.stroke(); }
+        ctx.fillStyle = COLORS.ink; ctx.font = '800 8.5px Inter, sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(tr('milkCrate'), x, y + 25);
+        ctx.restore();
+      }
+      function drawBreadBag(x, y, s, count = 0, milk = false) {
         ctx.save();
         ctx.translate(x, y); ctx.scale(s, s);
         ctx.fillStyle = '#c9a36b'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.8;
@@ -7578,9 +8638,13 @@
           ctx.beginPath(); ctx.ellipse(-5, -12, 7, 5, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
           if (count > 1) { ctx.beginPath(); ctx.ellipse(6, -11, 7, 5, 0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
         }
-        // How many pães are inside.
+        // How many pães are inside. v6.7.2 (Gabe read the "0" as "no milk"): the milk sits on the bag's front, big enough to see;
+        // a milk-only bag shows no number at all.
         ctx.fillStyle = count > 0 ? COLORS.ink : '#7a5a30'; ctx.font = '900 13px Inter, sans-serif'; ctx.textAlign = 'center';
-        ctx.fillText(String(count), 0, 11);
+        if (milk) {
+          if (count > 0) ctx.fillText(String(count), -6, 11);
+          drawMilkBag(count > 0 ? 7 : 0, count > 0 ? 5 : 3, count > 0 ? 0.75 : 1);
+        } else ctx.fillText(String(count), 0, 11);
         ctx.restore();
       }
 
@@ -7599,7 +8663,7 @@
         const coasterR = getCoasterRadius();
         for (const original of state.glasses) {
           const g = displayedItem(original);
-          if (g.kind === 'bag') { drawBreadBag(g.x, g.y, 1, g.count); continue; }
+          if (g.kind === 'bag') { if (g.isBeer) drawBeerBottle(g.x, g.y, 1.25); else if (g.isMilk) drawMilkBag(g.x, g.y, 1.35); else drawBreadBag(g.x, g.y, 1, g.count, g.milk); continue; }
           if (g.kind === 'plate') {
             ctx.fillStyle = g.dirty ? '#c8c2b7' : '#fdfbf7';
             ctx.strokeStyle = g.cold ? COLORS.blue : COLORS.ink;
@@ -7659,6 +8723,9 @@
           ctx.beginPath(); ctx.ellipse(state.pointer.x, state.pointer.y, 10, 7, -0.3, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
         }
         if (state.draggingFromSacks) drawBreadBag(state.pointer.x, state.pointer.y, 0.95, 0);
+        if (state.draggingMilk) drawMilkBag(state.pointer.x, state.pointer.y, 1.1);
+        if (state.draggingBeer) drawBeerBottle(state.pointer.x, state.pointer.y, 1.1);
+        if (state.draggingSliced) drawSlicedPao(state.pointer.x, state.pointer.y, 1);
         if (state.draggingIngredient) {
           ctx.fillStyle = state.draggingIngredient === 'queijo' ? COLORS.cheese : COLORS.ham; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 1.4;
           roundRect(ctx, state.pointer.x - 14, state.pointer.y - 7, 28, 14, 3); ctx.fill(); ctx.stroke();
@@ -7689,9 +8756,9 @@
 
             let color = COLORS.danger;
             for (let i = 0; i < state.numSeats; i++) {
-              const d = Math.hypot(lx - layout.seatXs[i], ly - layout.coasterY);
-              if (d <= coasterR * 0.45) { color = COLORS.gold; break; }
-              if (d <= coasterR) { color = COLORS.ok; break; }
+              const d = reachDist(lx, ly, i);
+              if (d <= reachR() * 0.45) { color = COLORS.gold; break; }
+              if (d <= reachR()) { color = COLORS.ok; break; }
             }
             ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]);
             ctx.beginPath(); ctx.moveTo(state.dragStart.x, state.dragStart.y); ctx.lineTo(lx, ly); ctx.stroke();
@@ -7857,18 +8924,26 @@
         drawRotisserie();
         drawDog();
         drawSeatsAndCoasters();
+        drawPayers();
         drawSocialLinks();
         drawOrderBubbles();
         drawQueue();
         drawStacks();
         drawBasket();
+        drawMilkCrate();
+        if (beerOn()) drawBeerCrate();
         drawBelowCounterStations();
         drawFornadaBtn(); // on top of the stations below the counter
+        drawCaixaPile();
+        drawContaTickets();
+        drawHelperPosts();
         drawGlassesAndAim();
+        drawPayCoins();
         drawMoneyDrops();
         drawSideViewCutaway();
         drawEffects();
         drawStaffTrails();
+        drawFaxineira();
         drawHeldTool();
         drawLayoutOverlay();
         drawGuide();
@@ -8086,7 +9161,7 @@
           const setT = (id, t) => { const el = document.getElementById(id); if (el.textContent !== t) el.textContent = t; };
           setT('setup-title', tr('setupTitle', { day: state.day, wd: tr('wdl' + dayOfWeek()) }));
           setT('setup-banner', tr('setupBanner', { day: state.day }).replace(/^[^:：]*[:：]\s*/, ''));
-          setT('setup-hint', tr(isWeekend() ? 'setupWeekend' : 'setupWeekday'));
+          setT('setup-hint', tr(isWeekend() ? 'setupWeekend' : 'setupWeekday') + (newMenuToday() ? ' · ' + tr('newMenu', { x: newMenuToday() }) : ''));
           renderSetupAuto();
         }
       }
@@ -8130,9 +9205,9 @@
           target: () => (state.deviceMode === 'pc' ? (pourCup() ? ring(pourCup().x, pourCup().y, 30) : null) : ring(layout.bottleCafeX, layout.bottleCafeY, 32)) },
         { id: 'drop', pc: true, done: () => !state.heldBottle, target: () => null },
         { id: 'slide', done: () => !!state.seats[0] && state.seats[0].drinkDone,
-          target: () => { const g = cleanCups()[0]; return g ? ring(g.x, g.y, 30) : null; }, to: () => ring(layout.seatXs[0], layout.coasterY, getCoasterRadius()) },
-        { id: 'drink', auto: true, done: () => state.moneyDrops.length > 0, target: () => null },
-        { id: 'cash', done: () => state.moneyDrops.length === 0, target: () => (state.moneyDrops[0] ? ring(state.moneyDrops[0].x, state.moneyDrops[0].y, 28) : null), to: () => ring(layout.cashierX, layout.cashierY, 36) },
+          target: () => { const g = cleanCups()[0]; return g ? ring(g.x, g.y, 30) : null; }, to: () => ring(layout.seatXs[0], layout.cy + reachR() * 0.45, reachR() * 0.6) },
+        { id: 'drink', auto: true, done: () => state.payers.length > 0, target: () => null },
+        { id: 'cash', auto: true, done: () => state.payers.length === 0, target: () => ring(layout.cashierX, layout.cashierY, 36) },
         { id: 'sink', done: () => state.sinkQueue.length > 0, target: () => { const g = state.glasses.find((x) => x.dirty); return g ? ring(g.x, g.y, 30) : null; }, to: () => ring(layout.sinkX, layout.sinkY, 44) },
         { id: 'scrub', done: () => state.sinkQueue.length === 0, target: () => ring(layout.sinkX, layout.sinkY, 46) },
         { id: 'wipe', enter: () => { state.puddles = []; spawnStain(layout.cx + layout.counterW * 0.62, layout.cy + layout.counterH * 0.45, 'rgba(59,35,20,0.5)', 18); },
@@ -8194,7 +9269,7 @@
         spawnOrder(0, CHARACTERS[0]);
         const seat = state.seats[0];
         if (seat) {
-          seat.recipe = RECIPES[0];
+          seat.recipe = RECIPES[0]; seat.drinkDone = false; seat.visit = 'drink'; // v6.7: never a take-away in the guided shift
           seat.food = null; seat.foodDone = true; seat.pingasLeft = 1;
           seat.bread = false; seat.breadDone = true;
         }
@@ -8248,7 +9323,7 @@
         { id: 'wrong', when: () => state.glasses.some((g) => g.rejectedBy), target: () => { const g = state.glasses.find((x) => x.rejectedBy); return g ? ring(g.x, g.y, 30) : null; } },
         { id: 'cold', when: () => state.glasses.some((g) => g.cold && !g.dirty), target: () => { const g = state.glasses.find((x) => x.cold && !x.dirty); return g ? ring(g.x, g.y, 30) : null; } },
         { id: 'flies', when: () => state.puddles.some((p) => p.hasFlies), target: () => { const p = state.puddles.find((x) => x.hasFlies); return p ? ring(p.x, p.y, 30) : null; } },
-        { id: 'waiting', when: () => state.waitingAtSeat.some(Boolean), target: () => ring(layout.seatXs[state.waitingAtSeat.findIndex(Boolean)], layout.coasterY, getCoasterRadius()) },
+        { id: 'waiting', when: () => state.waitingAtSeat.some(Boolean), target: () => ring(layout.seatXs[state.waitingAtSeat.findIndex(Boolean)], layout.cy + reachR() * 0.45, reachR() * 0.6) },
         { id: 'cafeLow', when: () => state.supplies.cafe < 0.3 && state.cafeBrewTimer <= 0, target: () => ring(layout.refillCafeX, layout.refillCafeY, 32) },
         { id: 'leiteLow', when: () => state.supplies.leite < 0.3 && state.leiteBoilTimer <= 0, target: () => ring(layout.refillLeiteX, layout.refillLeiteY, 32) },
         { id: 'cupsLow', when: () => getFreeCups() <= 2 && state.glassesLeft > 2, target: () => ring(layout.sinkX, layout.sinkY, 46) },
@@ -8256,8 +9331,8 @@
         { id: 'bread', when: () => state.seats.some((s) => s && s.bread && !s.breadDone), target: () => seatFace(state.seats.findIndex((s) => s && s.bread && !s.breadDone)) },
         { id: 'fornada', when: () => state.bread <= 2 && state.fornadaTimer <= 0, target: () => ring(layout.basketX, layout.basketY + 47, 38) },
         { id: 'complain', when: () => state.seats.some((s) => s && s.complaints > 0), target: () => seatFace(state.seats.findIndex((s) => s && s.complaints > 0)) },
-        { id: 'garcom', when: () => state.hasServer, target: () => ring(layout.sinkX, layout.sinkY, 46) },
-        { id: 'washer', when: () => state.hasWasher, target: () => ring(layout.sinkX, layout.sinkY, 46) },
+        { id: 'garcom', when: () => state.hasHelper, target: () => ring(layout.sinkX, layout.sinkY, 46) },
+        { id: 'washer', when: () => false, target: () => ring(layout.sinkX, layout.sinkY, 46) },
         { id: 'bonita', when: () => state.seats.some((s) => s && s.char.arch === 'bonita'), target: () => seatFace(state.seats.findIndex((s) => s && s.char.arch === 'bonita')) }
       ];
       const tipsBtn = document.getElementById('btn-tips');
