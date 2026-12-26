@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.9-helpers</title>
+  <title>Balcão Curling v6.9.1-dog</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -1370,6 +1370,7 @@
           dogWhine: "Auuu...",
           dogFed: "Good boy!",
           dogQuiet: "Quiet now.",
+          dogPatience: "+PATIENCE",
           dogHere: "CARAMELO",
           wd0: "MON",
           wd1: "TUE",
@@ -1782,6 +1783,7 @@
           dogWhine: "Auuu...",
           dogFed: "Bom garoto!",
           dogQuiet: "Ficou quietinho.",
+          dogPatience: "+PACIÊNCIA",
           dogHere: "CARAMELO",
           wd0: "SEG",
           wd1: "TER",
@@ -2194,6 +2196,7 @@
           dogWhine: "クゥーン…",
           dogFed: "いい子だ!",
           dogQuiet: "おとなしくなった。",
+          dogPatience: "+我慢",
           dogHere: "CARAMELO",
           wd0: "月",
           wd1: "火",
@@ -2606,6 +2609,7 @@
           dogWhine: "呜呜…",
           dogFed: "好狗狗!",
           dogQuiet: "安静了。",
+          dogPatience: "+耐心",
           dogHere: "CARAMELO",
           wd0: "周一",
           wd1: "周二",
@@ -3597,6 +3601,29 @@
       const BONITA_SONG_ON = false;
       const DOG_BONITA_WEIGHT = 1.5; // Bonita stays rare (Gabe: under 10%): about 5-6% normally, about 8% with the dog
       function dogSitting() { return !!state.dog && state.dog.state === 'sit'; }
+      // v6.9.1 (Gabe): feeding him shows its bonus. Seated dog lovers who are still waiting get some patience back at once,
+      // and a heart stays by them while he sits there fed (their patience drains slower as long as he sits).
+      const DOG_FED_PATIENCE = 0.15;
+      function dogLoverWaiting(seat) { return !!seat && !seat.asleep && !seat.drinking && !seat.eating && !seat.leaving && DOG_LOVERS.includes(seat.char.arch); }
+      function dogFedBonus() {
+        state.seats.forEach((seat, s) => {
+          if (!dogLoverWaiting(seat)) return;
+          seat.patience = Math.min(seat.maxPatience, seat.patience + seat.maxPatience * DOG_FED_PATIENCE);
+          addFloatingText(layout.seatXs[s], layout.cy - 54, tr('dogPatience'), COLORS.ok);
+          addParticles(layout.seatXs[s], layout.cy - 40, '#e5484d', 6, 60);
+        });
+      }
+      function drawDogHearts() {
+        if (!dogSitting() || !((state.dog.quietUntil || 0) > state.elapsed)) return;
+        const k = 1 + Math.sin(performance.now() * 0.006) * 0.12;
+        state.seats.forEach((seat, s) => {
+          if (!dogLoverWaiting(seat) || (seat.walkIn && performance.now() - seat.walkIn.t0 < seat.walkIn.dur * 1000)) return;
+          ctx.save(); ctx.translate(layout.seatXs[s] - 26, layout.cy - 56); ctx.scale(k, k);
+          ctx.fillStyle = '#e5484d'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(0, 7); ctx.bezierCurveTo(-13, -2, -6, -11, 0, -4); ctx.bezierCurveTo(6, -11, 13, -2, 0, 7);
+          ctx.stroke(); ctx.fill(); ctx.restore();
+        });
+      }
       function dogMood(seat) {
         if (!dogSitting()) return 1;
         if (DOG_LOVERS.includes(seat.char.arch)) return DOG_LOVE;
@@ -3609,6 +3636,7 @@
         if (!dog || dog.state === 'leave' || Math.hypot(x - dog.x, y - dog.y) > 44) return false;
         dog.beg = 0;
         sound.playWipe();
+        dogFedBonus();
         if (Math.random() < 0.5) {
           dog.state = 'leave';
           addFloatingText(dog.x, dog.y - 34, tr('dogFed'), COLORS.ok);
@@ -9081,6 +9109,7 @@
         drawPayers();
         drawSocialLinks();
         drawOrderBubbles();
+        drawDogHearts();
         drawQueue();
         drawStacks();
         drawBasket();
