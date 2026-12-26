@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Balcão Curling v6.9.1-dog</title>
+  <title>Balcão Curling v6.10-malha-test</title>
   <style>
     :root {
       --bg-tile: #f2ece1;
@@ -898,6 +898,7 @@
         </div>
         <div class="tune-toggles">
           <button id="btn-toggle-launch">Launch: PULL</button>
+          <button id="btn-toggle-disc" class="on">Malha disc: ON</button>
         </div>
         <div class="tune-toggles">
           <button id="btn-dev-advance-day" class="on">Advance Day + Unlock All</button>
@@ -1324,6 +1325,14 @@
           i_bonita_b: 'While Bonita sits at the counter, everyone waits more patiently. Patricinha hates it.',
           dragStationPrompt: 'DRAG ANY STATION BLOCK',
           slapPrompt: 'ZZZ... SLAP!',
+          discToggle: 'Malha disc: {v}',
+          stDisc: 'MALHA',
+          discPrompt: 'ZZZ... USE THE DISC!',
+          discPaid: 'MALHA! +{amount}',
+          discNoFiado: 'MALHA! NO FIADO!',
+          discOut: 'MALHA! OUT!',
+          discOops: 'MALHA! OOPS!',
+          discHint: 'Use the disc to knock them off!',
           fiadoSlap: 'FIADO! SLAP!',
           ewwRoach: 'EWW! ROACH!',
           eww: '🤢 EWW!',
@@ -1737,6 +1746,14 @@
           i_bonita_b: 'Enquanto a Bonita está no balcão, todo mundo espera com mais paciência. A Patricinha odeia.',
           dragStationPrompt: 'ARRASTE QUALQUER ESTAÇÃO',
           slapPrompt: 'ZZZ... TAPA!',
+          discToggle: 'Disco de malha: {v}',
+          stDisc: 'MALHA',
+          discPrompt: 'ZZZ... USA O DISCO!',
+          discPaid: 'MALHA! +{amount}',
+          discNoFiado: 'MALHA! SEM FIADO!',
+          discOut: 'MALHA! RUA!',
+          discOops: 'MALHA! OPS!',
+          discHint: 'Usa o disco pra derrubar!',
           fiadoSlap: 'FIADO! TAPA!',
           ewwRoach: 'ECA! BARATA!',
           eww: '🤢 ECA!',
@@ -2150,6 +2167,14 @@
           i_bonita_b: 'Bonitaがカウンターにいる間、みんな我慢強く待ちます。Patricinhaは気に入らない。',
           dragStationPrompt: '好きな設備をドラッグ',
           slapPrompt: 'ZZZ... ビンタ!',
+          discToggle: 'マーリャの円盤: {v}',
+          stDisc: 'MALHA',
+          discPrompt: 'ZZZ... 円盤で!',
+          discPaid: 'MALHA! +{amount}',
+          discNoFiado: 'MALHA! Fiado禁止!',
+          discOut: 'MALHA! 退店!',
+          discOops: 'MALHA! しまった!',
+          discHint: '円盤で落とそう!',
           fiadoSlap: 'Fiado! ビンタ!',
           ewwRoach: 'うわっ! ゴキブリ!',
           eww: '🤢 うわっ!',
@@ -2563,6 +2588,14 @@
           i_bonita_b: 'Bonita 坐在吧台时，所有人都更有耐心。Patricinha 很不爽。',
           dragStationPrompt: '拖动任意设备',
           slapPrompt: 'ZZZ... 拍醒!',
+          discToggle: 'Malha 铁饼: {v}',
+          stDisc: 'MALHA',
+          discPrompt: 'ZZZ... 用铁饼!',
+          discPaid: 'MALHA! +{amount}',
+          discNoFiado: 'MALHA! 不赊账!',
+          discOut: 'MALHA! 轰走!',
+          discOops: 'MALHA! 打错了!',
+          discHint: '用铁饼把人撞下去!',
           fiadoSlap: 'Fiado! 拍走!',
           ewwRoach: '呕! 蟑螂!',
           eww: '🤢 呕!',
@@ -3756,6 +3789,7 @@
         perfectTip: 3,
         rushEverySec: 50,
         launchMode: 'pull',
+        malhaDisc: true, // v6.10 test: the disc replaces the slap (Dev Menu switch)
         flickScale: 0.6,
         flickMinSpeed: 250,
         pestsEnabled: true
@@ -4334,6 +4368,7 @@
         poisons: 0, // roach baits owned (0-3), placed as stations poison0..poison2
         hasHelper: false,
         helpers: [], draggingHelper: null, helperDragStart: null,
+        disc: null, draggingDisc: false,
         hasRotisserie: false,
         hasTv: false,
         tvNew: false,
@@ -4607,6 +4642,7 @@
           { key: 'milk', label: 'milkCrate', r: 24 }
         ];
         if (hasFoodUnlocked()) list.push({ key: 'plateStack', label: 'stPlates', r: 30 });
+        if (discOn()) list.push({ key: 'disc', label: 'stDisc', r: 22 });
         if (state.unlockedChapa) {
           list.push({ key: 'chapa', label: 'stChapa', r: 46 });
           list.push({ key: 'board', label: 'boardLbl', r: 22 }); // v6.7 step 2: tábua for slicing the pão
@@ -4660,6 +4696,8 @@
             sacksY: cy + counterH - 38,
             milkX: cx + counterW - 160,
             milkY: cy + counterH - 38,
+            discX: cx + counterW * 0.5, // v6.10: the malha disc rests in the middle, above the pour zone
+            discY: cy + counterH * 0.5,
             plateStackX: cx + 96,
             plateStackY: cy + counterH - 36,
             spawnX: cx + counterW * 0.5,
@@ -4773,6 +4811,8 @@
           bubbleDY: isShort ? 36 : 42,
           stackX: cx + 44 * sScale,
           stackY: cy + counterH - (isShort ? 34 : 42),
+          discX: cx + 172 * sScale, // v6.10: the malha disc rests beside the plates
+          discY: cy + counterH - (isShort ? 34 : 42),
           plateStackX: cx + 100 * sScale,
           plateStackY: cy + counterH - (isShort ? 34 : 42),
           basketX: cx + counterW - 52 * sScale,
@@ -5873,6 +5913,7 @@
         state.chickenTimer = 0; state.chickenOwed = 0; state.chickenBuyers = [];
         for (const h of state.helpers) { h.job = null; h.jobT = 0; h.moveT = 0; h.cd = 0; }
         state.draggingHelper = null;
+        state.disc = null; state.draggingDisc = false;
         state.dog = null;
         state.dogAt = -1;
         state.staffTrails = [];
@@ -6127,7 +6168,7 @@
           if (seat.pingasLeft <= 0) {
             if (willPassOut) {
               seat.asleep = true;
-              addFloatingText(layout.seatXs[s], layout.cy - 30, tr('slapPrompt'), COLORS.danger);
+              addFloatingText(layout.seatXs[s], layout.cy - 30, tr(discOn() ? 'discPrompt' : 'slapPrompt'), COLORS.danger);
               for (let k = 0; k < 4; k++) {
                 spawnStain(
                   layout.seatXs[s] + (Math.random() - 0.5) * 90,
@@ -6328,8 +6369,168 @@
         }
       }
 
+      // ---------- v6.10 test (Gabe, 2026-12-27): grandpa's malha disc ----------
+      // Pull back and let go, like an order. A client it reaches is knocked off the bar under the old slap rules, and tapping
+      // clients does nothing. A slow disc shoves glasses and plates aside; a fast one breaks them (tune.shatterRelSpeed).
+      const DISC_R = 16, DISC_FRICTION = 260, DISC_BACK_SEC = 3.5, DISC_REST_SEC = 1.2, DISC_HIT_HALF = 40, DISC_MIN_HIT = 40, DISC_FLY_SEC = 1.1;
+      function discOn() { return tune.malhaDisc && !state.walk; }
+      // state.disc is null while it rests at its spot; otherwise it slides ('slide'), lies still ('rest') or is off the counter ('gone').
+      function discAtHome() { return discOn() && !state.disc; }
+      function discShot(from, to) {
+        const dx = from.x - to.x, dy = from.y - to.y, pull = Math.hypot(dx, dy);
+        if (pull <= 12) return null;
+        const k = Math.min(pull, SLING_MAX_PULL) / pull * tune.launchMult;
+        return { vx: dx * k, vy: dy * k };
+      }
+      function discTarget(x) {
+        for (let i = 0; i < state.numSeats; i++) {
+          const seat = state.seats[i];
+          if (seat && !seat.walkIn && Math.abs(x - layout.seatXs[i]) <= DISC_HIT_HALF) return i;
+        }
+        return -1;
+      }
+      function releaseDisc(pos) {
+        state.draggingDisc = false;
+        const shot = discAtHome() ? discShot({ x: layout.discX, y: layout.discY }, pos) : null;
+        if (!shot) return;
+        state.disc = { x: layout.discX, y: layout.discY, vx: shot.vx, vy: shot.vy, mode: 'slide', t: 0, spin: 0, touched: new Set() };
+        sound.playSlide();
+      }
+      function discKnock(i, vx) {
+        const seat = state.seats[i];
+        const sx = layout.seatXs[i], fy = layout.cy - 40;
+        if (seat.conta) closeConta(seat.conta);
+        for (const g of [seat.drinking && seat.drinkGlass, seat.eating && seat.foodGlass]) {
+          if (g) { g.dirty = true; g.dirtyAge = 0; g.cafe = 0; g.leite = 0; g.pinga = 0; g.foodType = null; }
+        }
+        state.seats[i] = null;
+        const fig = { ...seat, asleep: false, drinking: false, eating: false, leaving: null, cue: { kind: 'tell', dir: 0 } };
+        state.boltGhosts = (state.boltGhosts || []).filter((g) => g.i !== i);
+        state.boltGhosts.push({ i, seat: fig, t: DISC_FLY_SEC, fly: Math.abs(vx) > 30 ? Math.sign(vx) : (Math.random() < 0.5 ? -1 : 1) });
+        state.seatCool[i] = DISC_FLY_SEC + 0.3; // nobody sits down while they are still in the air
+        sound.playSlap();
+        sound.playGrunt();
+        state.shakeTime = 0.16; state.shakeMag = 4;
+        addParticles(sx, layout.cy - 10, COLORS.gold, 14, 160);
+        const isDrunk = seat.char.arch === 'joker' || seat.drunkLevel > 0;
+        if (seat.asleep) {
+          state.score += 10; ledgerAdd('other', 10);
+          popCashBadge();
+          sound.playCoin(true);
+          addFloatingText(sx, fy - 20, tr('discPaid', { amount: money(10) }), COLORS.ok);
+        } else if (seat.fiado && !seat.noFiado) {
+          addFloatingText(sx, fy - 20, tr('discNoFiado'), COLORS.gold);
+        } else if (isDrunk) {
+          addFloatingText(sx, fy - 20, tr('discOut'), COLORS.gold);
+        } else {
+          state.walkouts += 1; breakStreak();
+          addFloatingText(sx, fy - 20, tr('discOops'), COLORS.danger);
+          if (state.walkouts >= getMaxWalkouts()) endGame(false, 'Too many regulars walked out!');
+        }
+      }
+      function updateDisc(dt) {
+        const d = state.disc;
+        if (!d) return;
+        if (!discOn()) { state.disc = null; return; }
+        if (d.mode !== 'slide') {
+          d.t -= dt;
+          if (d.t <= 0) { state.disc = null; sound.playClink(); }
+          return;
+        }
+        const spd0 = Math.hypot(d.vx, d.vy);
+        const spd = Math.max(0, spd0 - DISC_FRICTION * dt);
+        if (spd0 > 0) { d.vx *= spd / spd0; d.vy *= spd / spd0; }
+        d.x += d.vx * dt; d.y += d.vy * dt; d.spin += spd * dt * 0.03;
+        if (spd > 60) squashRoachesUnder(d.x, d.y, DISC_R + 8);
+        for (let k = state.glasses.length - 1; k >= 0; k--) {
+          const g = state.glasses[k];
+          if (g === state.draggingGlass || d.touched.has(g) || Math.hypot(g.x - d.x, g.y - d.y) >= g.radius + DISC_R) continue;
+          d.touched.add(g); // once per shot, so a shoved glass isn't pushed again every frame
+          const rel = Math.hypot(g.vx - d.vx, g.vy - d.vy);
+          if (rel > tune.shatterRelSpeed && g.kind !== 'bag') {
+            state.glasses.splice(k, 1);
+            breakStreak();
+            if (g.kind === 'cup') state.glassesLeft = Math.max(0, state.glassesLeft - 1);
+            else { state.platesLeft = Math.max(0, state.platesLeft - 1); chargeBrokenPlate(g.x, g.y); }
+            state.shakeTime = 0.22; state.shakeMag = 6;
+            sound.playShatter();
+            addFloatingText(g.x, g.y, tr('shatter'), COLORS.danger);
+            d.vx *= 0.9; d.vy *= 0.9;
+            if (state.glassesLeft <= 0) { endGame(false, 'All 8 cups are broken!'); return; }
+          } else if (spd > 0) {
+            // Shoved sideways, out of the disc's path.
+            const ux = d.vx / spd, uy = d.vy / spd;
+            const side = (g.x - d.x) * -uy + (g.y - d.y) * ux >= 0 ? 1 : -1;
+            const push = Math.min(170, spd * 0.6);
+            g.vx = (-uy * side * 0.9 + ux * 0.3) * push;
+            g.vy = (ux * side * 0.9 + uy * 0.3) * push;
+            d.vx *= 0.95; d.vy *= 0.95;
+            sound.playClink();
+          }
+        }
+        if (d.vy < 0 && d.y <= layout.cy + 6 && spd >= DISC_MIN_HIT) {
+          const i = discTarget(d.x);
+          if (i >= 0) { d.mode = 'gone'; d.t = DISC_BACK_SEC; discKnock(i, d.vx); return; }
+        }
+        if (d.x < layout.cx - 12 || d.x > layout.cx + layout.counterW + 12 || d.y < layout.cy - 18 || d.y > layout.cy + layout.counterH + 16) {
+          d.mode = 'gone'; d.t = DISC_BACK_SEC;
+          sound.playClink();
+        } else if (spd === 0) { d.mode = 'rest'; d.t = DISC_REST_SEC; }
+      }
+      function drawDiscAt(x, y, spin, alpha = 1) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.fillStyle = 'rgba(34,29,24,0.25)';
+        ctx.beginPath(); ctx.ellipse(2, 4, DISC_R, DISC_R * 0.92, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.rotate(spin);
+        ctx.fillStyle = '#8d969e'; ctx.strokeStyle = COLORS.ink; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(0, 0, DISC_R, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#c3cad0';
+        ctx.beginPath(); ctx.arc(0, 0, DISC_R * 0.66, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#6b747c'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.fillStyle = COLORS.ink; ctx.font = '900 11px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('M', 0, 0.5);
+        ctx.restore();
+      }
+      function drawDisc() {
+        if (!discOn()) return;
+        const hx = layout.discX, hy = layout.discY, d = state.disc;
+        if (d) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(34,29,24,0.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.arc(hx, hy, DISC_R, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+          if (d.mode !== 'gone') drawDiscAt(d.x, d.y, d.spin);
+          return;
+        }
+        const shot = state.draggingDisc ? discShot({ x: hx, y: hy }, state.pointer) : null;
+        if (shot) {
+          const spd = Math.hypot(shot.vx, shot.vy);
+          let len = (spd * spd) / (2 * DISC_FRICTION);
+          const ux = shot.vx / spd, uy = shot.vy / spd;
+          let hit = -1;
+          if (uy < 0) {
+            const reach = (hy - layout.cy - 6) / -uy;
+            const left = spd * spd - 2 * DISC_FRICTION * reach;
+            if (left >= DISC_MIN_HIT * DISC_MIN_HIT) { hit = discTarget(hx + ux * reach); len = Math.min(len, reach + (hit >= 0 ? 0 : 24)); }
+          }
+          const lx = hx + ux * len, ly = hy + uy * len;
+          ctx.save();
+          ctx.strokeStyle = ctx.fillStyle = hit >= 0 ? COLORS.gold : COLORS.danger;
+          ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(lx, ly); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.beginPath(); ctx.arc(lx, ly, 8, 0, Math.PI * 2); ctx.fill();
+          if (hit >= 0) { ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(layout.seatXs[hit], layout.cy - 40, 32, 0, Math.PI * 2); ctx.stroke(); }
+          ctx.restore();
+        }
+        drawDiscAt(hx, hy, 0);
+      }
+
       function releaseDrag(pos) {
         state.draggingCloth = false;
+        if (state.draggingDisc) { releaseDisc(pos); return; }
         if (state.draggingHelper) { releaseHelper(pos); return; }
 
         if (state.draggingMoney) {
@@ -6703,6 +6904,10 @@
         const itemUnderTap = state.glasses.some((g) => Math.hypot(g.vx, g.vy) < 16
           && Math.hypot(pos.x - g.x, pos.y - g.y) <= g.radius + 10 + touchPad
           && !state.seats.some((s) => s && ((s.eating && s.foodGlass === g) || (s.drinking && s.drinkGlass === g))));
+        if (discAtHome() && !itemUnderTap && Math.hypot(pos.x - layout.discX, pos.y - layout.discY) <= DISC_R + 6 + touchPad) {
+          state.draggingDisc = true;
+          return;
+        }
         for (let i = 0; i < state.numSeats; i++) {
           const seat = state.seats[i];
           if (!seat || state.walk || itemUnderTap) continue;
@@ -6711,6 +6916,7 @@
           const hitFace = Math.hypot(pos.x - sx, pos.y - fy) <= 40 + touchPad;
           const hitTag = Math.abs(pos.x - sx) <= 46 + touchPad && pos.y >= fy - 52 - touchPad && pos.y <= fy + 38 + touchPad;
           if (hitFace || hitTag) {
+            if (discOn()) { addFloatingText(sx, fy - 20, tr('discHint'), COLORS.ink); return; } // v6.10 test: no slap
             if (seat.asleep) {
               state.seats[i] = null;
               state.score += 10; ledgerAdd('other', 10);
@@ -7016,7 +7222,7 @@
         if (state.boardSwipe && state.board && !state.board.sliced) addFloatingText(layout.boardX, layout.boardY - 30, tr('swipeHint'), COLORS.gold);
         state.boardSwipe = null;
         if (state.phase === 'playing') releaseDrag(pos);
-        else { state.draggingHelper = null; state.draggingSliced = false; state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.draggingFromBasket = false; state.draggingFromSacks = false; state.draggingMilk = false; state.draggingBeer = false; state.draggingIngredient = null; }
+        else { state.draggingDisc = false; state.draggingHelper = null; state.draggingSliced = false; state.draggingGlass = null; state.dragMode = null; state.draggingMoney = null; state.draggingFromBasket = false; state.draggingFromSacks = false; state.draggingMilk = false; state.draggingBeer = false; state.draggingIngredient = null; }
         updateBottleUI();
       };
       window.addEventListener('pointerup', endPointer);
@@ -7118,6 +7324,7 @@
         document.getElementById('btn-overlay-newgame').textContent = tr('newGameBtn');
         document.getElementById('btn-dev-new-game').textContent = tr('newGameBtn');
         if (typeof renderTipsBtn === 'function') renderTipsBtn();
+        renderDiscBtn();
         document.getElementById('btn-game-menu').textContent = tr('gameMenuBtn');
         document.getElementById('game-menu-title').textContent = tr('gameMenuBtn');
         document.getElementById('dev-music-credit').textContent = tr('musicCredit');
@@ -7434,6 +7641,17 @@
         bgmToggle.classList.toggle('on', sound.bgmEnabled);
       });
 
+      const discToggle = document.getElementById('btn-toggle-disc');
+      function renderDiscBtn() {
+        discToggle.textContent = tr('discToggle', { v: tune.malhaDisc ? 'ON' : 'OFF' });
+        discToggle.classList.toggle('on', tune.malhaDisc);
+      }
+      discToggle.addEventListener('click', () => {
+        tune.malhaDisc = !tune.malhaDisc;
+        state.disc = null; state.draggingDisc = false;
+        renderDiscBtn();
+      });
+      renderDiscBtn();
       const pestsToggle = document.getElementById('btn-toggle-pests');
       pestsToggle.addEventListener('click', () => {
         tune.pestsEnabled = !tune.pestsEnabled;
@@ -7905,6 +8123,9 @@
           return;
         }
 
+        updateDisc(dt);
+        if (state.phase !== 'playing') return; // the disc can end the day (last cup broken)
+
         for (let i = state.glasses.length - 1; i >= 0; i--) {
           const g = state.glasses[i];
           const spd = Math.hypot(g.vx, g.vy);
@@ -8246,6 +8467,17 @@
           if (ghost) {
             // Fading copy of the client who just bolted, drifting up and away (v6.1).
             const k = ghost.t / BOLT_GHOST_SEC;
+            if (ghost.fly) {
+              // Knocked off by the malha disc (v6.10): flies up and away, spinning.
+              const f = 1 - ghost.t / DISC_FLY_SEC;
+              ctx.save();
+              ctx.globalAlpha = Math.min(1, (1 - f) * 2.5);
+              ctx.translate(sx + ghost.fly * f * 150, layout.cy - 40 - Math.sin(f * Math.PI * 0.7) * 110);
+              ctx.rotate(ghost.fly * f * 9);
+              drawCharacter(0, 0, ghost.seat, 0);
+              ctx.restore();
+              continue;
+            }
             ctx.save();
             ctx.globalAlpha = Math.min(1, k * 1.6) * 0.8;
             drawCharacter(sx, layout.cy - 40 - (1 - k) * 22, ghost.seat, 0);
@@ -8289,7 +8521,7 @@
             }
             if (seat.asleep) {
               ctx.font = '900 10px Inter, sans-serif'; ctx.fillStyle = COLORS.danger; ctx.textAlign = 'center';
-              ctx.fillText(tr('slapPrompt'), sx, fy - 30);
+              ctx.fillText(tr(discOn() ? 'discPrompt' : 'slapPrompt'), sx, fy - 30);
             }
           }
         }
@@ -9121,6 +9353,7 @@
         drawContaTickets();
         drawHelperPosts();
         drawGlassesAndAim();
+        drawDisc();
         drawPayCoins();
         drawMoneyDrops();
         drawSideViewCutaway();
